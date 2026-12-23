@@ -9,6 +9,7 @@ export const club = {
   city: "1204 Genève",
   phone: "022 319 60 30",
   email: "reception@usinesportsclub.ch",
+  appPrivacy: "https://app.usinesportsclub.ch/confidentialite",
   book: memberBooking,
   shop: "https://app.usinesportsclub.ch/compte/boutique?vue=abonnements",
   android:

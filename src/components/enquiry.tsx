@@ -24,6 +24,9 @@ export function Enquiry({
   );
   const [showTest, toggleTest] = useState(false);
   const context = summary || prompt;
+  const [copy, setCopy] = useState<{ text: string; ok: boolean }>();
+  const manual = useRef<HTMLTextAreaElement>(null);
+  const current = copy?.text === context ? copy : null;
   return (
     <form
       className="enquiry"
@@ -37,7 +40,7 @@ export function Enquiry({
         event.preventDefault();
         const fields = event.currentTarget.querySelectorAll<
           HTMLInputElement | HTMLTextAreaElement
-        >("input, textarea");
+        >("input, textarea:not([readonly])");
         const values: Record<string, string> = {};
         for (const field of fields) {
           const value = field.value.trim();
@@ -94,19 +97,64 @@ export function Enquiry({
       {!indexable && (
         <>
           <div className="actualContact">
-            <p>
-              {t(
-                "La réception répond via le site actuel du club.",
-                "Contact reception through the club’s current website.",
-              )}
-            </p>
+            {context ? (
+              <>
+                {prompt && <p>{prompt}</p>}
+                <p>
+                  {t(
+                    "Copiez votre demande, puis collez-la dans le champ « Message » du formulaire du club.",
+                    "Copy your enquiry, then paste it into the Message field on the club’s form.",
+                  )}
+                </p>
+                <button
+                  className="line copyRequest"
+                  type="button"
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(context);
+                      setCopy({ text: context, ok: true });
+                    } catch {
+                      setCopy({ text: context, ok: false });
+                      requestAnimationFrame(() => manual.current?.select());
+                    }
+                  }}
+                >
+                  {t("Copier ma demande", "Copy my enquiry")}
+                </button>
+                <div role="status">
+                  {current &&
+                    (current.ok
+                      ? t("Demande copiée.", "Enquiry copied.")
+                      : t(
+                          "Copiez le texte sélectionné.",
+                          "Copy the selected text.",
+                        ))}
+                </div>
+                {current && !current.ok && (
+                  <textarea
+                    ref={manual}
+                    aria-label={t("Demande à copier", "Enquiry to copy")}
+                    readOnly
+                    rows={5}
+                    value={context}
+                  />
+                )}
+              </>
+            ) : (
+              <p>
+                {t(
+                  "Le formulaire s’ouvre sur le site actuel du club.",
+                  "The form opens on the club’s current website.",
+                )}
+              </p>
+            )}
             <a
               className="cta actualForm"
               href="https://www.usinesportsclub.ch/contact"
               target="_blank"
               rel="noopener noreferrer"
             >
-              {t("Écrire à la réception", "Write to reception")}
+              {t("Ouvrir le formulaire du club", "Open the club’s form")}
               <Arrow direction="external" size={16} />
             </a>
           </div>
@@ -128,8 +176,8 @@ export function Enquiry({
         {!indexable && (
           <p className="testNotice">
             {t(
-              "Utilisez des coordonnées fictives pour ce test. Rien ne sera envoyé.",
-              "Use sample details for this test. Nothing will be sent.",
+              "Utilisez des coordonnées fictives. Ne saisissez aucune donnée médicale. Rien ne sera envoyé.",
+              "Use sample details. Leave out any medical information. Nothing will be sent.",
             )}
           </p>
         )}
@@ -202,10 +250,10 @@ export function Enquiry({
         {indexable && (
           <p className="testNotice">
             {t(
-              "La réception de L’Usine utilise ces coordonnées pour répondre à votre demande. ",
-              "L’Usine reception will use these details to reply to your enquiry. ",
+              "La réception utilise vos coordonnées pour vous répondre. Ne communiquez aucune donnée médicale dans ce formulaire. ",
+              "Reception uses your details to reply. Please leave out medical information. ",
             )}
-            <a href={path("mentions-legales")}>
+            <a href={path("mentions-legales") + "#contact"}>
               {t("Confidentialité", "Privacy")}
             </a>
           </p>

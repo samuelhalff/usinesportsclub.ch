@@ -1,3 +1,4 @@
+import {articleLinks} from "@/lib/article-links";
 import { areaM2, clubArea } from "@/lib/facility";
 import { en, t, locale } from "./locale";
 import { english } from "@/i18n/seo.en";
@@ -320,6 +321,7 @@ export function schema(p?: Page) {
               "@id": url + "#article",
               headline: p.name,
               articleSection: p.detail,
+              citation: articleLinks(p.slug, locale),
               author: entityId,
               datePublished: p.published,
               dateModified: p.revised,

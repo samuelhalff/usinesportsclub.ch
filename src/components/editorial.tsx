@@ -1,7 +1,8 @@
 import { Arrow } from "@/components/ui/arrow";
 import { Disclosure } from "@/components/ui/disclosure";
 import { readFileSync } from "node:fs";
-import { club, path, indexable } from "@/lib/club";
+import { PrivacyNotice } from "./privacy";
+import { club, path } from "@/lib/club";
 import { locale, t, en } from "@/lib/locale";
 import { get, type Page } from "@/lib/pages";
 import catalog from "@/editorial/catalog.json";
@@ -121,15 +122,7 @@ export function Editorial({ p }: { p: Page }) {
             <a href={path(p.slug, "fr")}>Read the original French text</a>.
           </p>
         )}
-        {p.slug === "mentions-legales" && !indexable && (
-          <p className="translation">
-            {t(
-              "Vous consultez une maquette hébergée sur notre serveur Immich et accessible via Cloudflare. Les mentions ci-dessous décrivent le site actuel usinesportsclub.ch, hébergé par Infomaniak. Les formulaires de démonstration de la maquette ne transmettent aucune demande.",
-              "This preview runs on our Immich server and is served through Cloudflare. The notice below describes the current usinesportsclub.ch website hosted by Infomaniak. Preview forms do not submit enquiries.",
-            )}
-          </p>
-        )}
-        <Copy html={read(p.slug + ".html")} />
+        {p.slug === "mentions-legales" ? <PrivacyNotice /> : <Copy html={read(p.slug + ".html")} />}
       </div>
     );
   const next = stories[(article + 1) % stories.length];
@@ -143,7 +136,7 @@ export function Editorial({ p }: { p: Page }) {
         <small>{p.detail}</small>
         <h1>{p.name}</h1>
         {p.revised && <p className="storyCredit">
-          {t("La rédaction de L’Usine · ", "L’Usine editorial team · ")}
+          {t("L’Usine Sports Club, Genève · ", "L’Usine Sports Club, Geneva · ")}
           {p.published && <>
             {t("Publication originale le ", "Originally published ")}
             <time dateTime={p.published}>{new Intl.DateTimeFormat(en ? "en-GB" : "fr-CH", {

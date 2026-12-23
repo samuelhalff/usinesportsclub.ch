@@ -345,6 +345,7 @@ export function Interior({ p }: { p: Page }) {
                 )}
                 <p>{p.intro}</p>
                 {p.detail && <p>{p.detail}</p>}
+                {app && <a className="line" href={club.appPrivacy}>{t("Confidentialité de l’app","App privacy policy")} <Arrow direction="external" size={16}/></a>}
 
                 {visit || reformer ? (
                   <div className="concierge" id="rendez-vous">

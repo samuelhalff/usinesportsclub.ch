@@ -524,8 +524,8 @@ export function Request({
             <Button type="submit">{t("Continuer", "Continue")}</Button>
             <p className="demoNote">
               {t(
-                "Vous pourrez vérifier votre demande et ajouter vos coordonnées.",
-                "You can review your request and add your details next.",
+                "Vérifiez votre demande à l’étape suivante avant de contacter le club.",
+                "Review your request before contacting the club.",
               )}
             </p>
           </fieldset>

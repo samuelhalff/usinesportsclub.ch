@@ -316,7 +316,20 @@ export function Trial() {
             <br />
             <a href={tel}>{club.phone}</a>
             <br />
-            <a href={write("Contact")}>{club.email}</a>
+            <a
+              href={
+                trial || !drafts[topic]
+                  ? write("Contact")
+                  : write(
+                      reasons.find(([key]) => key === topic)?.[1] ??
+                        get(topic).name,
+                    ) +
+                    "&body=" +
+                    encodeURIComponent(drafts[topic])
+              }
+            >
+              {club.email}
+            </a>
           </p>
           <a
             className="line switchEnquiry"

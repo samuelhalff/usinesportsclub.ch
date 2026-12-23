@@ -8,7 +8,7 @@ const base = process.env.BASE || "http://127.0.0.1:4792";
 const dir = "docs/revue/" + (process.argv[2] || "T52");
 const issues = [];
 for (const item of catalog.filter(
-  (x) => x.slug.startsWith("journal/") || x.slug.includes("-"),
+  (x) => x.slug.startsWith("journal/") || x.slug === "conditions-generales",
 )) {
   const get = (lang) =>
     readFileSync(
@@ -48,6 +48,34 @@ for (const engine of [chromium, webkit]) {
             }),
           );
         });
+        if (id === "mentions-legales") {
+          const notice = p.locator(".privacyNotice");
+          assert.equal(
+            await notice
+              .locator(
+                'a[href="https://app.usinesportsclub.ch/confidentialite#suppression"]',
+              )
+              .count(),
+            1,
+          );
+          for (const target of ["contact", "app", "rights"])
+            assert.equal(await notice.locator("#" + target).count(), 1);
+          assert.match(await notice.innerText(), /EXIAL SA/);
+        }
+        if (id.startsWith("journal/")) {
+          const story = await p.evaluate(() =>
+            JSON.parse(
+              document.querySelector('script[type="application/ld+json"]')
+                .textContent,
+            )["@graph"].find((node) => node["@type"] === "BlogPosting"),
+          );
+          const sources = await p
+            .locator('article .reading a[href^="https://"]')
+            .evaluateAll((nodes) => [
+              ...new Set(nodes.map((node) => node.getAttribute("href"))),
+            ]);
+          assert.deepEqual(story.citation, sources, id);
+        }
         if (id === "partenaires") {
           assert.equal(
             await p.locator(".partnerDirectory details").count(),

@@ -436,3 +436,17 @@
   }
   .squareStory > .reading, .squareStory > .readOn { width: min(100%,800px); }
 }
+
+.privacyNotice nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem 1.25rem;
+  margin-block: 1.5rem;
+  padding-block: .6rem;
+  border-block: 1px solid var(--rule);
+}
+.privacyNotice nav a { display:inline-flex; align-items:center; min-height:44px; }
+.privacyNotice address { font-style: normal; overflow-wrap: anywhere; }
+.privacyNotice h2[id] { scroll-margin-top: 8rem; }
+.actualContact .copyRequest { min-height:44px; margin-bottom: .4rem; }
+.actualContact [role=status]:not(:empty) { margin-bottom: 1rem; }

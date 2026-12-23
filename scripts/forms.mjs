@@ -54,6 +54,31 @@ for (const engine of [chromium, webkit]) {
           }
           const form = p.locator(".enquiry");
           await form.waitFor();
+          if (slug !== "contact") {
+            await p.evaluate(
+              (deny) =>
+                Object.defineProperty(navigator, "clipboard", {
+                  configurable: true,
+                  value: {
+                    writeText: async (text) => {
+                      if (deny) throw Error("denied");
+                      window.copied = text;
+                    },
+                  },
+                }),
+              width === 320,
+            );
+            await form.locator(".copyRequest").click();
+            const copy =
+              width === 320
+                ? await form.locator("textarea[readonly]").inputValue()
+                : await p.evaluate(() => window.copied);
+            assert(copy?.length > 10, slug);
+            assert.equal(
+              await form.locator(".actualForm").getAttribute("href"),
+              "https://www.usinesportsclub.ch/contact",
+            );
+          }
           await form.locator(".previewToggle").click();
           assert(
             await p.evaluate(
@@ -72,10 +97,10 @@ for (const engine of [chromium, webkit]) {
                 ".jpg",
             });
           const submit = form.locator("[type=submit]"),
-            status = form.locator("[role=status]");
+            status = form.locator(".testResult[role=status]");
           await form.locator("input[type=text]").fill("   ");
           await form.locator("input[type=email]").fill("local@example.org");
-          await form.locator("textarea").fill("Question");
+          await form.locator("textarea:not([readonly])").fill("Question");
           await submit.click();
           await status.waitFor({ state: "hidden", timeout: 1000 });
           await form.locator("input[type=text]").fill("Test");
@@ -105,12 +130,12 @@ for (const engine of [chromium, webkit]) {
           await status.waitFor({ state: "hidden", timeout: 1000 });
           await form.locator("input[type=text]").fill("Test");
           await form.locator("input[type=email]").fill("local@example.org");
-          await form.locator("textarea").fill("Question");
+          await form.locator("textarea:not([readonly])").fill("Question");
           await submit.click();
           await status.waitFor();
           assert.match(await status.innerText(), /Aucune demande|No request/);
           assert(!(await p.locator('a[href*="example.org"]').count()));
-          await form.locator("textarea").fill("Change");
+          await form.locator("textarea:not([readonly])").fill("Change");
           await status.waitFor({ state: "hidden", timeout: 1000 });
           assert.deepEqual(errors, []);
         }

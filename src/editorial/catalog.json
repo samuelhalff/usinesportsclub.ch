@@ -36,13 +36,13 @@
     "route": "legal-notice",
     "pic": "club",
     "fr": [
-      "Mentions légales",
-      "Consultez les mentions légales du site de L’Usine à Genève, les informations sur la confidentialité, les données personnelles et les cookies.",
+      "Mentions légales et confidentialité",
+      "Qui traite vos demandes à L’Usine à Genève ? Consultez vos droits, les coordonnées du club et la procédure de suppression de votre compte dans l’app.",
       ""
     ],
     "en": [
-      "Legal notice",
-      "Find the legal notice for the L’Usine Geneva website, including details about the publisher, personal data, privacy and the use of cookies.",
+      "Legal notice and privacy",
+      "Find out how L’Usine Geneva handles your enquiries, how to exercise your rights and where to request deletion of your app account.",
       ""
     ],
     "related": ""
@@ -78,7 +78,7 @@
       "Recovery"
     ],
     "related": "bien-etre",
-    "revised": "2026-12-23",
+    "revised": "2026-12-24",
     "published": "2026-12-14"
   },
   {
@@ -114,7 +114,7 @@
       "Pilates"
     ],
     "related": "cours/reformer",
-    "revised": "2026-12-23",
+    "revised": "2026-12-24",
     "published": "2026-09-08"
   },
   {
@@ -159,12 +159,12 @@
     "pic": "journal-apres-60-ans",
     "fr": [
       "S’entraîner après 60 ans",
-      "Quels objectifs se donner après 60 ans ? Découvrez comment les coachs de L’Usine à Genève abordent la force, l’équilibre et la régularité.",
+      "Après 60 ans, comment choisir entre cours collectif et coaching à L’Usine à Genève ? Retrouvez aussi les repères suisses à partir de 65 ans.",
       "Coaching"
     ],
     "en": [
       "Training after 60",
-      "What goals might you set for training after 60? Find out how the coaches at L’Usine in Geneva approach strength, balance and regular sessions.",
+      "Group classes or personal training after 60 at L’Usine in Geneva? Choose a first goal and explore the Swiss activity guidelines for ages 65 and over.",
       "Personal training"
     ],
     "related": "coaching",
@@ -186,7 +186,7 @@
       "Boxing"
     ],
     "related": "cours/boxe",
-    "revised": "2026-12-23",
+    "revised": "2026-12-24",
     "published": "2026-04-17"
   },
   {
@@ -195,12 +195,12 @@
     "pic": "journal-preparation",
     "fr": [
       "Du premier bilan à la compétition",
-      "De la première rencontre au jour de la course, découvrez comment un coach de L’Usine à Genève construit un programme de préparation sportive.",
+      "Comment répartir les séances en salle et les jours de repos avant une compétition ? Préparez votre premier rendez-vous à L’Usine à Genève.",
       "Préparation"
     ],
     "en": [
       "From assessment to race day",
-      "From your first assessment to the day of your event, see how a coach at L’Usine in Geneva builds a training plan around your sporting goals.",
+      "How do gym sessions and rest days fit into your training for a competition? Get ready for a first appointment at L’Usine in Geneva.",
       "Training"
     ],
     "related": "coaching/bilan",
@@ -231,12 +231,12 @@
     "pic": "journal-running",
     "fr": [
       "De la première foulée au marathon",
-      "Du 10 km au marathon, découvrez les formats de préparation à la course à pied de L’Usine à Genève, les tests et le suivi individuel proposés.",
+      "Vous préparez une course à Genève ? Voici un exemple de semaine et les informations à apporter à votre premier rendez-vous à L’Usine.",
       "Course à pied"
     ],
     "en": [
       "From first steps to a marathon",
-      "From a 10K to a marathon, explore the running packages at L’Usine Geneva, including fitness tests, a personal training plan and ongoing support.",
+      "Training for a race in Geneva? See a sample week, how distance shapes your training and what to bring to a first appointment at L’Usine.",
       "Running"
     ],
     "related": "coaching/running",

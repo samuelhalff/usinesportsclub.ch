@@ -66,7 +66,7 @@ function archive(lang) {
   const partners = JSON.parse(read("partners.json"));
   const docs = Object.fromEntries(
     catalog
-      .filter((s) => s.slug.startsWith("journal/") || s.slug.includes("-"))
+      .filter((s) => s.slug.startsWith("journal/") || s.slug === "conditions-generales")
       .map(({ slug }) => [slug, read(slug.split("/").at(-1) + ".html")]),
   );
   for (const partner of partners) {
