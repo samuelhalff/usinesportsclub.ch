@@ -3,6 +3,7 @@ export const terms = {
   FP: ["m12", "m6", "m3", "m1", "w1"],
   OP: ["m12", "m6", "m3", "m1"],
 };
+// updated is the UTC snapshot time at the app, not the last price change.
 export const maxAgeMs = 600000;
 export function validateRates(data, now) {
   if (

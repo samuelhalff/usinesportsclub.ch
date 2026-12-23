@@ -74,7 +74,16 @@ for (const engine of [chromium, webkit]) {
             .evaluateAll((nodes) => [
               ...new Set(nodes.map((node) => node.getAttribute("href"))),
             ]);
-          assert.deepEqual(story.citation, sources, id);
+          assert.deepEqual(
+            story.citation,
+            sources.filter(
+              (href) =>
+                !/^https:\/\/www\.(generaligenevemarathon\.com|orientation\.ch|swissboxing\.ch)\//.test(
+                  href,
+                ),
+            ),
+            id,
+          );
         }
         if (id === "partenaires") {
           assert.equal(

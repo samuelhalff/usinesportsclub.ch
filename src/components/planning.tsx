@@ -268,7 +268,7 @@ export function Trial() {
     return () => window.removeEventListener("hashchange", read);
   }, []);
 
-  const { sessions, now, interrupted } = useFeed();
+  const { sessions, now, interrupted, data } = useFeed();
   const [choice, select] = useState("");
   const [copied, notify] = useState(false);
   useEffect(() => {
@@ -278,6 +278,7 @@ export function Trial() {
   const session = sessions.find(
     (s) => sessionId(s) === choice || sessionLabel(s) === choice,
   );
+  const missing = Boolean(choice && !session);
   const selected = session ? sessionLabel(session) : "";
   const urgent = session && Date.parse(session.start) - now < 86400000;
   const trialRequest = en
@@ -370,6 +371,41 @@ export function Trial() {
                   {refreshWarning}
                 </p>
               )}
+              {missing && (
+                <div className="missingClass">
+                  <p role="status">
+                    {!now
+                      ? t("Vérification du créneau…", "Checking the class…")
+                      : !data
+                        ? t(
+                            "Impossible de vérifier le créneau pour le moment. Appelez la réception ou demandez conseil.",
+                            "We can’t check this class right now. Call reception or ask for advice.",
+                          )
+                        : sessions.length
+                          ? t(
+                              "Ce créneau ne figure plus au planning. Choisissez un autre cours ou demandez conseil.",
+                              "This class is no longer listed. Choose another class or ask for advice.",
+                            )
+                          : t(
+                              "Ce créneau ne figure plus au planning. La réception peut vous proposer une autre séance.",
+                              "This class is no longer listed. Reception can help you find another session.",
+                            )}
+                  </p>
+                  {!!now && (
+                    <Button
+                      variant="text"
+                      type="button"
+                      onClick={() => {
+                        select("");
+                        notify(false);
+                        updateQuery({ seance: "" });
+                      }}
+                    >
+                      {t("Demander conseil", "Ask for advice")}
+                    </Button>
+                  )}
+                </div>
+              )}
               {sessions.length > 0 && (
                 <label>
                   {t(
@@ -422,51 +458,53 @@ export function Trial() {
                   </a>
                 </>
               )}
-              <p className="trialSummary">{trialRequest}</p>
-              <Enquiry summary={trialRequest} />
-              <Disclosure
-                className="trialPreview"
-                label={t(
-                  "Écrire au club par e-mail",
-                  "Email the club directly",
-                )}
-              >
-                <a
-                  className={urgent ? "line trialEmail" : "cta trialEmail"}
-                  href={
-                    write(t("Demande d’essai", "Trial class enquiry")) +
-                    "&body=" +
-                    encodeURIComponent(message)
-                  }
+              <div hidden={missing}>
+                <p className="trialSummary">{trialRequest}</p>
+                <Enquiry summary={trialRequest} />
+                <Disclosure
+                  className="trialPreview"
+                  label={t(
+                    "Écrire au club par e-mail",
+                    "Email the club directly",
+                  )}
                 >
-                  {t("Ouvrir ma messagerie", "Open email app")}
-                </a>
-                <p>{club.email}</p>
-
-                <Button
-                  variant="plain"
-                  type="button"
-                  className="line"
-                  onClick={async () => {
-                    try {
-                      await navigator.clipboard.writeText(message);
-                      notify(true);
-                    } catch {
-                      const el = document.querySelector(".trialSummary");
-                      if (el) {
-                        const r = document.createRange();
-                        r.selectNodeContents(el);
-                        window.getSelection()?.removeAllRanges();
-                        window.getSelection()?.addRange(r);
-                      }
+                  <a
+                    className={urgent ? "line trialEmail" : "cta trialEmail"}
+                    href={
+                      write(t("Demande d’essai", "Trial class enquiry")) +
+                      "&body=" +
+                      encodeURIComponent(message)
                     }
-                  }}
-                >
-                  {copied
-                    ? t("Message copié", "Message copied")
-                    : t("Copier le message", "Copy message")}
-                </Button>
-              </Disclosure>
+                  >
+                    {t("Ouvrir ma messagerie", "Open email app")}
+                  </a>
+                  <p>{club.email}</p>
+
+                  <Button
+                    variant="plain"
+                    type="button"
+                    className="line"
+                    onClick={async () => {
+                      try {
+                        await navigator.clipboard.writeText(message);
+                        notify(true);
+                      } catch {
+                        const el = document.querySelector(".trialSummary");
+                        if (el) {
+                          const r = document.createRange();
+                          r.selectNodeContents(el);
+                          window.getSelection()?.removeAllRanges();
+                          window.getSelection()?.addRange(r);
+                        }
+                      }
+                    }}
+                  >
+                    {copied
+                      ? t("Message copié", "Message copied")
+                      : t("Copier le message", "Copy message")}
+                  </Button>
+                </Disclosure>
+              </div>
             </div>
           </>
         )}
@@ -709,8 +747,8 @@ export function Planning({
             {t("Cours du ", "Classes for ")}
             {date.format(new Date(visible[0].start))}
             {t(
-              " · Dans l’app, choisissez le créneau puis confirmez.",
-              " · Choose your class in the app, then confirm.",
+              " · Après connexion, choisissez et confirmez le créneau.",
+              " · Sign in, choose your class and confirm the time.",
             )}
           </span>
         </div>
@@ -808,7 +846,7 @@ export function Planning({
                   className="bookClass"
                   href={bookingSelection(s)}
                   aria-label={
-                    t("Voir dans l’app", "View in app") +
+                    t("Espace membre", "Member area") +
                     " · " +
                     sessionLabel(s) +
                     t(
@@ -817,7 +855,7 @@ export function Planning({
                     )
                   }
                 >
-                  {t("Voir dans l’app", "View in app")}
+                  {t("Espace membre", "Member area")}
                 </a>
                 <a
                   className="tryClass"
@@ -827,9 +865,11 @@ export function Planning({
                     encodeURIComponent(sessionId(s)) +
                     "#essai"
                   }
-                  aria-label={t("Essai · ", "Trial · ") + sessionLabel(s)}
+                  aria-label={
+                    t("Faire un essai · ", "Try a class · ") + sessionLabel(s)
+                  }
                 >
-                  {t("Essai", "Trial")}
+                  {t("Faire un essai", "Try a class")}
                 </a>
               </div>
             )}

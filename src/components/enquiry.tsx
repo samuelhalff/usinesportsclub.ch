@@ -19,9 +19,9 @@ export function Enquiry({
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
   const feedback = useRef<HTMLDivElement>(null);
-  const [stage, setStage] = useState<"idle" | "sending" | "sent" | "error">(
-    "idle",
-  );
+  const [stage, setStage] = useState<
+    "idle" | "sending" | "sent" | "error" | "limited"
+  >("idle");
   const [showTest, toggleTest] = useState(false);
   const context = summary || prompt;
   const [copy, setCopy] = useState<{ text: string; ok: boolean }>();
@@ -66,8 +66,13 @@ export function Enquiry({
               body: JSON.stringify({ ...values, summary }),
               signal: AbortSignal.timeout(28000),
             });
-            if (result.status !== 204) throw Error();
-            setStage("sent");
+            setStage(
+              result.status === 204
+                ? "sent"
+                : result.status === 429
+                  ? "limited"
+                  : "error",
+            );
           } catch {
             setStage("error");
           }
@@ -276,6 +281,15 @@ export function Enquiry({
                 "Your request has been sent to reception.",
               )}
             </strong>
+          )}
+          {stage === "limited" && (
+            <p>
+              {t(
+                "Trop de demandes en ce moment. Votre texte est conservé dans ce formulaire. Réessayez dans une minute ou appelez le ",
+                "Too many requests right now. Your text is still in the form. Try again in a minute or call ",
+              )}
+              <a href={tel}>{club.phone}</a>.
+            </p>
           )}
           {stage === "error" && (
             <p>

@@ -156,10 +156,13 @@ export function Request({
       const i = Number(match[1]);
       if (!memberships[i]) return;
       select(i);
-      choose(memberships[i].keys.indexOf(match[2]));
-      confirm(false);
+      const selectedTerm = memberships[i].keys.indexOf(match[2]);
+      choose(selectedTerm);
+      confirm(selectedTerm >= 0);
       requestAnimationFrame(() => {
         document.getElementById("demande")?.scrollIntoView({ block: "start" });
+        if (selectedTerm >= 0)
+          return heading.current?.focus({ preventScroll: true });
         document
           .querySelector<HTMLInputElement>("#demande [name=interest]:checked")
           ?.focus({ preventScroll: true });
@@ -255,7 +258,7 @@ export function Request({
                   )) + club.phone}
             </a>
           )}
-          <Enquiry summary={requestText} />
+          <Enquiry key={requestText} summary={requestText} />
           <Disclosure
             className="emailFallback"
             label={t("Écrire au club par e-mail", "Email the club directly")}

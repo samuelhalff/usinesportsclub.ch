@@ -398,12 +398,12 @@ body .enquiry .testNotice {
   scroll-margin: 7rem;
   font-weight: 600;
 }
-.inquiry .receipt .enquiry button.cta {
+.inquiry .receipt .enquiry .cta {
   background: #edc98d;
   color: #1a1815;
   min-height: 48px;
 }
-.inquiry .receipt .enquiry button.cta:hover {
+.inquiry .receipt .enquiry .cta:hover {
   background: #fff;
 }
 body:has(.enquiry :focus) .quick {
@@ -507,3 +507,15 @@ body .actualContact p {
   pointer-events: none;
 }
 .enquiry .testNotice a { text-decoration: underline; text-underline-offset: .2em; }
+.missingClass {
+  border-inline-start: 2px solid var(--brass);
+  padding-inline-start: 1rem;
+  margin-block: 1rem 1.5rem;
+}
+.missingClass button.line {
+  background: transparent;
+  color: var(--ink);
+  border: 0;
+  padding: 0;
+  min-height: 44px;
+}

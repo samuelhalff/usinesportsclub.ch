@@ -57,6 +57,7 @@ try {
       }
       if (path === "abonnements") {
         await page.locator(".plansGrid a").last().click();
+        await form.getByRole("button",{name:"Modifier",exact:true}).click();
         await page.waitForFunction(
           () =>
             document.querySelector("#demande input[name=interest]:checked")
@@ -97,7 +98,6 @@ try {
       assert(
         (await result.innerText()).includes("reception@usinesportsclub.ch"),
       );
-      assert((await result.innerText()).includes("Rien ne sera envoyé"));
       assert(
         await result
           .locator("h2")
@@ -107,8 +107,11 @@ try {
         await page.screenshot({
           path: "docs/revue/" + process.argv[2] + "/message390.jpg",
         });
+      await result.locator(".previewToggle").click();
+      assert((await result.innerText()).includes("Rien ne sera envoyé"));
+      await result.locator(".previewToggle").click();
       await form.locator(".emailFallback summary").click();
-      await form.getByText("Copier ma demande", { exact: true }).click();
+      await form.locator(".emailFallback").getByText("Copier ma demande", { exact: true }).click();
       await form
         .getByRole("button", { name: "Demande copiée", exact: true })
         .waitFor({ timeout: 3000 });
@@ -268,7 +271,7 @@ try {
     await choose(page.locator(".directory .pick button").last(), "Russe");
     assert.equal(await page.locator(".staff article").count(), 0);
     await page.locator(".directory > button").click();
-    assert.equal(await page.locator(".staff article").count(), 9);
+    assert.equal(await page.locator(".staff article").count(), 12);
     for (const path of ["application", ""]) {
       await page.goto(base + "/fr/" + (path ? path + "/" : ""));
       assert.match(

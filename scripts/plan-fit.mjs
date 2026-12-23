@@ -42,6 +42,36 @@ for (const engine of [chromium, webkit]) {
       await fit.locator("a").click();
       await p.waitForURL("**/#plan-OP");
       await p.locator('#plan-OP a[href^="#tarif-"]').click();
+      const receipt = p.locator("#demande .receipt");
+      await receipt.waitFor();
+      const contrast = await receipt.locator(".actualForm").evaluate((el) => {
+        const luma = (rgb) =>
+          rgb
+            .match(/\d+/g)
+            .slice(0, 3)
+            .reduce((sum, channel, i) => {
+              const c = Number(channel) / 255;
+              return (
+                sum +
+                [0.2126, 0.7152, 0.0722][i] *
+                  (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
+              );
+            }, 0);
+        const style = getComputedStyle(el);
+        const [lo, hi] = [luma(style.color), luma(style.backgroundColor)].sort(
+          (a, b) => a - b,
+        );
+        return (hi + 0.05) / (lo + 0.05);
+      });
+      console.log(engine.name(), lang, "CTA contrast", contrast.toFixed(1));
+      assert(contrast >= 4.5);
+      assert.match(await receipt.locator(".draftBody").innerText(), /Off Peak/);
+      await receipt
+        .getByRole("button", {
+          name: lang === "fr" ? "Modifier" : "Edit",
+          exact: true,
+        })
+        .click();
       await p
         .locator('#demande [name="slot"]:checked')
         .waitFor({ state: "attached" });

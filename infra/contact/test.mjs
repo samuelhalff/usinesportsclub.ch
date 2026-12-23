@@ -101,9 +101,26 @@ try {
         await form.locator("input[type=email]").fill("test@example.org");
         await form.locator("textarea").fill(lang + engine.name());
         const button = form.locator("[type=submit]");
+        await p.route("**/api/contact", (r) => r.fulfill({ status: 429 }), {
+          times: 1,
+        });
+        await button.click();
+        await form
+          .locator("[role=status]")
+          .getByText(/minute/)
+          .first()
+          .waitFor();
+        assert.equal(
+          await form.locator("textarea").inputValue(),
+          lang + engine.name(),
+        );
+        console.log(engine.name(), lang, "429 signalé, texte conservé");
         reject = true;
         await button.click();
-        await form.locator('[role=status] a[href^="tel:"]').waitFor();
+        await form
+          .locator("[role=status]")
+          .getByText(/Envoi non confirmé|Delivery unconfirmed/)
+          .waitFor();
         reject = false;
         const before = messages.length;
         await button.click();

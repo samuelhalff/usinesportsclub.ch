@@ -80,6 +80,16 @@ for (const engine of [chromium, webkit]) {
         checked,
         "séances associées à la bonne journée de réservation à Genève, liens d’essai distincts, cibles ≥ 44 px. Aucun clic sur un compte.",
       );
+      await p.goto(base + link(lang, "contact") + "?seance=obsolete#essai");
+      await p.locator(".missingClass button").waitFor();
+      assert(await p.locator(".trialSummary").isHidden());
+      await p.locator(".missingClass button").click();
+      await p.locator(".trialSummary").waitFor();
+      assert(!new URL(p.url()).searchParams.has("seance"));
+      console.log(
+        lang,
+        "Séance absente signalée, demande générique sur choix explicite.",
+      );
       await p.close();
     }
   } finally {

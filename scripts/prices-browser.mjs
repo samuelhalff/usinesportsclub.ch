@@ -51,8 +51,12 @@ for (const engine of [chromium, webkit]) {
         if (mode === "ok") {
           await cards.first().getByText("12 CHF", { exact: true }).waitFor();
           await p.locator(".rateSheet summary").click();
-          assert.equal(await p.locator(".rateSheet tbody tr").count(),9);
-          assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+          assert.equal(await p.locator(".rateSheet tbody tr").count(), 9);
+          assert(
+            await p.evaluate(
+              () => document.documentElement.scrollWidth <= innerWidth,
+            ),
+          );
           await p.locator(".rateSheet summary").click();
           const sel = cards.first().getByRole("combobox");
           await sel.click();
@@ -65,6 +69,18 @@ for (const engine of [chromium, webkit]) {
           await cards.first().getByText("6 CHF", { exact: true }).waitFor();
           assert.equal(await cards.last().locator("b").innerText(), "12 CHF");
           await cards.first().locator('a[href^="#tarif-"]').click();
+          const receipt = p.locator("#demande .receipt");
+          await receipt.waitFor();
+          assert.match(
+            await receipt.locator(".draftBody").innerText(),
+            /6 (mois|months)/,
+          );
+          await receipt
+            .getByRole("button", {
+              name: lang === "fr" ? "Modifier" : "Edit",
+              exact: true,
+            })
+            .click();
           await p
             .locator('#demande [name="slot"]:checked')
             .waitFor({ state: "attached" });
@@ -74,7 +90,7 @@ for (const engine of [chromium, webkit]) {
           );
         } else {
           assert.equal(await cards.locator(".planTotal b").count(), 0);
-          assert.equal(await p.locator(".rateSheet").count(),0);
+          assert.equal(await p.locator(".rateSheet").count(), 0);
         }
         assert.equal(hits, 1);
         assert.deepEqual(errors, []);

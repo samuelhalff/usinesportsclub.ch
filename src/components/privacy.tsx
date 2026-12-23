@@ -104,8 +104,8 @@ export function PrivacyNotice() {
       {indexable ? (
         <p>
           {t(
-            "Le site est hébergé en Suisse chez Infomaniak. L’hébergeur et le prestataire de messagerie traitent les données nécessaires au fonctionnement du site et à la transmission des demandes.",
-            "Infomaniak hosts the site in Switzerland. The hosting and email providers process the data needed to run the website and deliver enquiries.",
+            "L’hébergeur et le prestataire de messagerie traitent les données nécessaires au fonctionnement du site et à la transmission des demandes.",
+            "The hosting and email providers process the data needed to run the website and deliver enquiries.",
           )}
         </p>
       ) : (
