@@ -1,0 +1,246 @@
+[
+  {
+    "slug": "journal",
+    "route": "journal",
+    "pic": "sauna",
+    "fr": [
+      "Journal",
+      "Le journal de L’Usine à Genève réunit des lectures sur la préparation sportive, la course à pied, le Pilates et la récupération après les cours.",
+      ""
+    ],
+    "en": [
+      "Journal",
+      "Read the L’Usine Geneva journal for stories about preparing for a race, starting Pilates, working with a trainer and unwinding after a class.",
+      ""
+    ],
+    "related": ""
+  },
+  {
+    "slug": "partenaires",
+    "route": "partners",
+    "pic": "accueil",
+    "fr": [
+      "Partenaires",
+      "Découvrez les partenaires de L’Usine à Genève et retrouvez les coordonnées et les conditions des avantages proposés aux membres du club.",
+      ""
+    ],
+    "en": [
+      "Partners",
+      "Explore the partners of L’Usine in Geneva, find contact details and check the terms of the offers available to members of the sports club.",
+      ""
+    ],
+    "related": ""
+  },
+  {
+    "slug": "mentions-legales",
+    "route": "legal-notice",
+    "pic": "club",
+    "fr": [
+      "Mentions légales",
+      "Consultez les mentions légales du site de L’Usine à Genève, les informations sur la confidentialité, les données personnelles et les cookies.",
+      ""
+    ],
+    "en": [
+      "Legal notice",
+      "Find the legal notice for the L’Usine Geneva website, including details about the publisher, personal data, privacy and the use of cookies.",
+      ""
+    ],
+    "related": ""
+  },
+  {
+    "slug": "conditions-generales",
+    "route": "terms",
+    "pic": "club",
+    "fr": [
+      "Conditions générales",
+      "Consultez les conditions générales de vente et le règlement intérieur de L’Usine à Genève avant de souscrire un abonnement au club de sport.",
+      ""
+    ],
+    "en": [
+      "Terms and conditions",
+      "Read the terms of sale and the house rules for L’Usine in Geneva, including membership, payment, access to the club and personal training.",
+      ""
+    ],
+    "related": ""
+  },
+  {
+    "slug": "journal/sauna-hammam",
+    "route": "journal/sauna-steam-room",
+    "pic": "journal-sauna-hammam",
+    "fr": [
+      "Sauna ou hammam après le sport ?",
+      "Chaleur sèche ou vapeur après une séance à L’Usine à Genève ? Le journal du club compare les deux expériences et revient sur la récupération.",
+      "Récupération"
+    ],
+    "en": [
+      "Sauna or steam room after training?",
+      "Dry heat or steam after a workout at L’Usine in Geneva? The club journal compares both experiences and explores what recovery means after training.",
+      "Recovery"
+    ],
+    "related": "bien-etre",
+    "revised": "2026-12-23",
+    "published": "2026-12-14"
+  },
+  {
+    "slug": "journal/premier-coaching",
+    "route": "journal/first-session",
+    "pic": "journal-premier-coaching",
+    "fr": [
+      "Ma première séance avec un coach",
+      "Comment se déroule une première séance avec un coach à Genève ? Découvrez les étapes du bilan et la place des objectifs dans le suivi à L’Usine.",
+      "Coaching"
+    ],
+    "en": [
+      "My first session with a trainer",
+      "What happens when you first meet a personal trainer in Geneva? Discover how the initial assessment and your own goals shape coaching at L’Usine.",
+      "Personal training"
+    ],
+    "related": "coaching",
+    "revised": "2026-12-23",
+    "published": "2026-04-27"
+  },
+  {
+    "slug": "journal/reformer",
+    "route": "journal/reformer",
+    "pic": "journal-reformer",
+    "fr": [
+      "Le Reformer dans un plan d’entraînement",
+      "Comment intégrer le Pilates Reformer à son entraînement sportif ? Un tour du studio de L’Usine à Genève, des ressorts aux exercices de contrôle.",
+      "Pilates"
+    ],
+    "en": [
+      "Where Reformer fits into training",
+      "How can Reformer Pilates fit into your training week? Explore the studio at L’Usine in Geneva and the role of springs, resistance and control.",
+      "Pilates"
+    ],
+    "related": "cours/reformer",
+    "revised": "2026-12-23",
+    "published": "2026-09-08"
+  },
+  {
+    "slug": "journal/trail",
+    "route": "journal/trail",
+    "pic": "journal-trail",
+    "fr": [
+      "Préparer un trail à Genève",
+      "Peut-on préparer un trail à Genève sans montagne à sa porte ? Le journal de L’Usine revient sur le dénivelé, la force et les séances en ville.",
+      "Course à pied"
+    ],
+    "en": [
+      "Training for a trail race in Geneva",
+      "How do you train for a trail race while living in Geneva? The L’Usine journal looks at elevation, strength work and fitting sessions into city life.",
+      "Running"
+    ],
+    "related": "coaching/running",
+    "revised": "2026-12-23",
+    "published": "2026-08-17"
+  },
+  {
+    "slug": "journal/reprise",
+    "route": "journal/return-to-sport",
+    "pic": "journal-reprise",
+    "fr": [
+      "Reprendre le sport après une blessure",
+      "Entre la fin des soins et la reprise sportive, comment préparer le retour en salle ? Le journal de L’Usine à Genève explore le rôle du coach.",
+      "Coaching"
+    ],
+    "en": [
+      "Returning to sport after injury",
+      "What happens between the end of treatment and a return to training? The journal of L’Usine in Geneva explores the role of a personal trainer.",
+      "Personal training"
+    ],
+    "related": "coaching/individuel",
+    "revised": "2026-12-23",
+    "published": "2026-07-06"
+  },
+  {
+    "slug": "journal/apres-60-ans",
+    "route": "journal/after-60",
+    "pic": "journal-apres-60-ans",
+    "fr": [
+      "S’entraîner après 60 ans",
+      "Quels objectifs se donner après 60 ans ? Découvrez comment les coachs de L’Usine à Genève abordent la force, l’équilibre et la régularité.",
+      "Coaching"
+    ],
+    "en": [
+      "Training after 60",
+      "What goals might you set for training after 60? Find out how the coaches at L’Usine in Geneva approach strength, balance and regular sessions.",
+      "Personal training"
+    ],
+    "related": "coaching",
+    "revised": "2026-12-23",
+    "published": "2026-06-04"
+  },
+  {
+    "slug": "journal/boxe",
+    "route": "journal/boxing",
+    "pic": "journal-boxe",
+    "fr": [
+      "Les premiers gestes de la boxe",
+      "Garde, déplacements et travail au sac. Le journal de L’Usine à Genève présente la boxe individuelle et le déroulé des séances avec un coach.",
+      "Boxe"
+    ],
+    "en": [
+      "Learning to box",
+      "From footwork and guard to the first rounds on a bag, discover how one-to-one boxing sessions with a coach work at L’Usine in Geneva.",
+      "Boxing"
+    ],
+    "related": "cours/boxe",
+    "revised": "2026-12-23",
+    "published": "2026-04-17"
+  },
+  {
+    "slug": "journal/preparation",
+    "route": "journal/race-preparation",
+    "pic": "journal-preparation",
+    "fr": [
+      "Du premier bilan à la compétition",
+      "De la première rencontre au jour de la course, découvrez comment un coach de L’Usine à Genève construit un programme de préparation sportive.",
+      "Préparation"
+    ],
+    "en": [
+      "From assessment to race day",
+      "From your first assessment to the day of your event, see how a coach at L’Usine in Geneva builds a training plan around your sporting goals.",
+      "Training"
+    ],
+    "related": "coaching/bilan",
+    "revised": "2026-12-23",
+    "published": "2026-03-27"
+  },
+  {
+    "slug": "journal/choisir-un-coach",
+    "route": "journal/choosing-a-trainer",
+    "pic": "journal-choisir-un-coach",
+    "fr": [
+      "Choisir son coach à Genève",
+      "Cinq critères pour choisir un coach sportif à Genève et aborder le premier rendez-vous avec les bonnes questions sur le suivi et les objectifs.",
+      "Coaching"
+    ],
+    "en": [
+      "Choosing a trainer in Geneva",
+      "Five things to consider when choosing a personal trainer in Geneva, with questions to ask about your goals and progress during your first meeting.",
+      "Personal training"
+    ],
+    "related": "equipe",
+    "revised": "2026-12-23",
+    "published": "2026-03-12"
+  },
+  {
+    "slug": "journal/running",
+    "route": "journal/running",
+    "pic": "journal-running",
+    "fr": [
+      "De la première foulée au marathon",
+      "Du 10 km au marathon, découvrez les formats de préparation à la course à pied de L’Usine à Genève, les tests et le suivi individuel proposés.",
+      "Course à pied"
+    ],
+    "en": [
+      "From first steps to a marathon",
+      "From a 10K to a marathon, explore the running packages at L’Usine Geneva, including fitness tests, a personal training plan and ongoing support.",
+      "Running"
+    ],
+    "related": "coaching/running",
+    "revised": "2026-12-23",
+    "published": "2024-07-18"
+  }
+]

@@ -1,0 +1,36 @@
+{
+  "name": "usine-geneve",
+  "private": true,
+  "scripts": {
+    "dev": "node scripts/localize.mjs --watch & next dev",
+    "build": "next build --webpack",
+    "test": "node scripts/check.mjs && node scripts/contract.mjs && node scripts/relay-test.mjs && node scripts/prices-test.mjs && node --experimental-strip-types scripts/visit-calendar.mjs && node --experimental-strip-types scripts/editor-contract.mjs",
+    "typecheck": "tsc --noEmit",
+    "prebuild": "node --experimental-strip-types scripts/check-i18n.mjs && node scripts/localize.mjs",
+    "pretypecheck": "node scripts/localize.mjs",
+    "predev": "node scripts/localize.mjs",
+    "postbuild": "node --experimental-strip-types scripts/catalog.mjs"
+  },
+  "dependencies": {
+    "@radix-ui/react-accordion": "^1.3.6",
+    "@radix-ui/react-checkbox": "^1.4.6",
+    "@radix-ui/react-navigation-menu": "^1.4.6",
+    "@radix-ui/react-select": "^2.5.1",
+    "@radix-ui/react-slot": "^1.5.4",
+    "@radix-ui/react-toggle-group": "^1.2.6",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "axe-core": "^4.14.1",
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3",
+    "qrcode": "^1.5.4",
+    "typescript": "^5.9.3"
+  }
+}

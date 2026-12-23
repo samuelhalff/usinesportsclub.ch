@@ -1,0 +1,129 @@
+:root {
+  color-scheme: light;
+  --paper: #f6f3ed;
+  --ink: #1a1815;
+  --brass: #73521e;
+  --rule: #251e1636;
+  --control: #998d80;
+  --muted: #60564e;
+  --surface: #efe9df;
+  --logo: brightness(0);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+  }
+}
+@supports (color: light-dark(white, black)) {
+  :root {
+    --paper: light-dark(#f6f3ed, #181715);
+    --ink: light-dark(#1a1815, #f6f1e9);
+    --brass: light-dark(#73521e, #e8c184);
+    --muted: light-dark(#60564e, #c4bbb0);
+    --rule: light-dark(#251e1636, #eee1c942);
+    --control: light-dark(#998d80, #847a69);
+    --surface: light-dark(#efe9df, #262420);
+  }
+}
+html {
+  background: var(--paper);
+}
+.themeChoice {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  flex: none;
+}
+.themeChoice:hover {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+.themeChoice:focus-within {
+  outline: 2px solid currentColor;
+  outline-offset: 1px;
+}
+header img {
+  filter: var(--logo);
+}
+:root[data-theme="dark"] {
+  --logo: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --logo: none;
+  }
+}
+.hero,
+.appBand,
+.clubCover,
+.download,
+.receipt,
+.plansGrid,
+.phonePreview,
+.duet,
+footer,
+header details nav,
+.quick,
+.duo {
+  --ink: #1a1815;
+  --paper: #f6f3ed;
+  --brass: #edc98d;
+  --muted: #dfd9d0;
+  --rule: #fff3;
+  --surface: #25211b;
+}
+.cta,
+.storeLinks .cta,
+.storeLinks .playStore,
+.week button[aria-checked="true"],
+.filters button[aria-checked="true"],
+.choices input:checked + span,
+.inquiry .cta {
+  color: var(--paper);
+}
+.hero .cta,
+.clubCover .cta,
+.appBand .cta {
+  color: #1a1815;
+}
+.cta:hover,
+.inquiry .cta:hover,
+.storeLinks .playStore:hover,
+.weekHeader .playStore:hover {
+  background: #e6c287;
+  color: #20190d;
+}
+.line:hover {
+  color: var(--brass);
+}
+select option {
+  background: Canvas;
+  color: CanvasText;
+}
+.appBand,
+.download,
+.plansGrid article,
+.phonePreview,
+.receipt,
+.duet {
+  box-shadow: inset 0 0 0 1px #cfb18347;
+}
+footer {
+  border-top: 1px solid #c1ab8238;
+}
+.appBand .storeLinks .playStore,
+.appBand .storeLinks .cta {
+  color: #1a1815;
+}
+.inquiry .receipt .cta.draft {
+  background: #edc98d;
+  color: #1a1815;
+}
+.inquiry .receipt .cta.draft:hover {
+  background: #f6f3ed;
+}

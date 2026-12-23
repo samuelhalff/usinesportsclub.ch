@@ -1,0 +1,19 @@
+name: Site FR EN
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.23.5
+          cache: npm
+      - run: npm ci
+      - run: npm ci --prefix infra/contact --ignore-scripts
+      - run: npm run typecheck && npm run build && npm test
+      - run: npx playwright install --with-deps chromium webkit
+      - run: TEST_CONTACT=1 TEST_NGINX=1 node scripts/seo-rehearsal.mjs

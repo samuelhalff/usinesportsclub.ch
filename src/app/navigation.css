@@ -1,0 +1,357 @@
+/* Keep the controls and anchored panels on the same baseline. */
+header .desktopMenu {
+  min-width: 0;
+}
+.desktopMenu .menuList {
+  display: flex;
+  list-style: none;
+  gap: clamp(10px, 1.35vw, 30px);
+  align-items: center;
+  margin: 0;
+  padding: 0;
+}
+.menuList li {
+  display: flex;
+}
+.menuList button,
+.menuList .navSchedule {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0;
+  gap: 5px;
+  background: none;
+  border: none;
+  white-space: nowrap;
+  font-weight: 650;
+  font-size: inherit;
+  letter-spacing: -0.02em;
+}
+.menuList [data-current],
+.mobileMenu button[data-current] {
+  text-decoration: underline;
+  text-decoration-color: #ba9054;
+  text-underline-offset: 8px;
+  text-decoration-thickness: 2px;
+}
+.menuList button svg,
+.mobileMenu button svg {
+  transition: transform 0.18s;
+  opacity: 0.78;
+}
+.menuList button[data-state="open"] svg,
+.mobileMenu button[data-state="open"] svg {
+  transform: rotate(180deg);
+}
+.menuList .navSchedule {
+  padding-inline: 1em;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, currentColor 46%, transparent);
+}
+.menuList .navSchedule:hover {
+  background: color-mix(in srgb, currentColor 11%, transparent);
+  text-decoration: none;
+}
+header .app {
+  gap: 5px;
+}
+.navPanel {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: min(660px, 76vw);
+  padding-top: 10px;
+  z-index: 5;
+}
+.navSurface {
+  display: grid;
+  grid-template-columns: 42% minmax(0, 1fr);
+  background: light-dark(#f8f5ef, #211f1d);
+  color: light-dark(#201b16, #fbf7f0);
+  box-shadow: 0 24px 55px #100d0938;
+  align-items: stretch;
+  border-radius: 20px;
+  overflow: hidden;
+  padding: 14px;
+  gap: 24px;
+  border: 1px solid #b8a48755;
+}
+.navSurface > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 12px 0 0;
+}
+header .navSurface img,
+.hero header .navSurface img {
+  width: 100%;
+  height: 100%;
+  max-height: 245px;
+  min-height: 178px;
+  object-fit: cover;
+  object-position: 50% 24%;
+  border-radius: 10px 36px 10px 10px;
+  filter: none;
+}
+header .navSurface img[src*="cycling"] {
+  object-position: 50% 0;
+}
+header .navSurface img[src*="groupe"] {
+  object-position: 50% 0;
+}
+header .navSurface a {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  padding: 9px 0;
+  min-height: 46px;
+  font-size: clamp(16px, 1.15vw, 19px);
+  white-space: normal;
+}
+.navSurface a + a {
+  border-top: 1px solid #998d8044;
+}
+.navSurface a .linkArrow {
+  color: light-dark(#75531e, #efd4a3);
+}
+.navSurface a:hover {
+  color: light-dark(#75531e, #efd4a3);
+  text-decoration: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .navSurface {
+    animation: revealMenu 0.16s ease-out;
+  }
+  @keyframes revealMenu {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+}
+@media (min-width: 801px) and (max-width: 1240px) {
+  header {
+    gap: 10px;
+    font-size: 14px;
+  }
+  header aside {
+    gap: 5px;
+  }
+  .desktopMenu .menuList {
+    gap: clamp(9px, 1.2vw, 15px);
+  }
+  .menuList button {
+    gap: 3px;
+  }
+  header .app {
+    display: none;
+  }
+}
+@media (min-width: 1081px) {
+  header aside a.app {
+    display: flex;
+    align-items: center;
+  }
+}
+@media (min-width: 801px) and (max-width: 1080px) {
+  header {
+    height: 76px;
+  }
+  header .mobileMenu {
+    display: block;
+  }
+  header summary {
+    list-style: none;
+    min-width: 44px;
+    text-align: center;
+    font: 24px Arial;
+    padding: 8px;
+  }
+  header summary::-webkit-details-marker {
+    display: none;
+  }
+  header details[open] nav {
+    position: fixed;
+    inset: 76px 0 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  header details[open] nav:after {
+    content: "";
+    height: calc(52px + var(--safe-bottom));
+  }
+  header:has(details[open]),
+  .hero:has(details[open]) {
+    z-index: 20;
+  }
+  html:has(header details[open]),
+  body:has(header details[open]) {
+    overflow: hidden;
+  }
+  header .menuCall {
+    display: block;
+  }
+}
+@media (min-width: 801px) and (max-height: 490px) {
+  .navPanel {
+    position: fixed;
+    inset: 62px auto auto var(--pad);
+    max-height: calc(100dvh - 62px);
+    overflow: auto;
+    padding-bottom: 10px;
+  }
+}
+@media (max-width: 1080px) {
+  header .desktopMenu {
+    display: none;
+  }
+  header:has(.mobileMenu[open])::before {
+    content: "";
+    position: absolute;
+    inset: 0 -6vw;
+    background: #191611;
+    z-index: -1;
+  }
+  header:has(.mobileMenu[open]) {
+    color: #f8f5ef;
+  }
+  header:has(.mobileMenu[open]) > a img {
+    filter: none;
+  }
+  header .mobileMenu[open] nav {
+    display: block;
+    padding: 12px var(--pad) 0;
+    background: #191611;
+    color: #f8f5ef;
+  }
+  header .mobileMenu[open] nav:after {
+    display: block;
+  }
+  .mobileMenu button,
+  .mobileMenu .navSchedule {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border: none;
+    border-bottom: 1px solid #ffffff36;
+    background: none;
+    width: 100%;
+    padding: 13px 0;
+    font-size: clamp(23px, 5vw, 34px);
+    line-height: 1.2;
+    font-weight: 550;
+    letter-spacing: -0.04em;
+  }
+  .mobileMenu button svg {
+    width: 19px;
+    height: 19px;
+  }
+  .mobileMenu button[data-state="open"],
+  .mobileMenu .navSchedule .linkArrow {
+    color: #efd4a3;
+  }
+  .mobileMenu [data-slot="accordion-content"] a,
+  .mobileUtility a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 17px;
+    padding: 6px 0;
+  }
+  .mobileMenu [data-slot="accordion-content"] > div {
+    padding: 5px 0 10px 16px;
+    border-bottom: 1px solid #ffffff36;
+  }
+  .mobileUtility {
+    margin-top: 18px;
+  }
+  .mobileMenu .menuCall {
+    color: #efd4a3;
+  }
+  .mobileMenu .menuCall span {
+    color: #f8f5ef;
+  }
+}
+footer {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--gutter);
+  font-size: clamp(15px, 1.08vw, 20px);
+}
+footer > div:nth-child(2) {
+  width: 100%;
+  max-width: 525px;
+  justify-self: end;
+}
+footer .footNav {
+  grid-column: 1/-1;
+  display: grid;
+  align-items: start;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(16px, 1.9vw, 32px);
+  border-block: 1px solid #ffffff35;
+  padding-block: var(--gutter);
+}
+.footNav > div {
+  display: grid;
+  gap: 4px;
+}
+footer .footNav a {
+  font-size: inherit;
+  line-height: 1.35;
+  min-height: 34px;
+}
+footer .footNav .footTitle {
+  color: #efd4a3;
+  font-weight: 730;
+  font-size: 1.08em;
+}
+footer .footLegal {
+  grid-column: 1/-1;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px var(--gutter);
+  flex-wrap: wrap;
+  padding: 0;
+  border: none;
+}
+footer .footLegal a:first-child {
+  margin-right: auto;
+}
+@media (max-width: 1080px) {
+  footer .footNav {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 800px) {
+  footer > div:nth-child(2) {
+    max-width: none;
+  }
+  footer .footNav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 16px;
+  }
+  footer .footNav a {
+    min-height: 44px;
+  }
+  footer .footLegal {
+    gap: 2px 18px;
+    align-items: start;
+  }
+  footer .footLegal a {
+    min-height: 44px;
+  }
+}
+@media (max-width: 400px) {
+  footer .footNav a {
+    font-size: 14px;
+  }
+  footer .footNav .footTitle {
+    font-size: 15px;
+  }
+}
+/* Remove the fixed scroll container from layout before resetting the accordion. */
+header .mobileMenu:not([open]) nav {
+  display: none;
+}

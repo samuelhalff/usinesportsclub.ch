@@ -1,0 +1,12 @@
+node_modules/
+.next/
+out/
+maquettes/
+.env*
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+public/planning.json
+public/planning.tmp
+infra/private/
+src/generated/

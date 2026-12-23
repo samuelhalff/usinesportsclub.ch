@@ -1,0 +1,322 @@
+/* Les portraits restent dans leur ordre de lecture quand les filtres changent. */
+main[data-page="equipe"] .staff img {
+  object-position: 50% 16%;
+  border-radius: 14px 14px 14px 42px;
+}
+@media (min-width: 801px) {
+  main[data-page="equipe"] .profiles.staff {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--gutter);
+  }
+  main[data-page="equipe"] .staff article img {
+    aspect-ratio: 4/5;
+    height: auto;
+    align-self: start;
+    border-radius: 18px 18px 18px 4vw;
+  }
+  main[data-page="equipe"] .staff article:nth-child(3n + 2) img {
+    border-radius: 18px 4vw 18px 18px;
+  }
+  main[data-page="equipe"] .staff:has(> article:only-child) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  main[data-page="equipe"] .staff article:only-child {
+    display: grid;
+    grid-template-columns: minmax(240px, 32%) 1fr;
+    grid-template-rows: auto;
+    grid-row: auto;
+    align-items: center;
+    gap: var(--gutter);
+  }
+  main[data-page="equipe"] .staff article:only-child .bio {
+    display: flex;
+    grid-row: auto;
+  }
+}
+/* Liens illustrés vers les activités du club. */
+main:is([data-page="coaching"], [data-page="entreprises"]) > .cards {
+  display: block;
+}
+main:is([data-page="coaching"], [data-page="entreprises"]) > .cards > a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 32% auto;
+  align-items: center;
+  gap: var(--gutter);
+  background: none;
+  color: var(--ink);
+  border-top: 1px solid var(--rule);
+  padding: clamp(16px, 1.6vw, 32px) 0;
+  min-height: 0;
+  margin: 0;
+  clip-path: none;
+}
+main:is([data-page="coaching"], [data-page="entreprises"])
+  > .cards
+  > a:last-child {
+  padding-bottom: 0;
+}
+main:is([data-page="coaching"], [data-page="entreprises"]) > .cards > a:before {
+  content: none;
+}
+main:is([data-page="coaching"], [data-page="entreprises"]) > .cards > a:after {
+  content: none;
+}
+.cards .linkArrow {
+  color: var(--brass);
+  align-self: center;
+}
+main:is([data-page="coaching"], [data-page="entreprises"]) > .cards > a img {
+  position: static;
+  grid-column: 2;
+  grid-row: 1;
+  z-index: 0;
+  transform: none;
+  aspect-ratio: 2.4;
+  height: auto;
+  object-position: center 30%;
+  border-radius: 14px 42px 14px 14px;
+}
+main:is([data-page="coaching"], [data-page="entreprises"]) > .cards > a div {
+  grid-area: 1/1;
+}
+main:is([data-page="coaching"], [data-page="entreprises"]) > .cards h3 {
+  font-weight: 550;
+  font-size: clamp(28px, 3.5vw, 76px);
+  line-height: 1.12;
+}
+main:is([data-page="coaching"], [data-page="entreprises"])
+  > .cards
+  > a:hover
+  h3 {
+  color: var(--brass);
+}
+main[data-page="coaching"] > .cards > a:nth-child(even) img {
+  border-radius: 42px 14px 14px 14px;
+}
+@media (min-width: 801px) {
+  main[data-page="entreprises"] .intro {
+    grid-template-columns: 1fr;
+    gap: var(--lead);
+  }
+  main[data-page="entreprises"] .intro > div:first-child {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 0 var(--lead);
+  }
+  main[data-page="entreprises"] .intro .crumb {
+    grid-column: 1/-1;
+  }
+  main[data-page="entreprises"] .intro h1 {
+    grid-row: 2/5;
+    align-self: start;
+  }
+  main[data-page="entreprises"] .intro .cutPhoto .photo {
+    height: clamp(320px, 32vw, 620px);
+    object-position: center 39%;
+    border-start-end-radius: 7vw;
+  }
+  main[data-page="entreprises"] .intro .actions {
+    grid-column: 2;
+  }
+  main[data-page="cours"] [data-filter="Tous"] .filters + .cards {
+    gap: clamp(14px, 1.5vw, 28px);
+  }
+  main[data-page="cours"]
+    [data-filter="Tous"]
+    .filters
+    + .cards
+    > a:nth-child(n) {
+    grid-column: span 4;
+    clip-path: none;
+    margin: 0;
+    padding: var(--gutter);
+    min-height: clamp(225px, 22vw, 425px);
+    border-radius: 18px;
+  }
+  main[data-page="cours"]
+    [data-filter="Tous"]
+    .filters
+    + .cards
+    > a:is(:nth-child(1), :nth-child(4)) {
+    grid-column: span 8;
+    border-start-end-radius: 5vw;
+  }
+  main[data-page="cours"]
+    [data-filter="Tous"]
+    .filters
+    + .cards
+    > a:nth-child(n + 5) {
+    grid-column: span 3;
+    min-height: clamp(235px, 25vw, 475px);
+    padding: clamp(15px, 1.7vw, 32px);
+  }
+  main[data-page="cours"] [data-filter="Tous"] .filters + .cards > a:after {
+    display: none;
+  }
+  main[data-page="cours"] [data-filter="Tous"] .filters + .cards > a h3 {
+    font-size: clamp(22px, 2.25vw, 42px);
+  }
+  main[data-page="cours"]
+    [data-filter="Tous"]
+    .filters
+    + .cards
+    > a:nth-child(1)
+    img {
+    object-position: center 24%;
+  }
+}
+main[data-page="abonnements"] .plansGrid article {
+  border-radius: 18px 54px 18px 18px;
+}
+main[data-page="abonnements"] .plansGrid article + article {
+  background: #e9dcc6;
+  color: #261f16;
+  border-radius: 18px 18px 18px 54px;
+}
+main[data-page="abonnements"] .plansGrid .planCover {
+  padding: var(--gutter);
+  background: none;
+  min-height: 0;
+  color: inherit;
+  clip-path: none;
+}
+main[data-page="abonnements"] .plansGrid .planCover small {
+  color: inherit;
+}
+main[data-page="abonnements"] .plansGrid article + article a {
+  color: inherit;
+  border-color: #6f5c41;
+}
+main[data-page="abonnements"] .plansGrid h2 {
+  font:
+    normal clamp(45px, 5vw, 88px)/1 Georgia,
+    serif;
+  letter-spacing: -0.055em;
+}
+main[data-page="abonnements"] .plansGrid p {
+  margin-top: 0;
+}
+@media (max-width: 800px) {
+  main:is([data-page="coaching"], [data-page="entreprises"]) > .cards > a {
+    grid-template-columns: minmax(0, 1fr) 30%;
+    gap: 6px 16px;
+  }
+  main:is([data-page="coaching"], [data-page="entreprises"]) > .cards > a img {
+    grid-area: 1/2;
+    aspect-ratio: 1.1;
+    border-radius: 12px 26px 12px 12px;
+  }
+  main:is([data-page="coaching"], [data-page="entreprises"])
+    > .cards
+    > a > .linkArrow {
+    display: none;
+  }
+  main:is([data-page="coaching"], [data-page="entreprises"]) > .cards h3 {
+    font-size: clamp(20px, 5.6vw, 34px);
+    overflow-wrap: anywhere;
+  }
+  main[data-page="cours"] [data-filter="Tous"] .cards > a:nth-child(even) {
+    min-height: clamp(162px, 45vw, 295px);
+    clip-path: none;
+    border-radius: 14px 36px 14px 14px;
+  }
+  main[data-page="cours"]
+    [data-filter="Tous"]
+    .cards
+    > a:nth-child(even):after {
+    display: none;
+  }
+  main[data-page="cours"] [data-filter="Tous"] .cards > a:nth-child(even) img {
+    top: 0;
+    height: 100%;
+  }
+}
+main[data-page="coaching"] > .cards > a[data-page="equipe"] img {
+  object-position: center 15%;
+}
+main:is([data-page="coaching"], [data-page="entreprises"])
+  > .cards
+  > a[data-page="coaching/petit-groupe"]
+  img {
+  object-position: center 0;
+}
+main[data-page="coaching"] > .cards > a[data-page="coaching/running"] img {
+  object-position: center 57%;
+}
+main[data-page="cours"]
+  [data-filter]
+  .filters
+  + .cards
+  > a[data-page="cours/cycling"]
+  img {
+  object-position: center top;
+}
+main[data-page="cours"]
+  [data-filter]
+  .filters
+  + .cards
+  > a[data-page="cours/boxe"]
+  img {
+  object-position: center 34%;
+}
+main[data-page="entreprises"] > .cards:has(> a:nth-child(2):last-child) > a {
+  min-height: 0;
+}
+
+.plansGrid .planTerm {
+  display: grid;
+  gap: .45rem;
+  margin-top: auto;
+  font-size: .93rem;
+}
+body .plansGrid .planTerm [data-slot="select-trigger"]:not(.themeChoice) {
+  background: color-mix(in srgb, currentColor 7%, transparent);
+  color: inherit;
+  border-color: color-mix(in srgb, currentColor 60%, transparent);
+}
+body .plansGrid .planTerm [data-slot="select-trigger"]:not(.themeChoice) svg {
+  color: inherit;
+}
+.plansGrid .planTotal {
+  padding-top: 1.25rem;
+  min-height: 3.7rem;
+  font-size: 1rem;
+}
+.plansGrid .planTotal b {
+  font-size: 1.4rem;
+  font-variant-numeric: tabular-nums;
+}
+.plansGrid article > a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-weight: 650;
+}
+
+.plansGrid .planTotal .shopLink {
+  display: inline-flex;
+  align-items: center;
+  gap: .45em;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: .25em;
+}
+main[data-page="abonnements"] .plansGrid article > a {
+  padding: .85rem 1.25rem;
+  border-radius: 100px;
+  color: #241d17;
+  background: #f1d4a5;
+  border: none;
+  text-decoration: none;
+}
+main[data-page="abonnements"] .plansGrid article + article > a {
+  background: #241d17;
+  color: #fffbf4;
+}
+main[data-page="abonnements"] .plansGrid article > a:hover {
+  background: #fff;
+  color: #241d17;
+}

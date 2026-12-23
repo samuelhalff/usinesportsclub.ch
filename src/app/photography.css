@@ -1,0 +1,649 @@
+/* Les coupes suivent la même pente. Le filet reste indépendant du recadrage. */
+.cutPhoto {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  --edge: clamp(28px, 5vw, 108px);
+  --trim: #bb8b48;
+}
+.cutPhoto .photo {
+  clip-path: polygon(var(--edge) 0, 100% 0, 100% 100%, 0 100%);
+  filter: sepia(0.13) saturate(0.87) contrast(1.04);
+}
+.cutPhoto:after,
+.clubCover:after,
+.planCover:after,
+.cards a:after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  z-index: 1;
+  background: var(--trim, #e6bc7d);
+  clip-path: polygon(
+    calc(var(--edge) - 14px) 0,
+    calc(var(--edge) - 12px) 0,
+    2px 84%,
+    0 84%
+  );
+}
+.panel:nth-of-type(even) .cutPhoto {
+  order: 2;
+}
+.tour article:nth-child(odd) .photo,
+.panel:nth-of-type(odd) .photo {
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--edge)) 100%, 0 100%);
+}
+.tour article:nth-child(odd) .cutPhoto:after,
+.panel:nth-of-type(odd) .cutPhoto:after {
+  transform: rotate(180deg);
+}
+.tour article:nth-child(odd) .cutPhoto {
+  margin-right: -3vw;
+}
+.tour article:nth-child(even) .cutPhoto {
+  margin-left: -2vw;
+}
+.tour .cutPhoto .photo {
+  filter: brightness(0.87) saturate(0.8) sepia(0.22);
+}
+.panel {
+  gap: 4vw;
+  margin-block: 7vw;
+}
+.panel .cutPhoto img {
+  height: 34vw;
+}
+.panel h2,
+.clubStory h2 {
+  letter-spacing: -0.055em;
+}
+.panel h2:before,
+.tour h2:before {
+  content: "";
+  display: block;
+  width: 3rem;
+  height: 2px;
+  background: #b28545;
+  margin-bottom: 0.45em;
+}
+.cards {
+  column-gap: 0;
+  row-gap: 1.6vw;
+  --edge: 3.5vw;
+}
+.cards a,
+.filters + .cards a {
+  margin-inline: calc(var(--edge) * -0.34);
+  aspect-ratio: auto;
+  min-height: 32vw;
+  padding: 2.5vw 1.8vw 2.4vw calc(var(--edge) + 1.1vw);
+  clip-path: polygon(
+    var(--edge) 0,
+    100% 0,
+    calc(100% - var(--edge)) 100%,
+    0 100%
+  );
+}
+.cards a:after {
+  clip-path: polygon(
+    calc(var(--edge) + 8px) 0,
+    calc(var(--edge) + 10px) 0,
+    10px 100%,
+    8px 100%
+  );
+  opacity: 0.72;
+}
+.cards a:before {
+  background: linear-gradient(
+    0deg,
+    #0d0b09ef 0%,
+    #100e09ad 19%,
+    transparent 62%
+  );
+}
+.cards a:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 5px #ecc281;
+}
+.cards a:focus-visible h3 {
+  text-decoration: underline;
+}
+.cards small {
+  font-size: clamp(11px, 0.84vw, 17px);
+  color: #f2cf9b;
+}
+.cards a:not([data-cat]) h3 {
+  font-size: clamp(21px, 2.4vw, 54px);
+}
+.cards a:is(:hover, :focus-visible):after {
+  background: #fff;
+  opacity: 1;
+}
+.cards a:only-child {
+  min-height: 26vw;
+}
+.profiles img,
+.duo img,
+.railStory img {
+  clip-path: polygon(0 0, 100% 0, 100% 83%, 85% 100%, 0 100%);
+}
+.profiles article:nth-child(even) img {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 15% 100%, 0 83%);
+}
+.clubCover,
+.planCover {
+  --edge: 6vw;
+  position: relative;
+}
+.clubCover {
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--edge)) 100%, 0 100%);
+}
+.clubCover:after,
+.planCover:after {
+  clip-path: polygon(
+    calc(100% - 18px) 0,
+    calc(100% - 16px) 0,
+    calc(100% - var(--edge) - 16px) 100%,
+    calc(100% - var(--edge) - 18px) 100%
+  );
+}
+.planCover {
+  --edge: 2.8vw;
+}
+.appBand {
+  background: #1b1815 url(/onde.svg) center 59% / 100% 180% no-repeat;
+  color: var(--paper);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 2rem;
+  padding: 3.4vw 5vw;
+  margin: 4vw 0;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 3vw 100%);
+}
+.appBand small {
+  color: #ebc794;
+}
+.appBand h2 {
+  font-size: clamp(30px, 3.4vw, 68px);
+  margin-top: 0.25em;
+}
+.appBand div:last-child {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+}
+.appBand .cta {
+  background: #ecd4a9;
+  color: var(--ink);
+}
+.appBand .line {
+  font-size: 0.95em;
+}
+.hero .light {
+  opacity: 0.68;
+}
+body .inquiry .identity {
+  display: grid;
+}
+.receipt .actions {
+  margin-top: 1rem;
+}
+.receipt button.copySummary {
+  font-weight: 740;
+  font-size: 1rem;
+}
+header .app {
+  font-weight: 710;
+}
+.schedule li a .sessionTitle {
+  text-decoration: underline;
+  text-decoration-color: #b1874e;
+  text-underline-offset: 0.21em;
+}
+.schedule li a .format {
+  display: block;
+  text-decoration: none;
+}
+@media (min-width: 801px) {
+  [data-filter="Tous"] .filters + .cards {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  [data-filter="Tous"] .filters + .cards a {
+    grid-column: span 4;
+    min-height: 28vw;
+  }
+  [data-filter="Tous"] .filters + .cards a:nth-child(4),
+  [data-filter="Tous"] .filters + .cards a:nth-child(5) {
+    grid-column: span 6;
+    min-height: 23vw;
+  }
+  [data-filter]:not([data-filter="Tous"]) .filters + .cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 1050px) and (min-width: 801px) {
+  header .app {
+    display: none;
+  }
+  .cards a,
+  .filters + .cards a {
+    min-height: 34vw;
+  }
+}
+@media (max-width: 800px) {
+  .panel:nth-of-type(even) .cutPhoto {
+    order: 0;
+  }
+  .panel .cutPhoto img {
+    height: 68vw;
+  }
+  .cards,
+  .filters + .cards {
+    gap: 0;
+    --edge: 8vw;
+    grid-template-columns: 1fr;
+  }
+  .cards a,
+  .filters + .cards a,
+  .cards a:only-child {
+    margin: 0 0 -3vw;
+    min-height: 60vw;
+    padding: 7vw 5vw 11vw;
+    clip-path: polygon(0 6vw, 100% 0, 100% calc(100% - 6vw), 0 100%);
+  }
+  .cards a:nth-child(3n + 1) {
+    min-height: 77vw;
+  }
+  .cards a:after {
+    clip-path: polygon(
+      0 calc(6vw + 8px),
+      100% 8px,
+      100% 9.5px,
+      0 calc(6vw + 9.5px)
+    );
+  }
+  .cards a:not([data-cat]) h3,
+  .filters + .cards h3 {
+    font-size: clamp(26px, 7.4vw, 44px);
+  }
+  .tour article .cutPhoto {
+    margin-inline: 0;
+  }
+  .tour article:nth-child(even) .cutPhoto {
+    margin-left: 4vw;
+  }
+  .tour article:nth-child(odd) .cutPhoto {
+    margin-right: 4vw;
+  }
+  .appBand {
+    display: grid;
+    gap: 1.6rem;
+    padding: 8vw 6vw 8vw 9vw;
+    background-size: 170% 130%;
+    margin: 8vw 0;
+  }
+  .appBand div:last-child {
+    justify-items: start;
+  }
+  .appBand .cta {
+    padding: 0.9em 1.1em;
+  }
+  .appBand .line {
+    font-size: 0.87rem;
+  }
+  .clubCover > div {
+    padding-right: 12vw;
+  }
+}
+.cards a[data-page="cours/cycling"] .photo,
+.railStory .photo {
+  object-position: 50% 0;
+}
+.cards a[data-page="cours/danse"] .photo {
+  object-position: 50% 89%;
+}
+.cards a[data-page="cours/force"] .photo {
+  filter: saturate(0.62) sepia(0.2) brightness(0.72);
+}
+.cards a[data-page="cours/boxe"] .photo {
+  object-position: center 18%;
+}
+@media (max-width: 800px) {
+  .cards a[data-page="cours/cycling"] .photo {
+    top: 5%;
+    height: 95%;
+  }
+  .cards a[data-page="cours/danse"] .photo {
+    object-position: center 87%;
+  }
+  .cards a[data-page="cours/yoga"] .photo {
+    object-position: center 84%;
+  }
+}
+@media (max-width: 380px) {
+  .cards a,
+  .filters + .cards a {
+    padding-inline: 7vw;
+  }
+  .cards small {
+    letter-spacing: 0.07em;
+  }
+}
+.cards a {
+  min-width: 0;
+}
+@media (max-width: 800px) {
+  .cards:has(> a:nth-child(2):last-child) {
+    gap: 0;
+    padding: 0;
+  }
+}
+.storeLinks,
+.appBand .storeLinks:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem;
+}
+.storeLinks .cta,
+.playStore {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  border-radius: 40px;
+  font-weight: 700;
+  padding: 0.8em 1.25em;
+  background: var(--ink);
+  color: white;
+  white-space: nowrap;
+}
+.appBand .playStore,
+.appBand .storeLinks .cta {
+  color: var(--ink);
+  background: #edcf9a;
+}
+.appBand .storeLinks .line {
+  flex-basis: 100%;
+  text-align: center;
+}
+.weekHeader .appLinks {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+.weekHeader .appLinks .cta,
+.weekHeader .playStore {
+  padding: 0.75em 1.15em;
+  font-size: 1rem;
+}
+.download {
+  background-color: #191610;
+}
+.qrPair {
+  display: flex;
+  gap: 1.3vw;
+  text-align: center;
+  margin: 1.6rem 0;
+}
+.qrPair img {
+  margin: 0 0 0.5rem;
+  max-width: 100%;
+  height: auto;
+}
+@media (max-width: 900px) {
+  .download .qrPair,
+  .download .qrPair + p {
+    display: none;
+  }
+  .weekHeader .appLinks {
+    gap: 6px;
+  }
+  .weekHeader .appLinks .cta,
+  .weekHeader .appLinks .playStore,
+  .weekHeader .appLinks .line {
+    font-size: 14px;
+  }
+  .weekHeader .appLinks .cta,
+  .weekHeader .appLinks .playStore {
+    padding: 0.65em 0.82em;
+  }
+  .appBand .storeLinks .line {
+    text-align: center;
+  }
+}
+@media (max-width: 365px) {
+  .weekHeader .appLinks .cta,
+  .weekHeader .appLinks .playStore,
+  .weekHeader .appLinks .line {
+    font-size: 13px;
+  }
+  .storeLinks .cta,
+  .storeLinks .playStore {
+    font-size: 14px;
+    padding: 0.7em 0.95em;
+  }
+}
+/* Courbes douces pour les photos en série. Les portraits gardent un cadre entier. */
+.cards a,
+.filters + .cards a {
+  clip-path: url(#ribbon);
+  margin-inline: 0;
+}
+.cards a:after {
+  clip-path: polygon(9.5% 0, 9.9% 0, 2.9% 100%, 2.5% 100%);
+  background: linear-gradient(
+    transparent 1%,
+    #e5bd83 22%,
+    #e5bd83 76%,
+    transparent 99%
+  );
+}
+.cutPhoto .photo {
+  clip-path: url(#leftCut);
+}
+.panel:nth-of-type(odd) .photo,
+.tour article:nth-child(odd) .photo,
+.clubCover {
+  clip-path: url(#rightCut);
+}
+.cutPhoto:after {
+  clip-path: polygon(5.8% 0, 6.1% 0, 0.4% 75%, 0.1% 75%);
+  background: linear-gradient(
+    transparent,
+    #ba8d4e 18%,
+    #ba8d4e 57%,
+    transparent 75%
+  );
+}
+.profiles article img,
+.profiles article:nth-child(even) img,
+.duo img,
+.railStory img,
+.railStory,
+.appBand,
+.plansGrid article,
+.download,
+.duet img,
+.intro .cutPhoto img,
+.intro .cutPhoto .photo {
+  clip-path: none;
+  border-radius: clamp(14px, 1.55vw, 28px);
+}
+.railStory,
+.plansGrid article {
+  overflow: hidden;
+}
+.intro .cutPhoto:after,
+.planCover:after {
+  display: none;
+}
+.intro .cutPhoto .photo {
+  object-position: var(--focus, 50% 50%);
+}
+.photo[src*="/cycling-"],
+.photo[src*="/groupe-"],
+.photo[src*="/equipe-"],
+.photo[src*="/cupping-"],
+.photo[src*="/boxe-1280"] {
+  --focus: 50% 0%;
+}
+.photo[src*="/yoga-"] {
+  --focus: 50% 94%;
+}
+.photo[src*="/danse-"] {
+  --focus: 50% 87%;
+}
+.photo[src*="/pilates-"] {
+  --focus: 55% 16%;
+}
+.photo[src*="/coach-1280"] {
+  --focus: 50% 20%;
+}
+.cards a .photo[src],
+.profiles:not(.staff) .photo[src] {
+  object-position: var(--focus, 50% 44%);
+}
+.intro .cutPhoto .photo[src*="/equipe-"] {
+  aspect-ratio: auto 800 / 689;
+  height: auto;
+  min-height: 0;
+}
+.intro .cutPhoto .photo[src*="/cupping-"] {
+  aspect-ratio: auto 2 / 3;
+  object-position: 20% 0;
+  height: auto;
+  min-height: 0;
+  max-height: 680px;
+}
+.intro .cutPhoto .photo[src*="/groupe-"] {
+  aspect-ratio: 1;
+  height: auto;
+  min-height: 0;
+}
+.intro .cutPhoto .photo[src*="/yoga-"] {
+  height: auto;
+  aspect-ratio: 1.02;
+  min-height: 0;
+}
+.cards a:has(.photo[src*="/cupping-"]) {
+  clip-path: none;
+  border-radius: 18px;
+}
+.cards a:has(.photo[src*="/cupping-"]):after {
+  display: none;
+}
+.cards .photo[src*="/cupping-"] {
+  --focus: 8% 0%;
+}
+.panel .cutPhoto .photo[src*="/coach-1280"] {
+  object-position: var(--focus);
+}
+.appBand .storeLinks {
+  justify-content: center;
+}
+.weekHeader .appLinks .playStore {
+  color: var(--paper);
+}
+@media (max-width: 800px) {
+  .cards a,
+  .filters + .cards a {
+    clip-path: url(#slope);
+    margin: 0 0 -1vw;
+  }
+  .cards a:after {
+    clip-path: polygon(0 8.5%, 100% 2.5%, 100% 3%, 0 9%);
+    background: linear-gradient(
+      90deg,
+      transparent,
+      #f3cc93 18%,
+      #f3cc93 80%,
+      transparent
+    );
+  }
+  .cards a:nth-child(3n + 1) {
+    min-height: 70vw;
+  }
+  .cards a .photo[src*="/groupe-"] {
+    top: 4%;
+    height: 96%;
+  }
+  .cards a:has(.photo[src*="/cupping-"]) {
+    min-height: 102vw;
+    margin-block: 4vw;
+  }
+  .cards a .photo[src*="/yoga-"] {
+    --focus: 50% 91%;
+  }
+  .intro .cutPhoto .photo[src*="/cupping-"] {
+    max-height: 115vw;
+  }
+  .cards a .photo[src*="/coach-gael"] {
+    --focus: 50% 0%;
+  }
+}
+.photo[src*="/boxe-studio-"] {
+  --focus: 50% 14%;
+}
+.cards a .photo[src*="/coach-"] {
+  --focus: 50% 0%;
+}
+.cards a .photo[src*="/equipe-"] {
+  --focus: 50% 0%;
+}
+.cards a .photo[src*="/danse-"] {
+  --focus: 50% 82%;
+}
+.cards a .photo[src*="/yoga-"] {
+  --focus: 50% 94%;
+}
+
+/* Le bouton et son titre forment un seul groupe, même sur grand écran. */
+.row.actionRow {
+  justify-content: flex-start;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: clamp(24px, 2.8vw, 52px);
+  row-gap: 18px;
+}
+.actionRow .cta {
+  min-height: 52px;
+  padding: 0.95em 1.75em;
+  font-size: clamp(16px, 1.24vw, 22px);
+  line-height: 1.3;
+  text-align: center;
+}
+.actionRow .line {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+main > .actionRow:last-child {
+  justify-content: center;
+  padding-block: clamp(48px, 6vw, 102px);
+  text-align: center;
+}
+.weekView + .actionRow {
+  border-top: 1px solid var(--rule);
+}
+@media (max-width: 700px) {
+  .row.actionRow {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: left;
+    gap: 16px;
+  }
+  .actionRow .cta {
+    width: 100%;
+  }
+  .actionRow .line {
+    justify-content: center;
+  }
+  main > .actionRow:last-child {
+    padding-block: 40px;
+    text-align: left;
+  }
+}

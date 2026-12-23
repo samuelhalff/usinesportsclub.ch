@@ -1,0 +1,14 @@
+services:
+  contact:
+    build: ./contact
+    environment:
+      SMTP_HOST: ${SMTP_HOST:?}
+      SMTP_USER: ${SMTP_USER:?}
+    secrets: [smtp_password]
+    read_only: true
+    cap_drop: [ALL]
+    restart: unless-stopped
+    networks: [site,exit]
+secrets:
+  smtp_password:
+    file: ./private/smtp_password

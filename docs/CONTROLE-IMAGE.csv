@@ -1,0 +1,1098 @@
+﻿ID;Statut;Sujet;Indice ou action;Révision source
+DES-01;P;Rédiger un DESIGN.md propre au club;DESIGN.md rédigé après les premières maquettes;7b92931
+DES-02;V;Éviter une esthétique interchangeable;DESIGN.md et src/app/theme.css, guide du club et choix documentés;7b92931
+DES-03;A;Garde automatique des interdits visuels;Créer un script. check.mjs ignore le style;7b92931
+DES-04;V;Documenter les exceptions;DESIGN.md et src/app/theme.css, guide du club et choix documentés;7b92931
+DES-05;A;Ne pas normaliser les défauts;Noter surtitres et numéros comme défauts;7b92931
+DES-06;V;Aligner DESIGN.md sur le code livré;DESIGN.md et src/app/theme.css, guide du club et choix documentés;7b92931
+DES-07;V;Audit visuel et regard neuf;T26 et T26dark, captures et revue indépendante Claude Code;7b92931
+DES-08;A;Corriger par famille de défauts;Fusionner les surcharges des cinq feuilles CSS;7b92931
+DES-09;A;Système de composants cohérent;Unifier cadres et rayons entre feuilles CSS;7b92931
+DES-10;P;Mutualiser les motifs répétés;photo-masks.tsx partagé. filets dupliqués dans photography.css;7b92931
+DES-11;A;Supprimer les contournements CSS;Retirer !important de .teacher, styles.css;7b92931
+DES-12;A;Couleurs uniquement par tokens;Remplacer les hexadécimaux de styles.css et discovery.css;7b92931
+DES-13;V;Respecter l’identité définie;DESIGN.md et src/app/theme.css, guide du club et choix documentés;7b92931
+DES-14;P;Nommer les tokens par rôle;theme.css : --ink, --paper. renommer --brass;7b92931
+DES-15;V;Séparer les marques;SEO-GEO.md : composants écrits pour Usine;7b92931
+DES-16;P;Source unique des logos;u.svg, nom.svg. confirmer versions du club;7b92931
+DES-17;P;Éviter les palettes par défaut;Crème et laiton, theme.css. validation club;7b92931
+DES-18;A;Limiter les dégradés décoratifs;Retirer le radial de .phonePreview, layout.css;7b92931
+DES-19;X;Discipline du pétrole Justeo;Couleur étrangère. définir le rôle du laiton;7b92931
+DES-20;A;Couleurs sémantiques constantes;Créer un token erreur pour #day-error;7b92931
+DES-21;A;Seuils de contraste;--control clair ≈2,9:1. foncer dans theme.css;7b92931
+DES-22;A;Texte opaque sur fond coloré;Supprimer opacity .8 des dt, styles.css;7b92931
+DES-23;V;Thème sombre maîtrisé, demandé ici;scripts/appearance.mjs, audits axe T26 et T26dark;7b92931
+DES-24;P;Police autorisée et auto-hébergée;Man locale, styles.css. identifier et valider;7b92931
+DES-25;P;Deux familles maximum;Man dominante. retirer Arial des symboles;7b92931
+DES-26;V;Pas de titre italique accentué;sections.tsx : H1 sans mot italique;7b92931
+DES-27;A;Échelle typographique lisible;styles.css : corps 15px, tracking −0,057em;7b92931
+DES-28;A;Aucun surtitre;Retirer les small avant titres, sections.tsx;7b92931
+DES-29;A;Casse de phrase;Supprimer uppercase de small/.crumb, styles.css;7b92931
+DES-30;P;Maîtriser les coupures de ligne;balance/pretty présents. ajouter les espaces insécables;7b92931
+DES-31;P;Finitions de composition;Aucun justify dans styles.css. vérifier ponctuation;7b92931
+DES-32;P;Chiffres tabulaires insécables;Heures tabulaires, styles.css. durées à protéger;7b92931
+DES-33;X;Alignement des lignes et totaux;Aucun décompte. tarifs sur demande;7b92931
+DES-34;P;Hiérarchie selon la décision;Heures grasses, styles.css. tester à 390;7b92931
+DES-35;P;Éviter les gabarits standards;sections.tsx : trois cartes. vérifier le rythme;7b92931
+DES-36;P;Hero éditorial, photo du club conservée;homeCover en 100dvh. tester petits écrans;7b92931
+DES-37;P;Premier écran mémorable;Photo boxe, sections.tsx. juger sur captures;7b92931
+DES-38;P;Sobriété sans fadeur;Photos et laiton. contrôler le mode clair;7b92931
+DES-39;P;Limiter les grilles de cartes;Lignes .compare. cartes photo dans sections.tsx;7b92931
+DES-40;V;Aucune rangée de statistiques;Home, sections.tsx : aucun compteur ni statistique;7b92931
+DES-41;A;Pas de numérotation décorative;Retirer decimal-leading-zero de .tips, styles.css;7b92931
+DES-42;A;Pas d’arguments joints par « · »;Revoir « Bien-être · Genève », sections.tsx;7b92931
+DES-43;A;Rayon unique;Harmoniser 14px, 30px, 3em entre feuilles;7b92931
+DES-44;A;Surfaces plates sans ombre;Retirer box-shadow de .phonePreview img, styles.css;7b92931
+DES-45;A;Aucun liseré latéral accentué;Remplacer border-top de .tips :target, discovery.css;7b92931
+DES-46;P;Pas de matière simulée;Cadre de téléphone .phonePreview. simplifier;7b92931
+DES-47;X;Interdiction de la photographie;Photos du club requises, docs/photos.json;7b92931
+DES-48;A;Icônes SVG fonctionnelles;Remplacer ☰ dans menu.tsx, × dans styles.css;7b92931
+DES-49;V;Signaler les démonstrations;request.tsx : « Maquette · Aucun envoi »;7b92931
+DES-50;P;Aucune affirmation non vérifiée;Off Peak à confirmer, BILAN.md;7b92931
+DES-51;P;Aucun emplacement inachevé;« Coach à confirmer », planning.tsx. compléter;7b92931
+DES-52;P;Ne lier que des rubriques remplies;Journal vers Joomla, sections.tsx. vérifier contenu;7b92931
+DES-53;P;En-tête stable sur une ligne;Six liens, sections.tsx. tester 801–1130px;7b92931
+DES-54;X;Sélecteur de langue;FR seul. EN différé, docs/PLAN.md;7b92931
+DES-55;P;Contrôles non dupliqués, pied calme;Thème dans l’en-tête seul. pied quatre colonnes;7b92931
+DES-56;X;Contrôles flottants en icône;Aucun bouton flottant. .quick reste textuel;7b92931
+DES-57;A;Hauteur d’en-tête variable CSS;Remplacer 75px fixes dans discovery.css;7b92931
+DES-58;P;Mobile d’abord et zones sûres;Safe-area sur .quick. inverser les max-width;7b92931
+DES-59;V;Adaptation mobile structurelle;discovery.css masque .reserveRail sous 900px;7b92931
+DES-60;X;Tableaux et graphiques mobiles;Aucun tableau ni graphique. planning en liste;7b92931
+DES-61;P;Cadre de page commun;1660px dans layout.css. borner les lectures;7b92931
+DES-62;P;Parcours, confirmation et 404 cohérents;not-found.tsx neutre. vérifier .receipt à 390;7b92931
+DES-63;A;Une fonction par section;Tester chaque bande de Home, sections.tsx;7b92931
+DES-64;P;Rythme de défilement varié;T26 et T26dark, planches de l’accueil à 390 et 1440 px;7b92931
+DES-65;P;Échelle d’espacement partagée;--section, --gutter dans layout.css. supprimer valeurs isolées;7b92931
+DES-67;A;Boutons d’une seule famille;Fusionner .cta, .playStore et boutons du planning;7b92931
+DES-68;P;Bandeau d’action partagé;ActionRow, sections.tsx. rapprocher .appBand;7b92931
+DES-69;L;Isoler les styles d’article;À prévoir avec la migration du journal;7b92931
+DES-70;L;Liens d’article soulignés;À prévoir avec la migration du journal;7b92931
+DES-71;A;États interactifs complets;Ajouter :active. retirer zoom .cards, styles.css;7b92931
+DES-72;P;Anneau de focus central;:focus-visible, styles.css. réduire les variantes;7b92931
+DES-73;P;Habiller les surfaces du navigateur;accent-color, discovery.css. ajouter ::selection, caret-color;7b92931
+DES-74;P;Formulaires cohérents;Libellés dans request.tsx. styliser les erreurs;7b92931
+DES-75;V;Statut en mot simple;planning.tsx : « Fermé » en texte;7b92931
+DES-76;P;Superpositions et z-index ordonnés;Menu fixed, discovery.css. créer échelle z-index;7b92931
+DES-77;P;Un seul mouvement par page;package.json sans bibliothèque. raccourcir zoom .45s;7b92931
+DES-78;P;Respecter le mouvement réduit;styles.css annule le zoom. couvrir les transitions;7b92931
+DES-79;P;Aucun décalage de mise en page;planning.tsx court rend null. réserver sa hauteur;7b92931
+DES-80;P;Logo lisible dans l’en-tête;u.svg, sections.tsx. tester 24, 28, 32px;7b92931
+DES-81;A;Favicon testé en petites tailles;Non déclaré dans layout.tsx. vérifier les fichiers;7b92931
+DES-82;P;Images Open Graph;share.mjs produit 1200×630. contrôler poids;7b92931
+DES-83;A;Netteté et poids des images;Mesurer ratios. sources 500/730px, photos.json;7b92931
+DES-86;P;Texte direct sans métaphore;Relire les titres de ClubTour, interior.tsx;7b92931
+DES-87;V;Une seule adresse réelle;club.ts : Rue Bovy-Lysberg 3–5, Genève;7b92931
+DES-88;P;Preuves vérifiables seulement;Diplômes dans guide.ts. validation du club;7b92931
+DES-89;V;Formules nommées clairement;memberships.ts : Full Peak et Off Peak;7b92931
+DES-90;V;Distinguer faits et estimations;planning.tsx : plages Off Peak « indicatives »;7b92931
+DES-91;P;Adapter le mode à la page;Planning dédié, interior.tsx. vérifier sa densité;7b92931
+DES-92;L;Gabarit unique des pages légales;Encore sur Joomla. migrer après validation;7b92931
+DES-93;P;Fil d’Ariane visible et JSON-LD;JSON-LD, seo.ts. compléter .crumb, interior.tsx;7b92931
+DES-94;V;Distinguer retouche et refonte;Modifications explicites documentées, tests T26/parcours.txt;7b92931
+DES-95;X;Explorer sept directions;Reprise en cours, aucune nouvelle direction demandée;7b92931
+DES-96;P;Éviter les pièges CSS;minmax(0,1fr) présent. revoir overflow-wrap:anywhere, styles.css;7b92931
+DES-97;X;Archiver les propositions de logo;Logo du club existant. aucune création;7b92931
+DES-98;A;Centrage optique des boutons;text-box absent de .cta. inspecter les libellés;7b92931
+DES-99;X;Origine d’animation des menus;menu.tsx : menu mobile sans animation;7b92931
+DES-100;X;Aperçus au survol;Aucun aperçu au survol dans les composants;7b92931
+UX-01;P;Priorité au mobile;styles.css utilise max-width. vérifier 390 avant 1440;7b92931
+UX-02;A;Contenu clé au premier écran;Capturer 375×600, 390×660, 360×640, 375×667, 1440×900;7b92931
+UX-03;P;Hero mobile concis;sections.tsx : intro courte, CTA seulement en en-tête;7b92931
+UX-04;P;Matrice de largeurs;layouts.mjs : ajouter 375, 390, 414, 850, 1280, paysage;7b92931
+UX-05;P;Aucun débordement horizontal;layouts.mjs mesure scrollWidth. ajouter bords et menus;7b92931
+UX-06;P;Vérification en navigateur réel;webkit.mjs simule tactile. ajouter Firefox, console, réseau;7b92931
+UX-07;P;Parcours visiteur complet;journeys.mjs et booking.mjs vérifient le brouillon sans envoi. Test réel à prévoir;7b92931
+UX-08;P;Audit de tous les états;audit-states.mjs : ajouter thème sombre, replis, FAQ;7b92931
+UX-09;L;Test des cinq secondes;Tester cinq primo-visiteurs sur téléphone, réseau lent;7b92931
+UX-13;A;Navigation bureau sur une ligne;Mesurer six entrées de 801 à 1440 px;7b92931
+UX-14;P;En-tête mobile épuré;menu.tsx affiche ☰. ajouter « Menu », garder CTA;7b92931
+UX-16;P;Menu mobile simple;menu.tsx : un niveau, Échap. modalité absente;7b92931
+UX-17;V;Rubriques accessibles partout;sections.tsx partage les liens entre bureau et mobile;7b92931
+UX-18;P;Contenu identique selon l’écran;discovery.css masque reserveRail. vérifier équivalents mobiles;7b92931
+UX-21;L;Langue sans page 404;Activer sélecteur EN seulement avec pages traduites;7b92931
+UX-22;A;Aucune redirection linguistique automatique;Contrôler que la racine redirige toujours vers /fr/;7b92931
+UX-23;L;Traduction intégrale des sections;Relire chaque bloc EN avant son ouverture;7b92931
+UX-24;A;Une action principale par écran;Hiérarchiser CTA d’en-tête et CTA de page;7b92931
+UX-25;P;CTA visible et répété;sections.tsx : CTA en-tête. garantir 48 px mobile;7b92931
+UX-26;A;Barre mobile après le hero;Conditionner .quick au défilement, masquer près du formulaire;7b92931
+UX-27;X;Bulle flottante différée;Aucune bulle WhatsApp ou chat prévue;7b92931
+UX-28;A;Paire de CTA du hero;Ajouter Visite et Planning sous l’introduction d’accueil;7b92931
+UX-29;V;Libellés d’action précis;interior.tsx : actionLabels nomme chaque demande;7b92931
+UX-30;P;Bandeau de conversion complet;sections.tsx : ActionRow. ajouter après la FAQ;7b92931
+UX-31;A;CTA répété sur pages longues;Ajouter ActionRow après conseils des fiches cours;7b92931
+UX-32;P;Services et guides associés;interior.tsx affiche p.related. guides encore absents;7b92931
+UX-33;L;CTA contextuel des articles;Prévoir lien discipline lors de migration du journal;7b92931
+UX-34;L;Lecture guidée des articles;Prévoir sommaire et liens finaux à la migration;7b92931
+UX-35;P;Contexte transmis à la demande;request.tsx présélectionne la formule. étendre à visite;7b92931
+UX-36;V;Aucune donnée personnelle dans l’URL;request.tsx garde les réponses en mémoire React;7b92931
+UX-37;P;Contact téléphonique simple;request.tsx affiche téléphone. rappel à valider;7b92931
+UX-40;X;Conseiller fiduciaire anonyme;Règle Justeo. coachs publiés selon accord club;7b92931
+UX-41;V;Aucune fenêtre au chargement;layout.tsx ne monte aucune fenêtre superposée;7b92931
+UX-42;P;Échéances en dates factuelles;sections.tsx affiche la date. gérer fermeture passée;7b92931
+UX-43;A;Bloc saisonnier daté;Filtrer club.closed par date, tester horloge simulée;7b92931
+UX-44;P;Demander le minimum;request.tsx : rendre jours et moment facultatifs;7b92931
+UX-45;X;Formulaire à étapes;Formulaire court sur un seul écran;7b92931
+UX-46;P;Champs lisibles et vides;discovery.css : 16 px. passer 46 à 48;7b92931
+UX-47;V;Usage de l’e-mail expliqué;request.tsx précise que le visiteur envoie lui-même le brouillon;7b92931
+UX-48;P;Erreurs claires par champ;request.tsx signale le jour manquant, tester avec lecteur d’écran;7b92931
+UX-49;P;Envoi actif, erreur ciblée;request.tsx focalise jour manquant. annoncer champs restants;7b92931
+UX-50;L;Cycle d’envoi fiable;Implémenter attente, échec, reprise avec service réel;7b92931
+UX-51;V;Confirmation utile;request.tsx : récapitulatif, absence d’envoi, contact, modification;7b92931
+UX-54;V;Réassurance discrète;request.tsx : note calme sous le bouton;7b92931
+UX-55;X;Mandats non acceptés;Qualification fiduciaire sans équivalent demandé au club;7b92931
+UX-56;X;Calculateurs instantanés;Aucun calculateur prévu sur ce site;7b92931
+UX-57;X;Résultat sans coordonnées préalables;Aucun résultat calculé. tarifs sur demande;7b92931
+UX-58;X;Questions d’outil accessibles;Aucun calcul administratif ou fiscal;7b92931
+UX-59;X;Avertissement des résultats;Aucun outil fiscal ou juridique;7b92931
+UX-60;X;Présentation des résultats chiffrés;Aucun montant ni résultat de calcul publié;7b92931
+UX-61;P;Dates et nombres déterministes;scripts/server-planning.mjs, Europe/Zurich. Étendre aux changements d’heure;7b92931
+UX-62;V;Tableaux adaptés au mobile;planning.tsx rend une liste, sans tableau;7b92931
+UX-63;P;Informations avant décision;interior.tsx : durées visibles. tarif volontairement sur demande;7b92931
+UX-64;X;Grille tarifaire publique;Club souhaite tarifs sur demande;7b92931
+UX-65;P;Limites de l’offre;interior.tsx précise Off Peak. confirmer conditions spa;7b92931
+UX-67;V;Preuve sociale vérifiable;seo.ts ne déclare aucune note ni avis;7b92931
+UX-69;P;FAQ à source unique;guide.ts alimente page et schéma. regrouper dix questions;7b92931
+UX-70;A;Économie rédactionnelle;Réduire rappels répétés de réservation dans l’app;7b92931
+UX-71;P;Aucune impasse;planning.tsx réinitialise filtres. enrichir not-found.tsx;7b92931
+UX-72;L;Liste complète des articles;Rendre la liste en HTML après migration;7b92931
+UX-73;V;Coordonnées cliquables;sections.tsx : téléphone, courriel. interior.tsx : itinéraire;7b92931
+UX-74;P;Pied de page structuré;sections.tsx : quatre colonnes. ajouter confidentialité;7b92931
+UX-77;P;Page 404 utile;not-found.tsx : titre français. ajouter contact, planning;7b92931
+UX-78;A;Composants d’avis cohérents;Unifier fallback, erreurs et notes de formulaire;7b92931
+UX-80;P;Mouvement sobre;styles.css : zoom 450 ms. ramener à 250;7b92931
+UX-81;V;Survol sans déplacement de mise en page;styles.css transforme seulement la photo des cartes;7b92931
+UX-82;P;Éléments fixes sans recouvrement;styles.css gère safe-area. ajouter viewport-fit=cover;7b92931
+UX-83;X;Claviers et saisie adaptés;request.tsx ne comporte plus de champ texte ou e-mail;7b92931
+UX-84;L;Impression des articles;Ajouter @media print lors de migration du journal;7b92931
+UX-85;L;Fermeture du sélecteur linguistique;Tester Échap et clic extérieur avec EN;7b92931
+UX-86;P;Dock masqué sous le menu;discovery.css superpose menu. déplacer focus au lien;7b92931
+UX-87;X;Totaux accueil et estimateur;Aucun décompte ni estimateur;7b92931
+UX-88;X;Tranches de l’estimateur;Aucun effectif, TVA ou barème à calculer;7b92931
+UX-89;A;Retour Android ferme le menu;Ajouter état d’historique dans menu.tsx, tester appareil;7b92931
+UX-90;X;Résultats périmés du calculateur;Aucun calculateur sur ce site;7b92931
+UX-91;A;Actions au-dessus du clavier;Tester formulaire Reformer avec .quick et visualViewport;7b92931
+A11Y-01;P;Focus visible et contrasté;styles.css : contour 3 px laiton, proche accent;7b92931
+A11Y-02;P;Page courante et fil;sections.tsx : aria-current. structurer fil d’Ariane;7b92931
+A11Y-03;V;Lien d’évitement;layout.tsx : lien vers main #decouvrir;7b92931
+A11Y-04;P;Structure sémantique;Navigation principale nommée et H1 testé. Contrôle lecteur d’écran à faire;7b92931
+A11Y-05;P;Textes alternatifs;interior.tsx : plusieurs photos principales sans alt descriptif;7b92931
+A11Y-06;P;Noms accessibles cohérents;sections.tsx : « iPhone » absent de son aria-label;7b92931
+A11Y-07;L;Lien linguistique balisé;Ajouter lang et hrefLang avec version EN;7b92931
+A11Y-08;P;Menu dialogue accessible;menu.tsx gère Échap. piège de focus absent;7b92931
+A11Y-09;V;Contenus repliables natifs;interior.tsx : FAQ en details et summary;7b92931
+A11Y-10;L;Bandeau cookies accessible;À prévoir seulement si mesure soumise au consentement;7b92931
+A11Y-11;P;Cibles tactiles suffisantes;layout.css : liens du pied 32 px. agrandir;7b92931
+A11Y-12;P;Taille de texte lisible;styles.css : base 15 px. porter à 16;7b92931
+A11Y-13;P;Contrastes dans deux thèmes;review.mjs lance axe. ajouter passage sombre;7b92931
+A11Y-14;P;Couleur jamais seule;planning.tsx écrit « Fermé ». simuler daltonismes;7b92931
+A11Y-15;P;Formulaire sémantique;request.tsx : labels, fieldsets. signaler champs obligatoires;7b92931
+A11Y-17;P;Annonces dynamiques concises;planning.tsx annonce toute la liste. préférer résumé;7b92931
+A11Y-18;P;Contrôles désactivés expliqués;request.tsx : jours désactivés. relier explication accessible;7b92931
+A11Y-19;P;Parcours entièrement au clavier;keyboard.mjs couvre visite. ajouter thème et menu;7b92931
+A11Y-20;V;Mouvement réduit respecté;styles.css supprime le zoom des cartes;7b92931
+A11Y-21;V;Aucun clignotement;styles.css ne définit aucune animation clignotante;7b92931
+A11Y-22;P;Zoom et grands textes;layout.tsx ne bloque rien. tester zoom 200 %;7b92931
+A11Y-23;P;Libellés jamais tronqués sans recours;request.tsx : jours abrégés, aria-label. ajouter title;7b92931
+A11Y-25;V;Liens descriptifs;interior.tsx : « Vérifier les horaires de mes cours »;7b92931
+A11Y-26;V;Contrôles standards;filters.tsx et planning.tsx utilisent des select natifs;7b92931
+A11Y-27;P;Choix du thème accessible;theme.tsx : select nommé. tester clavier, contrastes;7b92931
+A11Y-28;P;Contrôles WCAG 2.2 AA;review.mjs : axe 2.1. ajouter 2.2, Lighthouse;7b92931
+A11Y-29;P;Tests par rôle et label;journeys.mjs mélange getByLabel et sélecteurs CSS;7b92931
+A11Y-30;L;Menu de langue ARIA;Tester états et navigation avec version EN;7b92931
+A11Y-31;A;Focus initial du menu;Focaliser premier lien à l’ouverture dans menu.tsx;7b92931
+A11Y-32;A;Région vive préalable;Monter statut vide avant résultats dans request.tsx;7b92931
+A11Y-33;L;Essai Android TalkBack;Tester menu, planning, formulaire sur appareil physique;7b92931
+STY-01;P;Voix chaleureuse, sobre et précise;pages.ts conforme, validation du club attendue;7b92931
+STY-02;V;Vouvoiement et adresse directe;pages.ts, « vous gardez la main »;7b92931
+STY-03;V;Casse française des titres et boutons;interior.tsx, « Demander un bilan InBody »;7b92931
+STY-04;L;Consigne de casse pour les LLM;Cadrer le futur assistant prévu dans PLAN.md;7b92931
+STY-05;A;Contrôle automatique des majuscules;Ajouter un test de casse à check.mjs;7b92931
+STY-06;V;Titres et questions avec majuscule initiale;seo.ts et guide.ts;7b92931
+STY-07;X;Correcteur d’acronymes fiduciaires;Acronymes fiscaux sans objet pour le club;7b92931
+STY-08;V;Majuscule de Suisse;guide.ts, « Yoga Suisse », nom propre;7b92931
+STY-09;P;Graphie unique de la marque;seo.ts, fixer les variantes de L’Usine autorisées;7b92931
+STY-10;L;Forme juridique suisse exacte;Vérifier l’éditeur dans les mentions légales;7b92931
+STY-11;X;Orthographe suisse allemande;Aucune version allemande prévue dans PLAN.md;7b92931
+STY-12;A;Espaces fines insécables françaises;Créer un helper de rendu commun;7b92931
+STY-13;L;Ponctuation des autres langues;Contrôler lors de la version anglaise;7b92931
+STY-14;V;Apostrophe typographique;pages.ts et guide.ts utilisent ’;7b92931
+STY-15;P;Guillemets français avec espace fine;interior.tsx:183, vérifier U+202F dans « Cours »;7b92931
+STY-17;X;Format des montants CHF;Tarifs sur demande, aucun montant dans memberships.ts;7b92931
+STY-18;X;Option affichée à CHF 0;Aucune ligne de prix dans interior.tsx;7b92931
+STY-19;P;Quantités en chiffres;pages.ts:205, harmoniser « quatre séances » et « 90 minutes »;7b92931
+STY-20;P;Dates complètes avec année;sections.tsx conforme, planning.tsx:130 sans année;7b92931
+STY-22;P;Un seul terme par concept;Trancher « espace membre » ou « espace personnel »;7b92931
+STY-23;P;Mots du métier expliqués;guide.ts, expliciter BPJEPS et CFC APAPAS;7b92931
+STY-24;L;Glossaire multilingue;Préparer le glossaire FR/EN avant traduction;7b92931
+STY-25;P;Aucun terme interne visible;request.tsx:311, retirer « Maquette » au lancement;7b92931
+STY-26;V;Aucun faux succès;request.tsx précise que le visiteur envoie lui-même le brouillon;7b92931
+STY-28;P;Boutons avec verbe et objet;request.tsx:179, préciser « Modifier ma demande »;7b92931
+STY-29;P;Libellé unique par action;interior.tsx, unifier « Planifier » et « Demander » visite;7b92931
+STY-31;P;Libellés et exemples de champs;request.tsx, libellés présents, exemples absents;7b92931
+STY-32;P;Libellés simples, sans parenthèses;request.tsx:226, déplacer « un ou deux choix »;7b92931
+STY-33;V;Formulaire sans jargon administratif;request.tsx recueille uniquement les préférences, aucune coordonnée;7b92931
+STY-34;V;Statut de demande honnête;request.tsx:141, « n’a envoyé aucune demande »;7b92931
+STY-35;V;Chargement explicite;planning.tsx:67, « Chargement des horaires… »;7b92931
+STY-36;P;Erreurs précises avec solution;request.tsx signale le jour manquant, tester avec lecteur d’écran;7b92931
+STY-37;V;Pas de mots minimisants ni d’excuses;Aucun relevé dans request.tsx et planning.tsx;7b92931
+STY-38;V;Aucune fausse urgence;Aucune formule pressante dans pages.ts;7b92931
+STY-39;V;Ni exclamation ni emoji;Aucun dans pages.ts et guide.ts;7b92931
+STY-40;V;Faits concrets propres au lieu;pages.ts:117, ancienne banque, 1 000 m²;7b92931
+STY-42;V;Signature à un seul endroit;sections.tsx:279, accueil, sous le H1;7b92931
+STY-43;P;Chaque idée dite une fois;Horaires spa répétés, sections.tsx et pages.ts;7b92931
+STY-44;P;Textes courts et lisibles;interior.tsx:492, scinder la note Off Peak;7b92931
+STY-45;V;Voix active et relations nommées;pages.ts:212, « Gaël et Adrien pratiquent »;7b92931
+STY-46;P;Locuteur cohérent;request.tsx, harmoniser « J’aimerais » et « Votre »;7b92931
+STY-47;P;Conditions claires et conformes;interior.tsx:492, faire confirmer Off Peak;7b92931
+STY-48;P;Pas de conclusion sur les droits;planning.tsx:174 renvoie la vérification à l’app;7b92931
+STY-49;P;Données contextualisées et centralisées;pages.ts:197, tirer les horaires de club.ts;7b92931
+STY-50;V;Aucune promesse d’économie ou gratuité;seo.ts invite à demander un tarif;7b92931
+STY-52;P;Aucune réserve interne publiée;interior.tsx:496, confirmer Off Peak puis reformuler;7b92931
+STY-53;L;Courriels automatiques sobres;Rédiger lorsque l’envoi réel sera branché;7b92931
+STY-54;P;FAQ avec réponse directe;guide.ts:4, répondre d’abord sur l’essai;7b92931
+STY-55;P;Méta-descriptions en phrases complètes;seo.ts:81, ajouter un verbe pour la location;7b92931
+STY-56;P;Titre service, lieu, marque;seo.ts:7, terminer par la marque seule;7b92931
+STY-57;V;Lieux réels et prépositions correctes;pages.ts:228, Bovy-Lysberg, Cirque et Théâtre;7b92931
+STY-58;L;Traits d’union anglais;Relire lors de la version anglaise;7b92931
+STY-59;A;Accents et doublons après remplacement;Ajouter un contrôle mojibake à check.mjs;7b92931
+STY-61;L;Publications Google Business;Valider profil et ligne éditoriale du club;7b92931
+STY-62;A;Heures exclues des espaces fines;Tester « 09:30 » avec le futur helper;7b92931
+AI-01;P;Titres décrivant leur section;interior.tsx:419, préciser « À chacun son rythme »;7b92931
+AI-02;V;Titres français proscrits absents;Aucun relevé dans interior.tsx et guide.ts;7b92931
+AI-03;L;Titres anglais proscrits;Contrôler lors de la version anglaise;7b92931
+AI-04;X;Titres allemands, espagnols, portugais;Langues absentes de PLAN.md;7b92931
+AI-05;P;Questions réservées à la FAQ;interior.tsx:211, reformuler « Votre premier cours ? »;7b92931
+AI-06;V;Titres sans effets typographiques;interior.tsx, ni exclamation, emoji ou flèche;7b92931
+AI-07;P;Pas de titres parallèles;interior.tsx:62, varier « Pour un… », « Pour une… »;7b92931
+AI-08;P;Titre distinct de la page;guide.ts:265, renommer la section « Boxe »;7b92931
+AI-09;V;Sections sans conclusion artificielle;guide.ts termine sur des conseils pratiques;7b92931
+AI-10;P;Structure dictée par le sujet;guide.ts, dix questions, prioriser avec la réception;7b92931
+AI-11;L;Prompts sans gabarit imposé;Cadrer le futur assistant de PLAN.md;7b92931
+AI-12;P;Pas de contraste artificiel;pages.ts:83, relire « plutôt qu’enchaîner »;7b92931
+AI-13;V;Aucune chute sentencieuse;Aucune relevée dans pages.ts;7b92931
+AI-14;P;Pas de mise en scène;seo.ts:91, remplacer « Découvrez »;7b92931
+AI-15;V;Aucune fausse profondeur;Aucune formule listée dans pages.ts;7b92931
+AI-16;V;Aucune défense anticipée;Aucune formule listée dans pages.ts;7b92931
+AI-17;V;Pas d’empilement de réserves;Aucun relevé dans pages.ts;7b92931
+AI-18;V;Connecteurs français creux absents;Aucun relevé dans pages.ts et guide.ts;7b92931
+AI-19;P;Vocabulaire IA français;pages.ts:58, alléger « permettent de »;7b92931
+AI-20;V;Aucune ouverture creuse;Aucune relevée dans pages.ts;7b92931
+AI-21;V;Clichés marketing français absents;Aucun cliché listé dans seo.ts;7b92931
+AI-22;L;Clichés marketing anglais;Contrôler lors de la version anglaise;7b92931
+AI-23;L;Vocabulaire IA anglais;Contrôler lors de la version anglaise;7b92931
+AI-24;V;Aucune importance exagérée;pages.ts:117 raconte 2008 factuellement;7b92931
+AI-25;V;Pas de participes ajoutés en fin;Aucune formule listée dans pages.ts;7b92931
+AI-26;V;Pas de vocabulaire de brochure;Aucun terme listé dans pages.ts;7b92931
+AI-27;V;Verbes directs;Ni « constitue » ni « représente », pages.ts;7b92931
+AI-28;V;Relations précises;guide.ts:106, formation et cours de Daniele;7b92931
+AI-29;V;Aucune attribution vague;Aucun expert anonyme cité dans pages.ts;7b92931
+AI-30;V;Aucun résidu de chatbot;Aucun relevé dans request.tsx et guide.ts;7b92931
+AI-31;V;Aucune spéculation;Aucune formule listée dans guide.ts;7b92931
+AI-32;P;Pas de commentaire sur la page;pages.ts:133, retirer « ici »;7b92931
+AI-33;P;Pas de tirets longs;Corriger seo.ts:88, club.ts:31, sections.tsx:176;7b92931
+AI-34;V;Pas de triade forcée;sections.tsx:281 nomme trois services réels;7b92931
+AI-35;P;Pas de question rhétorique;pages.ts:142, reformuler l’ouverture du second paragraphe;7b92931
+AI-36;P;Phrases complètes;guide.ts:136, ajouter un verbe;7b92931
+AI-37;P;Listes et séparateurs mesurés;sections.tsx:377, séparer les horaires du week-end;7b92931
+AI-38;P;Ton non péremptoire;guide.ts:158, adoucir « Privilégiez »;7b92931
+AI-39;V;Aucun absolu;Ni « toujours » ni « jamais », pages.ts;7b92931
+AI-40;V;Aucune garantie;Aucune promesse de résultat dans pages.ts;7b92931
+AI-41;V;Aucun superlatif commercial;Aucun relevé dans pages.ts et seo.ts;7b92931
+AI-42;V;Titres sans qualificatif creux;Ni « expert » ni « complet », seo.ts;7b92931
+AI-44;V;Aucune preuve sociale inventée;seo.ts, ni note ni avis;7b92931
+AI-45;P;Aucun fait inventé;BILAN.md liste sources et confirmations restantes;7b92931
+AI-46;A;Métadonnées fidèles aux pages;Comparer chiffres de seo.ts et HTML généré;7b92931
+AI-47;P;Liens et faits vérifiés;check.mjs teste les liens internes, ajouter externes;7b92931
+AI-48;V;Aucun bourrage de mots-clés;seo.ts, titres naturels et accentués;7b92931
+AI-49;V;Métadonnées sans Markdown;seo.ts, aucun balisage dans les textes;7b92931
+AI-50;L;Traductions naturelles;Relire chaque page anglaise avant publication;7b92931
+AI-51;X;Limiter les pages ES et PT;Langues absentes de PLAN.md;7b92931
+AI-54;V;Aucune fausse relecture affichée;seo.ts sans reviewedBy ni relecteur;7b92931
+AI-55;A;Aucune manipulation des réponses IA;Chercher du texte caché dans le HTML;7b92931
+AI-56;L;Articles originaux et utiles;Faire relire le journal par les coachs;7b92931
+AI-57;A;Relecture humanisante complète;Relire pages.ts, guide.ts, seo.ts et formulaires;7b92931
+AI-58;P;Relecture croisée des textes;BILAN.md, avis Claude et Codex, club attendu;7b92931
+AI-59;P;Pas de répétition ni décor;Contact, horaires en page et pied;7b92931
+AI-62;A;Test de spécificité visuelle;Lancer impeccable, puis juger clair et sombre;7b92931
+AI-63;V;Aucun argument IA;Aucune mention commerciale dans pages.ts;7b92931
+AI-64;P;Relecture du code généré;sections.tsx:237 échappe JSON-LD, revoir les gardes;7b92931
+AI-65;A;Réécriture limitée à la prose;Comparer slugs, liens et code avant/après;7b92931
+AI-66;A;Faits intacts après réécriture;Relire à voix haute, comparer les chiffres;7b92931
+SEO-01;P;Forme d’URL unique;next.config.ts slash final. bloquer doublons index.html;7b92931
+SEO-02;L;Normalisation en un saut;Tester quatre variantes http/https et www/apex;7b92931
+SEO-03;V;Redirections sans port interne;infra/preview.conf : absolute_redirect off;7b92931
+SEO-04;V;Racine en 302 fixe;infra/preview.conf : 302 vers /fr/;7b92931
+SEO-05;L;Requêtes URL sans noindex;Retirer l’en-tête global de preview.conf en production;7b92931
+SEO-06;P;URL supprimées, 301 ou 410;docs/migration.csv : trancher les destinations vides;7b92931
+SEO-07;L;Registre de redirections sans chaîne;Compléter migration.csv : date, raison, formes encodées;7b92931
+SEO-08;L;Purge des anciens slugs;Remplacer les liens Joomla de sections.tsx;7b92931
+SEO-09;V;Slugs sans année;src/lib/pages.ts : aucune année;7b92931
+SEO-11;V;Slugs courts et translittérés;src/lib/pages.ts : minuscules, sans accents;7b92931
+SEO-12;P;Vraie page 404;preview.conf correct. ajouter rubriques et contact;7b92931
+SEO-13;L;URL valides par langue;FR seul. contrôler à l’ajout d’EN;7b92931
+SEO-14;L;Sitemap égal aux pages indexables;Générer depuis pages.ts après validation du club;7b92931
+SEO-15;P;Interrupteur d’indexation unique;club.ts global. prévoir un drapeau par page;7b92931
+SEO-16;V;Canonical omis sous noindex;src/lib/seo.ts : canonical conditionné par indexable;7b92931
+SEO-17;V;Domaine centralisé;src/lib/club.ts : origin. helper path;7b92931
+SEO-18;L;Hreflang réciproques;Ajouter seulement avec de vraies traductions EN;7b92931
+SEO-19;L;Hreflang identiques au sitemap;Sans objet tant que FR reste seul;7b92931
+SEO-20;L;Sitemap avec lastmod réel;Ajouter une date de contenu dans pages.ts;7b92931
+SEO-21;L;Slash final du sitemap;Tester chaque loc en production;7b92931
+SEO-22;A;Fichiers sans slash final;Tester robots.txt/ en 404 et types MIME;7b92931
+SEO-23;L;Robots ouvert en production;Remplacer public/robots.txt après accord du club;7b92931
+SEO-24;V;Blocage avant lancement;src/lib/club.ts : indexable vaut false;7b92931
+SEO-25;P;Préversion isolée et noindex;preview.conf noindex. adresse devinable à évaluer;7b92931
+SEO-26;X;Pages de remerciement noindex;Brouillon local dans request.tsx, pas de page de remerciement;7b92931
+SEO-27;L;Directives robots enrichies;Ajouter max-image-preview dans seo.ts;7b92931
+SEO-28;L;Images indexables;Lever l’en-tête noindex sur /share/ et /photos/;7b92931
+SEO-29;V;Métadonnées dans head statique;scripts/acceptance.mjs compare les 28 réponses HTML à l’export;7b92931
+SEO-30;P;Contrôle du rendu post-déploiement;scripts/acceptance.mjs couvre la préversion. Canonicals à vérifier au lancement;7b92931
+SEO-31;P;Longueur des titres et descriptions;scripts/check.mjs vérifie 28 titres ≤60 et descriptions de 130 à 155 caractères. CI à raccorder;7b92931
+SEO-32;V;Titres et descriptions uniques;scripts/check.mjs : assertions d’unicité;7b92931
+SEO-33;V;Titres clés verrouillés;scripts/check.mjs verrouille six titres principaux;7b92931
+SEO-34;V;Aucune balise keywords;src/lib/seo.ts : champ absent;7b92931
+SEO-35;P;H1 unique, titres ordonnés;H1 unique et H2 de groupe ajouté à Cours, vérifier la suite des titres de toutes les fiches;7b92931
+SEO-36;P;Open Graph et Twitter;src/lib/seo.ts, carte Twitter et OG. Vérifier le partage réel sur le domaine final;7b92931
+SEO-38;V;Texte des images sociales;scripts/share.mjs : recadrage seul, aucun texte ajouté;7b92931
+SEO-39;P;Icônes, manifeste et theme-color;public/icon.svg et viewport dans layout.tsx. Manifeste à décider;7b92931
+SEO-40;V;JSON-LD unique et échappé;src/components/sections.tsx : graphe unique, chevron échappé;7b92931
+SEO-41;V;Identifiants d’entités stables;src/lib/seo.ts et scripts/check.mjs, identifiants uniques du graphe et lien au club;7b92931
+SEO-42;P;Entité juridique reliée;HealthClub présent. confirmer raison sociale et IDE;7b92931
+SEO-43;X;Types locaux interdits par Justeo;Club physique : conserver HealthClub;7b92931
+SEO-44;V;Aucune offre sans prix;src/lib/seo.ts : ni Offer ni priceRange;7b92931
+SEO-45;P;Schéma selon la page;seo.ts : ajouter CollectionPage aux cours;7b92931
+SEO-47;P;FAQPage identique au visible;guide.ts source commune. dix questions, limite six;7b92931
+SEO-48;P;Fil d’Ariane visible;interior.tsx : simple retour parent, compléter;7b92931
+SEO-49;P;Balisage fidèle au visible;seo.ts : revoir floorSize et numberOfFloors;7b92931
+SEO-51;L;Validation des données structurées;Tester Rich Results et validator.schema.org;7b92931
+SEO-52;P;Liens construits par helper;path() utilisé. aucun lint dédié dans package.json;7b92931
+SEO-53;P;Liens et ancres valides;check.mjs les contrôle. résultat non fourni;7b92931
+SEO-54;P;Ancres dérivées par fonction;guide.ts tipId : gérer doublons et tirets finaux;7b92931
+SEO-55;V;Pages à trois clics maximum;src/lib/pages.ts : parents et related reliés;7b92931
+SEO-56;P;Contenu lisible sans JavaScript;Fiches statiques. séances chargées par JavaScript;7b92931
+SEO-58;P;Images dimensionnées et prioritaires;sections.tsx : ajouter width/height à Photo;7b92931
+SEO-61;L;IndexNow par hôte;Créer une clé propre après ouverture;7b92931
+SEO-62;L;Aucun ping de sitemap;Soumettre via Search Console uniquement;7b92931
+SEO-63;L;Consoles Google et Bing;Vérifier la propriété GSC avec le club;7b92931
+SEO-65;L;Historique des anciennes URL;Croiser Wayback, GSC et migration.csv;7b92931
+SEO-66;L;Domaines satellites;Inventorier les variantes de domaine du club;7b92931
+SEO-67;L;Tri des exclusions GSC;Analyser par gabarit après la bascule;7b92931
+SEO-68;L;Diagnostic soft 404 et noindex;Contrôler meta et en-tête en production;7b92931
+SEO-69;L;Suivi après changement d’URL;Inspecter un échantillon issu de migration.csv;7b92931
+SEO-71;X;Flux RSS;Journal resté sur Joomla, aucun flux;7b92931
+SEO-72;X;Pagination;Aucune liste paginée dans pages.ts;7b92931
+SEO-74;X;Publication programmée;Aucun champ publishAt dans pages.ts;7b92931
+SEO-75;L;Dates et catégories d’articles;Définir lors de la migration du journal;7b92931
+SEO-78;L;Relations du schéma Article;Prévoir lors de la migration du journal;7b92931
+SEO-79;X;Politique éditoriale publique;Club sportif, aucune méthodologie à publier;7b92931
+SEO-80;V;Pas de fausse relecture experte;src/lib/seo.ts : aucun reviewedBy ni lastReviewed;7b92931
+SEO-81;L;Robots comparé au modèle approuvé;Ajouter un instantané de production approuvé;7b92931
+SEO-82;L;Réception IndexNow à J+7;Contrôler dans Bing Webmaster Tools;7b92931
+I18N-01;P;Clés de traduction littérales;Les appels t reçoivent deux textes typés au lieu de clés JSON;7b92931
+I18N-02;V;Parité des clés entre langues;scripts/check-i18n.mjs vérifie pages, formats, profils et FAQ avant compilation;7b92931
+I18N-03;X;Doublons dans les JSON de traduction;Contenus en TypeScript, notamment pages.ts;7b92931
+I18N-04;P;Variables identiques par langue;Même logique et tests des brouillons bilingues. Pas de contrôle sémantique automatique;7b92931
+I18N-05;X;Édition structurée des JSON traduits;Aucun JSON de traduction dans sources lues;7b92931
+I18N-06;V;Import statique des traductions;Imports statiques des textes et du registre de routes dans src/i18n;7b92931
+I18N-07;P;Textes d’interface externalisés;Pages et guides externalisés, paires de libellés dans les composants communs;7b92931
+I18N-08;P;Détection des fuites de langue;scripts/check.mjs exclut les principaux libellés FR en EN, relecture humaine à faire;7b92931
+I18N-09;V;Erreurs techniques jamais affichées;planning.tsx affiche un repli rédigé;7b92931
+I18N-10;V;Marque invariable;L’Usine et ses coordonnées proviennent de club.ts dans les deux langues;7b92931
+I18N-11;V;Périmètre des langues;28 pages FR et 28 EN dans scripts/verify-preview.mjs;7b92931
+I18N-12;V;Français comme source canonique;pages.en.ts prend structure, photos et identifiants depuis pages.ts;7b92931
+I18N-13;P;Aucun français sous URL anglaise;Contrôles des pages anglaises. Noms officiels des séances et boutons de l’app préservés;7b92931
+I18N-14;V;Parité structurelle des traductions;scripts/check-i18n.mjs et check.mjs contrôlent structure et identifiants de fragment;7b92931
+I18N-15;P;Parité des faits traduits;Horaires et calendrier communs. Chiffres éditoriaux à faire relire au club;7b92931
+I18N-16;L;Audit périodique du sens;Planifier une relecture après ouverture EN;7b92931
+I18N-17;P;Rédaction native par langue;Accroches et boutons localisés, relecture anglophone du club à obtenir;7b92931
+I18N-18;L;Mots-clés propres à chaque langue;Rechercher les requêtes anglaises genevoises;7b92931
+I18N-19;L;Traductions relues avant publication;docs/PLAN.md exige une relecture EN;7b92931
+I18N-20;P;Contrôles éditoriaux dans chaque langue;Titres et descriptions des deux langues testés, relecture finale à faire;7b92931
+I18N-21;X;Citations juridiques localisées;Aucun article juridique éditorial prévu ici;7b92931
+I18N-22;P;Une seule langue par page;Langue commune par page, libellés originaux de l’app et documents FR signalés;7b92931
+I18N-23;X;Portugais et espagnol normalisés;Langues hors périmètre du club;7b92931
+I18N-24;P;Formats suisses et fuseau explicite;planning.tsx fixe Zurich, unifier fr-FR et fr-CH;7b92931
+I18N-25;A;Formatage déterministe sans Intl;Remplacer Intl dans planning.tsx, toLocaleDateString dans sections.tsx;7b92931
+I18N-27;P;Adresse au format suisse;sections.tsx conforme, retirer virgule dans interior.tsx;7b92931
+I18N-28;P;Pluriels par couche dédiée;Singularisation dans les composants de planning et de filtres;7b92931
+I18N-29;V;Mise en page extensible;28 pages dans chaque langue en clair et sombre à six largeurs, voir T40 et T40en;7b92931
+I18N-30;V;En-tête contrôlé par largeur;appearance.mjs sur Chromium et WebKit dans les deux langues;7b92931
+I18N-31;V;Sélecteur de langue accessible;Lien natif avec nom accessible et langue cible dans language.tsx. Test physique à prévoir;7b92931
+I18N-32;V;Changement vers la page équivalente;Routes par identifiant stable, filtres et ancres testés dans scripts/languages.mjs;7b92931
+I18N-33;V;Langue HTML canonique;HTML fr-CH ou en-CH et langues JSON-LD vérifiés sur les deux exports;7b92931
+I18N-34;L;Pages légales traduites;Traduire après validation des textes français;7b92931
+I18N-35;P;Langues activables par configuration;src/i18n/sites.ts et app/[locale] couvrent les deux langues prévues;7b92931
+I18N-36;V;Consignes de traduction strictes;Routes, marque et identifiants vérifiés à la compilation et dans les tests;7b92931
+I18N-37;X;Libellés de sources traduits;Aucune bibliographie traduite prévue;7b92931
+I18N-38;V;CTA localisés;Liens contrôlés sur les 56 pages et essais croisés dans scripts/languages.mjs;7b92931
+I18N-40;P;Glossaire multilingue unique;Catégories et disciplines partagées. Polir la terminologie de la réception;7b92931
+I18N-41;L;Langues de réponse réalistes;Confirmer les langues parlées par la réception;7b92931
+I18N-42;L;UTF-8 de bout en bout;Tester accents avec le futur formulaire connecté;7b92931
+I18N-43;L;Suivi séparé par langue;Segmenter FR et EN dans GSC;7b92931
+I18N-44;P;Consignes distinctes prose et interface;Textes éditoriaux séparés des libellés typés. Guide dans README.md;7b92931
+I18N-45;P;Français suisse sans anglicismes;Relire pages.ts, conserver les noms du club;7b92931
+I18N-46;X;Glossaire fiscal multilingue;Aucune matière fiscale sur ce site;7b92931
+I18N-47;X;Ordre des références traduites;Aucune liste de références éditoriales;7b92931
+SC-01;P;Priorité aux demandes, exactitude, journal;docs/PLAN.md vise visites. journal SEO absent;7b92931
+SC-02;L;Titres stables six semaines;Dater chaque changement après bascule;7b92931
+SC-03;L;Améliorer positions 4–20 d'abord;Exporter GSC avant nouvelles pages;7b92931
+SC-04;L;Sélection des CTR faibles;Mesurer GSC 28 jours après indexation;7b92931
+SC-05;X;Bot SEO mensuel;Aucun bot prévu. revue manuelle;7b92931
+SC-06;X;Pages exclues du bot;Sans bot. protéger légal manuellement;7b92931
+SC-07;P;Requête principale en tête;src/lib/seo.ts. requêtes GSC non vérifiées;7b92931
+SC-08;X;Variantes de titres par modèle;Titres rédigés dans src/lib/seo.ts;7b92931
+SC-11;A;Métadonnées fidèles au texte;Comparer descriptions seo.ts et texte rendu;7b92931
+SC-12;X;Questions ajoutées par bot;FAQ éditoriale dans src/lib/guide.ts;7b92931
+SC-13;P;Taille et concision FAQ;guide.ts : dix questions, réponses courtes;7b92931
+SC-14;L;Panier fixe de positions;Définir panier GSC et clics;7b92931
+SC-15;L;Prudence pendant Core Update;Vérifier calendrier Google avant bascule;7b92931
+SC-16;P;Une intention par URL;pages.ts distinct. articles Joomla à comparer;7b92931
+SC-17;P;Contrôle de cannibalisation;check.mjs détecte seulement les doublons exacts;7b92931
+SC-18;L;Titres service contre articles;Comparer Reformer, trail et articles Joomla;7b92931
+SC-19;L;Consolidation et redirections directes;Compléter docs/migration.csv avec clics GSC;7b92931
+SC-21;L;Élaguer langues sans impressions;FR seul. réévaluer après lancement EN;7b92931
+SC-22;L;Audit de contenu GSC;Classer les 39 URL Joomla;7b92931
+SC-23;L;Aucune fausse fraîcheur;Dater seulement les changements réels;7b92931
+SC-24;L;Date visible des articles;Prévoir lors de migration du journal;7b92931
+SC-25;V;Dates avec libellé;out/fr/cours/reformer/index.html : « Fermé le »;7b92931
+SC-26;L;Contenus millésimés à jour;Relire articles Joomla avant migration;7b92931
+SC-27;X;Comparaisons nommant des concurrents;Comparaison interne à docs/PLAN.md seulement;7b92931
+SC-28;L;Sujets issus de GSC;Exporter seize mois de requêtes;7b92931
+SC-29;L;Regex de requêtes GSC;Adapter aux cours, coaching et spa;7b92931
+SC-30;L;Seuils de triage;Appliquer après volumes GSC suffisants;7b92931
+SC-31;X;Regex commerciale fiduciaire;Remplacer par fitness, Pilates, coaching, spa;7b92931
+SC-32;V;Pages ciblées, sans clones locaux;src/lib/pages.ts : pratiques et services réels;7b92931
+SC-33;X;Pages programmatiques de données;Aucune page statistique prévue;7b92931
+SC-34;X;Statistiques propriétaires;Aucune statistique publiée par le club;7b92931
+SC-35;L;Longueur utile des articles;Évaluer chaque article Joomla avant reprise;7b92931
+SC-36;P;H1 unique et réponse initiale;check.mjs contrôle H1. relire introductions;7b92931
+SC-37;P;Mot-clé cohérent partout;seo.ts cite Genève. H1 Reformer non;7b92931
+SC-38;X;Autorités fiscales genevoises;Ancrage utile : adresse dans club.ts;7b92931
+SC-39;P;Contenu original et pratique;guide.ts décrit formats. validation club requise;7b92931
+SC-40;L;Lien service dans articles;Relier chaque guide à son activité;7b92931
+SC-41;P;Maillage articles et services;pages.ts relie services. journal non migré;7b92931
+SC-42;P;Quotas de liens internes;check.mjs teste cibles, pas profondeur;7b92931
+SC-43;P;Ancres descriptives;Ancres claires. remplacer « Question » trop vague;7b92931
+SC-45;L;Revue mensuelle du maillage;Planifier après premières positions GSC;7b92931
+SC-47;P;Fiches service complètes;guide.ts utile. textes encore courts;7b92931
+SC-48;L;Recibler requêtes commerciales;Confirmer titres seo.ts avec GSC;7b92931
+SC-49;L;Pas de réécriture massive;Conserver titres Joomla performants à migration;7b92931
+SC-50;P;Langues réellement traduites;docs/PLAN.md : FR d'abord, EN relu;7b92931
+SC-51;P;Répondre à l'intention tarifaire;guide.ts : tarifs à la réception;7b92931
+SC-52;L;Valider volumes et concurrence;Croiser Keyword Planner et GSC suisse;7b92931
+SC-53;X;Demande fiduciaire genevoise;Rechercher plutôt la demande fitness locale;7b92931
+SC-54;X;Modèles téléchargeables;Aucun besoin établi pour le club;7b92931
+SC-55;L;Sources officielles des articles;Ajouter sources datées aux guides santé;7b92931
+SC-56;X;Avertissement fiscal ou juridique;Prévoir précautions santé validées si nécessaire;7b92931
+SC-57;L;Prudence juridique;Faire relire mentions, confidentialité et conditions;7b92931
+SC-59;P;Allégations vérifiées;BILAN.md source certains faits. valider prestations;7b92931
+SC-60;X;Situations typiques fictives;Ne pas inventer de parcours membre;7b92931
+SC-61;X;Cas clients anonymisés;Aucun cas client prévu;7b92931
+SC-62;P;Chiffres vérifiés et datés;BILAN.md source 1 000 m². confirmer capacités;7b92931
+SC-64;X;Pages calculateurs;Aucun calculateur prévu;7b92931
+SC-66;P;Glossaire des formats;guide.ts : descriptions. tipId fournit ancres;7b92931
+SC-67;L;Piliers avant articles;Stabiliser fiches avant reprise du journal;7b92931
+SC-68;L;Pas d'articles IA massifs;Fixer cadence et relecture métier;7b92931
+SC-69;L;File de sujets variée;Prioriser questions membres et requêtes GSC;7b92931
+SC-70;P;Écrire pour le visiteur;guide.ts aide débutants. tester compréhension;7b92931
+SC-71;L;Actualiser anciens articles;Vérifier faits et années avant reprise;7b92931
+SC-73;A;Tableaux comparatifs HTML;Vérifier balisage Full Peak et Off Peak;7b92931
+SC-74;P;Source unique et test dérive;Registres pages.ts, club.ts. test dérive absent;7b92931
+SC-75;L;Conversion par parcours;Séparer visites, clics app et adhésions;7b92931
+SC-76;L;Ne pas dépendre du SEO;Associer réception, partenaires et profil Google;7b92931
+SC-77;P;Lire décisions avant rédaction;SEO-GEO.md existe. formaliser faits et ton;7b92931
+SC-78;L;Dérive des suggestions;Établir référence Google et Bing;7b92931
+SC-79;L;Pages de confiance;Finaliser éditeur, confidentialité et contact;7b92931
+SC-81;X;Offre fiduciaire complète;Présenter uniquement les services du club;7b92931
+SC-82;A;Questions FAQ sans doublon;Comparer intentions des dix questions guide.ts;7b92931
+SC-83;X;Jetons de similarité FAQ;Relecture humaine suffisante pour dix questions;7b92931
+SC-84;X;Alerte mots-clés secondaires;Aucun mot-clé secondaire configuré;7b92931
+SC-85;X;Décompte Markdown sans liens;Contenus TypeScript, aucun corps Markdown;7b92931
+SC-86;L;Suggestions à signal suisse;Filtrer Genève lors de l'étude;7b92931
+SC-87;X;Articles classés par tags;Suggestions choisies manuellement dans pages.ts;7b92931
+GEO-01;P;Phrase d’identité constante;seo.ts : description à reprendre dans le-club;7b92931
+GEO-02;V;Contenu clé en HTML;FAQ et données du club en HTML, planning servi par infra/planning.mjs, testé sans JavaScript;7b92931
+GEO-03;P;Résultats des outils en texte;Planning rendu en HTML, vérifier les autres outils sans JavaScript;7b92931
+GEO-05;L;Robots IA autorisés au CDN;Vérifier les règles Cloudflare en production;7b92931
+GEO-06;L;llms.txt généré;Dériver de pages.ts si retenu;7b92931
+GEO-07;L;Contenu de llms.txt;Décrire club, services, contact, réservation par app;7b92931
+GEO-08;V;Effort llms.txt limité;docs/SEO-GEO.md : éventuel, sans gain promis;7b92931
+GEO-09;X;Page ai-profile;Enrichir plutôt la page le-club;7b92931
+GEO-10;L;Accès robots après déploiement;Tester robots.txt et éventuel llms.txt;7b92931
+GEO-11;A;Définition sous le H1;Réécrire les intros de pages.ts, autonomes;7b92931
+GEO-12;P;Réponse avant détail;guide.ts : FAQ directe. revoir fiches cours;7b92931
+GEO-13;P;Chiffres datés et sourcés;Dater horaires et capacités après validation club;7b92931
+GEO-14;A;Encadré de faits clés;Ajouter surface, étages, horaires au club;7b92931
+GEO-15;X;Page chiffres clés annuelle;Aucune série statistique publiée par le club;7b92931
+GEO-16;X;Statistiques propriétaires inédites;Ne pas exploiter les données des membres;7b92931
+GEO-17;A;Tableaux HTML sémantiques;Convertir le comparatif d’abonnements en table;7b92931
+GEO-18;A;Procédures en listes ordonnées;Numéroter les étapes de réservation par app;7b92931
+GEO-19;X;Sources officielles fiscales;Thème étranger au club sportif;7b92931
+GEO-20;P;Organisation et logo stables;seo.ts : remplacer le logo SVG par ImageObject;7b92931
+GEO-22;V;Pas de schéma trompeur;src/lib/seo.ts : ni note, SearchAction, ni priceRange;7b92931
+GEO-23;L;Identité conforme au registre;Confirmer raison sociale et siège avec direction;7b92931
+GEO-24;L;Profils externes identiques;Aligner nom, adresse, téléphone sur club.ts;7b92931
+GEO-25;P;Page LinkedIn existante;seo.ts la déclare. confirmer son contrôle;7b92931
+GEO-27;P;Panel de questions GEO;SEO-GEO.md : six questions, à structurer;7b92931
+GEO-28;L;Panel figé et versionné;Geler la v1 dès la première mesure;7b92931
+GEO-29;L;Panel de marque séparé;Isoler les questions nommant L’Usine Genève;7b92931
+GEO-30;L;Statistiques GEO robustes;Cinq passages : seuil de suffisance, pas cadence;7b92931
+GEO-31;L;Définitions mention et recommandation;Documenter les critères avant la première mesure;7b92931
+GEO-32;P;API distincte des assistants;SEO-GEO.md le prévoit. contrôle manuel à planifier;7b92931
+GEO-33;L;Budget GEO plafonné;Plafond partagé 17,70 USD. accord avant ajout;7b92931
+GEO-34;L;Aucun objectif chiffré initial;Relever la situation de départ à J+14;7b92931
+GEO-35;X;Thèmes fiduciaires;Utiliser cours, coaching, spa et Reformer;7b92931
+GEO-36;L;Suivi des domaines cités;Relever des sources sport, pas fiduciaires;7b92931
+GEO-37;L;Confusion de marque;Distinguer Genève des clubs L’Usine français;7b92931
+GEO-38;L;Bing AI Performance mensuel;Désigner un responsable du relevé;7b92931
+GEO-39;L;Journaux des robots IA;Définir log_format sans IP dans nginx;7b92931
+GEO-41;L;Mentions externes honnêtes;Aucun faux avis. envois validés par club;7b92931
+GEO-42;X;Données ouvertes;Planning public, aucun jeu de données publié;7b92931
+GEO-43;X;Relations presse par données;Aucune publication statistique prévue;7b92931
+GEO-44;X;Widgets intégrables;preview.conf interdit l’intégration en iframe;7b92931
+GEO-45;L;Cohortes du panel;Choisir sujets sport FR/EN avant résultats;7b92931
+GEO-46;L;Comptage des mentions de marque;Exclure « usine » générique, domaines et courriels;7b92931
+X-01;X;Complémentarité Justeo et Ark;Aucun sujet fiduciaire sur ce site;7b92931
+X-03;X;Sujets réservés aux sites frères;Limiter les contenus au club;7b92931
+X-04;X;Transferts vers domaine frère;Redirections Joomla traitées dans migration.csv;7b92931
+X-05;V;Aucun réseau en pied;out/fr/cours/reformer/index.html : liens du club;7b92931
+X-06;L;Mentions partenaires sobres;Valider page partenaires et droits;7b92931
+X-07;V;Corps sans liens de groupe;src/lib/pages.ts : liens internes seulement;7b92931
+X-09;X;Mention opérateur West Bay;Confirmer plutôt l'éditeur légal du club;7b92931
+X-10;L;Crédit de réalisation;Aucun crédit sans accord du club;7b92931
+X-11;X;Autorité indépendante de Justeo;Aucun lien Ark à créer;7b92931
+X-12;X;Nginx VPS partagé;infra/compose.yml : préversion dans conteneur dédié;7b92931
+X-13;L;Clés et mesures propres;Créer GSC et mesure propres au club;7b92931
+X-14;X;Harmonisation des sites frères;Reprendre seulement les règles pertinentes;7b92931
+X-15;P;Contrôles dérivés du dépôt;verify-preview.mjs dérive pages. check.mjs partiel;7b92931
+X-16;X;Document SEO partagé;Garder docs/SEO-GEO.md propre au club;7b92931
+X-17;V;Changements entre dépôts coordonnés;integration/app/README.md : aucun changement poussé;7b92931
+X-18;X;Inscription Justeo dans seo-suivi;Exclusion Justeo. aucune action ici;7b92931
+X-19;L;Comptabilité des backlinks;Vérifier liens entrants avant redirections;7b92931
+X-20;X;Concurrents fiduciaires;Identifier plutôt les clubs genevois;7b92931
+X-22;L;Acquisition de liens;Cibler partenaires sportifs et médias genevois;7b92931
+X-23;L;Profil Google du club;Vérifier fiche, horaires, photos et propriété;7b92931
+X-24;X;Décisions Moneyhouse et AX;Sans objet pour le club;7b92931
+X-25;X;Comparaison Justeo contre Ark;Comparer plutôt Joomla et nouveau site;7b92931
+LEG-01;P;Aucune preuve inventée;Faire valider les qualifications de guide.ts;7b92931
+LEG-02;P;Qualifications et fondation exactes;Confirmer guide.ts et 2008 dans seo.ts;7b92931
+LEG-03;X;Noms de partenaires interdits;Liste de noms propre à Justeo;7b92931
+LEG-04;X;Motif d’indépendance confidentiel;Consigne propre à Justeo;7b92931
+LEG-05;L;Entité juridique exacte;Identifier l’exploitant du club, jamais West Bay;7b92931
+LEG-07;L;Mentions légales complètes;Obtenir raison sociale, UID et responsable;7b92931
+LEG-09;L;Prestataires et stockage réellement nommés;Inventorier hébergement, formulaire, messagerie et mesure;7b92931
+LEG-10;L;Politique nLPD complète;Rédiger selon les flux définitifs du club;7b92931
+LEG-11;L;Durées de conservation concrètes;Fixer une durée par type de demande;7b92931
+LEG-12;L;Promesses d’effacement limitées;Distinguer effacement local et copies chez tiers;7b92931
+LEG-13;P;Allégations d’hébergement exactes;Non relevées dans pages.ts, scanner out/fr;7b92931
+LEG-14;P;Aucune conformité autoproclamée;Non relevée dans pages.ts, scanner out/fr;7b92931
+LEG-15;P;Partenariats non exagérés;sections.tsx renvoie aux partenaires, vérifier leur statut;7b92931
+LEG-16;A;Superlatifs et exclusivités prouvés;Sourcer « premier club hors de France », pages.ts;7b92931
+LEG-17;P;Aucune garantie commerciale;Non relevée dans pages.ts, scanner out/fr;7b92931
+LEG-18;P;Aucun résultat promis;Relire bénéfices sportifs dans guide.ts;7b92931
+LEG-19;P;Pas de gratuité annoncée;docs/PLAN.md exclut l’essai gratuit inventé;7b92931
+LEG-20;X;Prix par jeton tarifaire;Tarifs sur demande, sans montant publié;7b92931
+LEG-21;X;Format et réserves des prix;Aucun prix ni estimation à afficher;7b92931
+LEG-22;P;Contenus éditoriaux sans prix;memberships.ts exclut les montants, scanner out/fr;7b92931
+LEG-23;X;Vocabulaire du devis interdit;CTA et devis du club prioritaires;7b92931
+LEG-24;P;Aucun assistant IA annoncé;Non relevé dans pages.ts, scanner out/fr;7b92931
+LEG-25;P;Information sans conseil personnalisé;guide.ts oriente vers coachs, relire aspects santé;7b92931
+LEG-26;X;Prudence en droit incertain;Aucune interprétation juridique éditoriale;7b92931
+LEG-27;X;Origine des prudences juridiques;Règle de rédaction juridique propre à Justeo;7b92931
+LEG-28;P;Faits sourcés et datés;BILAN.md source certains faits, compléter le registre;7b92931
+LEG-29;X;Trois références juridiques officielles;Aucun article fiscal ou juridique;7b92931
+LEG-30;A;Barrière factuelle avant publication;Ajouter contrôle des faits à check.mjs;7b92931
+LEG-31;L;Double relecture juridique;Relire mentions, conditions et confidentialité;7b92931
+LEG-32;X;Erreurs juridiques bloquées par regex;Erreurs listées étrangères au sport;7b92931
+LEG-33;X;Taux TVA périmés;Aucun taux de TVA publié;7b92931
+LEG-34;X;Projets de loi signalés;Aucune actualité législative;7b92931
+LEG-35;P;Faits non vérifiés omis;interior.tsx dit Off Peak indicatif, à confirmer;7b92931
+LEG-36;A;Vérifier avant de retirer;Confirmer horaires Off Peak avec la direction;7b92931
+LEG-37;X;Exactitude des calculateurs officiels;Aucun calculateur réglementaire;7b92931
+LEG-38;V;Exemples signalés comme tels;interior.tsx indique « Exemple dans l’app »;7b92931
+LEG-39;V;Écrans d’application réels;integration/app/README.md documente la capture illustrative;7b92931
+LEG-41;P;Aucune imitation institutionnelle;sections.tsx utilise nom.svg, contrôler le rendu;7b92931
+LEG-43;V;Actions attribuées au bon acteur;request.tsx précise que le visiteur envoie lui-même le brouillon;7b92931
+LEG-45;P;Aucun délai de réponse promis;Absent de request.tsx, confirmer avec réception;7b92931
+LEG-46;L;Conditions d’utilisation claires;Adapter les conditions existantes du club;7b92931
+LEG-47;L;Responsabilité et for juridique;Faire valider les clauses par un juriste;7b92931
+LEG-48;L;Pages légales accessibles;Liens Joomla dans sections.tsx, ajouter confidentialité;7b92931
+LEG-49;L;Mise en page juridique sobre;Prévoir sommaire, date et ancres;7b92931
+LEG-52;A;Entreprises tierces citées;Vérifier la mention Spivi dans guide.ts;7b92931
+LEG-53;X;Silence sur la rémunération;Pas d’intermédiation comme chez Justeo;7b92931
+LEG-54;P;Limites des activités sensibles;PLAN.md exclut promesses thérapeutiques, relire les soins;7b92931
+LEG-55;P;Schéma sans statut usurpé;seo.ts utilise HealthClub, valider les diplômes;7b92931
+LEG-56;X;Aucune fiche Google Justeo;Club physique avec réception, interdiction inapplicable;7b92931
+LEG-57;V;Aucun avis ni note inventés;seo.ts ne déclare aucun AggregateRating;7b92931
+LEG-58;P;Compteurs calculés depuis données;filters.tsx calcule, « huit disciplines » figé dans seo.ts;7b92931
+LEG-59;A;Droits des contenus tiers;Confirmer les droits des photos dans docs/photos.json;7b92931
+LEG-60;P;Aucune donnée client publiée;planning.py filtre inscriptions, auditer dépôt et captures;7b92931
+LEG-61;X;Consentement aux envois massifs;Aucune campagne prévue dans ce projet;7b92931
+LEG-63;L;Applicabilité du RGPD;Évaluer la clientèle frontalière du club;7b92931
+LEG-64;L;Dossier nLPD avant ouverture;Documenter sous-traitants, registre et incidents;7b92931
+LEG-65;L;Demandes d’accès et d’effacement;Tester la procédure avec la réception;7b92931
+LEG-66;A;Conservation des journaux nginx;Définir rotation et durée, absentes de preview.conf;7b92931
+LEG-67;X;Protection de marque Justeo;Marque du club existante, hors refonte;7b92931
+LEG-68;X;Page méthode et corrections;Inutile ici, planning.tsx date déjà son relevé;7b92931
+LEG-69;A;Refonte visuelle sans dérive factuelle;Comparer les textes avant et après reprise;7b92931
+LEG-70;V;Montrer des éléments concrets;pages.ts décrit bâtiment, cours et soins;7b92931
+LEG-73;P;Contenu des formules explicite;memberships.ts donne durées, confirmer inclusions et exclusions;7b92931
+LEG-74;X;Détection des garanties niées;Linter Justeo, relecture ciblée suffisante;7b92931
+LEG-75;X;Montants légaux près des prix;Aucun montant légal ni prix publié;7b92931
+FRM-01;X;Envoi Formspark propre à Justeo;Destination club ou Odoo à valider;7b92931
+FRM-05;V;Test du parcours sans envoi;scripts/journeys.mjs et booking.mjs, absence de POST, brouillon vérifié;7b92931
+FRM-07;L;Antispam discret;Ajouter pot de miel et délai minimal;7b92931
+FRM-08;L;Turnstile seulement après abus constaté;Réévaluer après mise en service du formulaire;7b92931
+FRM-09;L;Consentement ou information avant envoi;Définir texte et politique avec le club;7b92931
+FRM-10;L;Destinataire annoncé avant envoi;Nommer L’Usine et la suite prévue;7b92931
+FRM-11;L;Version du texte de consentement;Versionner si une case est retenue;7b92931
+FRM-12;L;Preuve de consentement par demande;Prévoir horodatage et version côté club;7b92931
+FRM-13;X;Transmission à une société partenaire;Aucun partenaire. la réception du club répond;7b92931
+FRM-14;L;Demandes détenues par le club;Ouvrir compte et boîte au nom L’Usine;7b92931
+FRM-15;V;Collecte minimale;request.tsx recueille uniquement les préférences, aucune coordonnée;7b92931
+FRM-16;V;Préremplissage limité et non personnel;planning.tsx ne retient que les libellés présents dans le relevé frais;7b92931
+FRM-17;V;Aucun choix imposé par défaut;request.tsx : choice et slot à -1;7b92931
+FRM-18;P;Choix pour visiteur indécis;Trial propose un conseil sans choix de cours, à examiner pour les autres demandes;7b92931
+FRM-20;P;Erreurs près du champ;request.tsx : alerte jours. ajouter aria-invalid;7b92931
+FRM-21;P;Saisie conservée après erreur;request.tsx : Modifier conserve. échec d’envoi absent;7b92931
+FRM-23;P;Confirmation sur place avec focus;request.tsx focus du récapitulatif testé. Aucun retour serveur;7b92931
+FRM-24;X;Contrôle du format e-mail;request.tsx ne comporte plus de champ texte ou e-mail;7b92931
+FRM-25;X;Normalisation du téléphone;request.tsx : aucun champ téléphone;7b92931
+FRM-26;X;Attributs de saisie automatique;request.tsx ne comporte plus de champ texte ou e-mail;7b92931
+FRM-27;P;Validation à la sortie et l’envoi;request.tsx : envoi seulement. ajouter blur ciblé;7b92931
+FRM-28;P;Formulaire mobile sur une colonne;discovery.css sous 550 px. tester téléphones réels;7b92931
+FRM-29;X;Longueurs de champs bornées;request.tsx ne comporte plus de champ texte ou e-mail;7b92931
+FRM-30;P;Rassurer près du bouton;request.tsx : aucun envoi. adapter au lancement;7b92931
+FRM-31;L;Origine déclarée facultative;Décider avec le club, sans bloquer;7b92931
+FRM-32;L;Attribution lisible et non personnelle;Exclure gclid et client ID des demandes;7b92931
+FRM-33;V;Aucune donnée personnelle stockée localement;request.tsx : useState. theme.tsx : apparence seule;7b92931
+FRM-35;V;Canaux de contact réels seulement;club.ts : téléphone et courriel. aucun WhatsApp;7b92931
+FRM-36;L;Action en fin de guide;Ajouter lien visite lors migration du journal;7b92931
+FRM-37;P;FAQ visible et balisée;seo.ts : FAQPage sur /faq/, pas contact;7b92931
+FRM-38;V;Liens préremplis bien encodés;club.ts : encodeURIComponent dans write();7b92931
+FRM-39;L;Courriel de confirmation au visiteur;Prévoir expéditeur club et politique correspondante;7b92931
+FRM-40;X;Transfert de demande au partenaire;Aucun partenaire destinataire prévu;7b92931
+FRM-42;L;Marketing sur accord distinct;Séparer newsletter et demande de visite;7b92931
+FRM-43;L;Conservation limitée et purgée;Fixer durée et purge avec le club;7b92931
+FRM-44;L;Contact limité à la demande;Consigner la règle avec la réception;7b92931
+FRM-45;P;Préférences de contact facultatives;request.tsx : jours et moments, langue absente;7b92931
+FRM-46;X;Formulaire de prescription professionnelle;Aucun parcours de ce type prévu;7b92931
+FRM-47;L;Point d’envoi serveur durci;Seulement si un envoi serveur remplace le brouillon;7b92931
+FRM-48;X;En-têtes JSON pour Formspark;Formspark non retenu ici;7b92931
+FRM-49;X;Détection de faux téléphones;request.tsx : aucun champ téléphone;7b92931
+FRM-50;X;Longueur des numéros suisses et français;request.tsx : aucun champ téléphone;7b92931
+FRM-51;L;Refus des versions de consentement inconnues;Contrôler côté réception si versionnement retenu;7b92931
+FRM-52;L;Confirmation automatique désactivée par défaut;Activer seulement après validation du club;7b92931
+AN-01;L;Consentement présumé, choix Justeo;Faire arbitrer par le club avant mesure;7b92931
+AN-02;L;Signaux publicitaires refusés;Garder refusés si GA4 est ajouté;7b92931
+AN-03;L;Aucune mention publicitaire inutile;Rédiger bandeau selon outils réellement actifs;7b92931
+AN-04;L;Règles de consentement par région;Prévoir liste EEE et GB, sans Suisse;7b92931
+AN-05;L;Consentement initialisé en premier;Placer avant script du thème, layout.tsx;7b92931
+AN-06;L;Aucune mise à jour sans choix;Tester visiteur indécis et valeur inconnue;7b92931
+AN-07;L;Choix conservé douze mois;Définir cookie sur le domaine du club;7b92931
+AN-08;X;Reprise d’anciens choix Justeo;Aucun ancien format dans ce nouveau site;7b92931
+AN-09;L;Identifiant de mesure validé;Bloquer le build si format invalide;7b92931
+AN-10;L;Masquage des données publicitaires;Activer ads_data_redaction avec GA4;7b92931
+AN-11;L;Mode consentement avancé;Arbitrer pings sans cookie avec le club;7b92931
+AN-12;L;Mesure sans effet sur l’interface;Rendre track() silencieux et sans exception;7b92931
+AN-13;L;Trafic interne exclu;Prévoir ?interne=1 avant activation;7b92931
+AN-14;L;Aucune mesure en développement;Exclure localhost et domaine de préversion;7b92931
+AN-15;L;Trafic de test filtré;Exclure Playwright et appareils de l’équipe;7b92931
+AN-16;P;Tests sans écriture en production;journeys.mjs : aucun POST. planifier test réel;7b92931
+AN-17;L;Conversion unique après succès réel;Jamais sur simulation, clic ou page vue;7b92931
+AN-18;L;Noms d’événements GA4 recommandés;Utiliser generate_lead pour demande acceptée;7b92931
+AN-19;L;Jeu d’événements réduit;Séparer demande, contact et clics app;7b92931
+AN-20;L;Aucune donnée personnelle en mesure;Exclure prénom, e-mail et texte libre;7b92931
+AN-21;X;Événements de calculateur;Aucun calculateur sur ce site;7b92931
+AN-22;L;Origine déclarée mesurée sans détail;Seulement si le champ est ajouté;7b92931
+AN-23;L;Engagement limité à la structure;Mesurer FAQ, CTA et boutiques sans contenu;7b92931
+AN-24;L;Réglages de propriété GA4;Quatorze mois, Signals coupé, doublons désactivés;7b92931
+AN-25;L;Impressions et emplacements des CTA;Nommer accueil, menu, planning et pied;7b92931
+AN-26;L;Événements conservés à la navigation;Prévoir beacon pour sorties vers l’app;7b92931
+AN-27;L;Première source de visite;Capturer à l’hydratation, sans query brute;7b92931
+AN-28;L;Attribution effacée après refus;Limiter à mémoire et sessionStorage;7b92931
+AN-29;L;Attribution nettoyée et bornée;Appliquer C8 : aucun identifiant dans demande;7b92931
+AN-30;L;Source jointe aux conversions;Envoyer canal et UTM, jamais gclid;7b92931
+AN-31;L;Mention d’attribution près du bouton;Ajouter en français si attribution active;7b92931
+AN-32;L;Visites issues des assistants IA;Classer par domaine exact, jamais sous-chaîne;7b92931
+AN-33;L;Client ID réservé au rapprochement;Ne pas joindre au formulaire, selon C8;7b92931
+AN-34;L;Cookies supprimés après refus;Tester suppression après chargement tardif;7b92931
+AN-35;L;Bandeau équilibré et réouvrable;Ajouter lien Cookies au pied, sections.tsx;7b92931
+AN-36;L;Bandeau compact sans masquer CTA;Tester avec barre mobile .quick;7b92931
+AN-37;V;Ni mesure ni bandeau sans identifiant;layout.tsx : seul script inline, le thème;7b92931
+AN-38;V;Aucun Google Tag Manager;layout.tsx : aucun GTM chargé;7b92931
+AN-39;X;Choix PostHog propre à Justeo;C1 : ne pas réutiliser son projet;7b92931
+AN-40;L;PostHog différé et masqué;Si retenu, projet UE propre au club;7b92931
+AN-41;L;Aucune relecture sur les demandes;Exclure composant request.tsx des enregistrements;7b92931
+AN-42;X;Zones KYC ou téléversement sans mesure;Aucune page de ce type;7b92931
+AN-44;P;Domaines Google selon configuration;preview.conf : sources self. vérifier après ajout;7b92931
+AN-45;L;Politique conforme au fonctionnement réel;Décrire outils, durées, destinataires et refus;7b92931
+AN-46;L;Politique générée selon les outils;Dériver de la configuration au build;7b92931
+AN-47;L;Textes et mesure modifiés ensemble;Même commit. français seul actuellement;7b92931
+AN-48;X;Débat consentement clos chez Justeo;Décision distincte requise pour L’Usine;7b92931
+AN-49;L;Propriété GA4 unique du club;Créer sous compte L’Usine, accès délégués;7b92931
+AN-50;L;Chaque événement réellement vérifié;Contrôler une demande test dans DebugView;7b92931
+AN-51;L;Effets de mesure toujours exécutés;Placer hooks avant retours, notamment planning.tsx;7b92931
+AN-52;L;Juger sur demandes, pas trafic;Séparer visites demandées, effectives et adhésions;7b92931
+AN-53;L;Rapports sans mélange de sources;Ne pas additionner GA4, GSC et PostHog;7b92931
+AN-54;L;Publicité seulement après conversion fiable;Attendre décision du club et budget plafonné;7b92931
+AN-55;X;Réglages Search Ads de Justeo;Mots-clés et cantons inadaptés au club;7b92931
+AN-56;L;Liens externes avec UTM propres;Baliser Instagram, courriels et QR imprimés;7b92931
+AN-57;L;Délai initial Search Console;Tolérer 28 jours après bascule du domaine;7b92931
+AN-58;L;Cookie partagé prioritaire et sécurisé;Tester www, app et domaines ressemblants;7b92931
+AN-59;L;Trafic payant classé avant organique;Reconnaître gclid, gbraid et msclkid;7b92931
+AN-60;L;File d’événements bornée et purgée;Garder vingt événements, vider après refus;7b92931
+AN-61;L;Rapports sur jours complets;Utiliser fuseau Europe/Zurich, refuser réponses tronquées;7b92931
+PERF-01;A;Mesure Lighthouse calibrée, médiane de trois;Lancer Lighthouse 12 mobile et bureau, même machine;7b92931
+PERF-02;P;Cause prouvée, mesure avant et après;docs/revue/BILAN.md : CLS comparé. LCP, TBT manquants;7b92931
+PERF-03;P;Contenu explorable préservé malgré les optimisations;scripts/check.mjs contrôle JSON-LD. ajouter comparaison sans JS;7b92931
+PERF-04;A;Seuils Lighthouse bloquants adaptés au site;Tester accueil, Reformer, abonnements, contact. exempter noindex;7b92931
+PERF-05;A;Assertions LCP, TBT et bonnes pratiques;Configurer 360×640 DPR 2. is-crawlable au lancement;7b92931
+PERF-06;A;Lighthouse couvre chaque gabarit;Ajouter planning, équipe, spa, club, cours, FAQ;7b92931
+PERF-07;L;Objectifs terrain LCP, INP, CLS;docs/SEO-GEO.md : mesurer au 75e percentile;7b92931
+PERF-08;A;Budgets HTML, JS, CSS et page;Peser out/ compressé, surtout accueil et planning;7b92931
+PERF-09;L;Contrôle mensuel performance et liens;Planifier après bascule, avec alerte sur régression;7b92931
+PERF-10;V;Aucun hit analytique pendant les tests;infra/preview.conf : CSP limite scripts à 'self';7b92931
+PERF-11;L;Mesure d’audience différée après consentement;Définir finalité et consentement avant tout ajout;7b92931
+PERF-12;P;Premier rendu sans tiers ni blocage;src/app/layout.tsx : cinq CSS, script thème bloquant;7b92931
+PERF-13;P;Interface non critique chargée plus tard;src/components/request.tsx : différer l’hydratation sous la ligne;7b92931
+PERF-14;V;Texte principal visible sans attendre JS;src/components/sections.tsx : hero statique, sans animation d’entrée;7b92931
+PERF-16;P;Aucune exception JS ni image vide;scripts/review.mjs décode les images. relancer l’export;7b92931
+PERF-17;P;Police locale allégée et repli stable;src/app/styles.css : swap présent. ajouter size-adjust, préchargement;7b92931
+PERF-18;P;Variantes d’images adaptées et modernes;scripts/photos.mjs : WebP 480/1280 q85. ajouter AVIF;7b92931
+PERF-19;P;Image LCP prioritaire, autres différées;src/components/sections.tsx : priorité présente. ajouter flou, préciser sizes;7b92931
+PERF-20;P;Aucun décalage de mise en page;src/components/planning.tsx : réserver hauteur du planning court;7b92931
+PERF-21;P;Médias masqués non téléchargés sur mobile;src/components/interior.tsx : différer les QR codes masqués;7b92931
+PERF-22;P;Animations sobres et mouvement réduit respecté;src/app/styles.css : survol 450 ms, réduire à 300;7b92931
+PERF-23;A;Repli pour les CSS récents;src/app/theme.css : encadrer light-dark() par @supports;7b92931
+PERF-24;P;Fil principal sans observation coûteuse;src/components/planning.tsx : minuterie 60 s. mesurer TBT;7b92931
+PERF-26;A;Données volumineuses hors composants clients;src/components/planning.tsx : extraire libellés de guide.ts, pages.ts;7b92931
+PERF-27;P;Styles communs sans CSS inutile;src/app/styles.css : supprimer règles mortes ou redondantes;7b92931
+PERF-28;V;Logo sans préchargement de l’accueil;src/components/sections.tsx : lien HTML simple, sans next/link;7b92931
+PERF-29;A;Build de production nettoyé;next.config.ts : ajouter removeConsole. auditer dépendances, CSS;7b92931
+PERF-33;P;Compression du texte au serveur;infra/preview.conf : gzip actif. ajouter vary, niveau, Brotli;7b92931
+PERF-34;X;Image Brotli du proxy partagé;infra/compose.yml : serveur web indépendant;7b92931
+PERF-35;L;Durées de cache par type;infra/preview.conf : remplacer no-store global au lancement;7b92931
+PERF-36;V;En-têtes de cache sans doublon;infra/preview.conf : add_header au niveau serveur, sans expires;7b92931
+PERF-37;L;TLS moderne et HTTP/2;Vérifier la terminaison TLS du domaine final;7b92931
+PERF-38;P;Appels limités, erreurs et repli;src/components/planning.tsx : délai 6 s, repli. relance absente;7b92931
+PERF-39;P;Priorité mobile, appareil modeste et 3G;docs/revue/BILAN.md : mobile simulé. tester Android réel;7b92931
+PERF-40;P;Accessibilité jamais sacrifiée à la vitesse;docs/revue/BILAN.md : axe propre à T10. VoiceOver manquant;7b92931
+PERF-41;X;Résultat rapide des calculateurs;Aucun calculateur. tarifs sur demande;7b92931
+PERF-42;P;Aucun signe de site obsolète;scripts/check.mjs : titres, descriptions, schéma. mesurer poids;7b92931
+PERF-43;P;Source partagée pour pages et sitemap;src/lib/pages.ts : registre unique. sitemap au lancement;7b92931
+PERF-44;P;Widgets lourds limités, DOM léger;src/components/interior.tsx : carte en lien. mesurer DOM;7b92931
+PERF-45;A;Netteté réelle selon écran et cadrage;scripts/photos.mjs : sources étroites, descripteur 1280w parfois faux;7b92931
+PERF-46;P;Nettoyage au démontage des composants;src/components/planning.tsx : minuterie nettoyée. annuler fetch;7b92931
+PIPE-01;X;Publication automatique sans validation humaine;docs/PLAN.md : validation par le club prévue;7b92931
+PIPE-02;X;Juge factuel d’un autre fournisseur;Aucun rédacteur automatique sur ce site;7b92931
+PIPE-03;X;Grille binaire du juge éditorial;Aucun article généré à juger;7b92931
+PIPE-04;X;Banc d’essai du contrôle éditorial;Aucun modèle éditorial à calibrer;7b92931
+PIPE-05;L;Faits appuyés par citation exacte;Rattacher surfaces, capacités et durées aux sources;7b92931
+PIPE-06;L;Chiffres sourcés avec valeur et unité;Sourcer aussi dates, horaires et petits nombres;7b92931
+PIPE-07;P;Chiffres issus d’un registre unique;src/lib/club.ts centralise. horaires dupliqués dans interior.tsx;7b92931
+PIPE-08;A;Registre de faits avec source datée;Compléter src/lib/club.ts : source, contrôle, validité;7b92931
+PIPE-09;P;Expiration automatique des faits;src/components/planning.tsx expire à 24 h. étendre;7b92931
+PIPE-10;A;Calendrier des fermetures et saisons;src/lib/club.ts : compléter fermetures, masquer dates passées;7b92931
+PIPE-11;X;Corpus figé de faits juridiques;Site de club, sans corpus juridique;7b92931
+PIPE-12;X;Instantanés versionnés des sources web;Aucune chaîne d’articles à auditer;7b92931
+PIPE-13;X;Vérification des articles de loi;Aucun article juridique dans les pages;7b92931
+PIPE-14;X;Sources juridiques lisibles sans JavaScript;Aucune référence Fedlex dans ce périmètre;7b92931
+PIPE-15;X;Liste de sources juridiques et fiscales;Contenu sportif. le club fait autorité;7b92931
+PIPE-16;X;Références minimales par guide;Aucun guide publié parmi les 28 pages;7b92931
+PIPE-18;X;Robot réparateur de références;Aucune section de références à maintenir;7b92931
+PIPE-19;X;Citations sans URL dans le corps;Aucun article à références;7b92931
+PIPE-20;X;Détection historique de quasi-doublons;Aucun flux d’articles. titres contrôlés par check.mjs;7b92931
+PIPE-21;X;Anti-cannibalisation avec un site fiduciaire;Secteurs et intentions différents;7b92931
+PIPE-22;X;Périmètre éditorial imposé par module;Aucune sélection automatique de sujets;7b92931
+PIPE-23;X;Réserve de sujets dans le code;Aucun calendrier d’articles automatiques;7b92931
+PIPE-24;X;Cadence des articles IA;Aucune publication IA prévue ici;7b92931
+PIPE-25;X;Types de pages exclus de génération;Aucun générateur de pages actif;7b92931
+PIPE-26;X;Ordre du pipeline de publication;Aucun pipeline d’articles. déploiement par deploy.sh;7b92931
+PIPE-28;P;Modèle limité aux données, sans calcul;scripts/planning.py : résultat brut lu, sans recopie;7b92931
+PIPE-29;X;Structure et longueur imposées aux prompts;Aucune rédaction automatique;7b92931
+PIPE-30;X;Boucle de réparation des brouillons;Aucun brouillon généré à réparer;7b92931
+PIPE-31;P;Robustesse des appels au modèle;scripts/planning.py : délai 100 s, modèle figé. relance absente;7b92931
+PIPE-32;X;Article atomique dans toutes les langues;FR seul, sans génération d’articles;7b92931
+PIPE-33;X;Rafraîchissement automatique d’articles;Aucun article géré par ce dépôt;7b92931
+PIPE-34;L;Date modifiée selon le contenu réel;Prévoir lastmod honnête dans le futur sitemap;7b92931
+PIPE-35;X;File de rafraîchissement versionnée;Aucun article à rafraîchir;7b92931
+PIPE-36;X;Concurrence des workflows de contenu;Aucun workflow de contenu constaté;7b92931
+PIPE-37;L;Pause et retour arrière;README.md : tester la restauration avant migration;7b92931
+PIPE-38;X;Recherche automatisée de mots-clés;Aucune recherche automatisée dans ce projet;7b92931
+PIPE-39;P;Actualisation sûre des données;scripts/planning.py : contrôles, écriture atomique. ajouter seuil volumétrique;7b92931
+PIPE-40;X;Extraction directe de PDF;Planning issu du MCP, sans PDF;7b92931
+PIPE-42;V;FAQ visible et schéma depuis données;src/lib/seo.ts et interior.tsx partagent faq;7b92931
+PIPE-43;X;Fichier Markdown par page et langue;src/lib/pages.ts : contenu TypeScript assumé;7b92931
+PIPE-44;P;Métadonnées distinctes et bien dimensionnées;src/lib/seo.ts : vérifier longueurs. marque conservée;7b92931
+PIPE-45;L;Statut brouillon ou publié;src/lib/pages.ts : ajouter statut avant sitemap;7b92931
+PIPE-46;X;Réversibilité du contenu auto-publié;Aucun contenu publié automatiquement;7b92931
+PIPE-48;L;Traductions fidèles au français corrigé;docs/PLAN.md : EN après relecture, FR seul actuellement;7b92931
+PIPE-49;X;Robot SEO mensuel partagé;Aucun robot SEO prévu dans ce dépôt;7b92931
+PIPE-50;L;Journal et mesure des changements;Consigner interventions. mesurer quatre à six semaines;7b92931
+PIPE-52;P;Aucun texte provisoire ni reliquat;scripts/check.mjs : ajouter TODO, TBD, lorem ipsum;7b92931
+PIPE-53;A;Affirmations publiques révisées ensemble;Relire club.ts, guide.ts, interior.tsx, memberships.ts;7b92931
+PIPE-54;P;Textes modifiés à leur source;src/lib/guide.ts : libellés couplés au planning, tester;7b92931
+PIPE-56;P;Documentation cohérente et décisions datées;docs/PLAN.md, SEO-GEO.md existent. centraliser les décisions;7b92931
+PIPE-57;X;Annonce sociale des nouveaux articles;Aucun webhook social ni article nouveau;7b92931
+PIPE-58;X;Réparation automatique limitée aux liens;Aucun réparateur. check.mjs signale les liens;7b92931
+PIPE-59;X;Citations avec termes probants suffisants;Aucun vérificateur de citations;7b92931
+PIPE-60;X;Normalisation typographique avant comparaison;Aucune comparaison textuelle de preuves;7b92931
+PIPE-61;X;Âges, durées et années distingués;Aucun validateur automatique d’affirmations numériques;7b92931
+PIPE-62;X;Extraction numérique hors liens et attributs;Aucun extracteur de nombres éditoriaux;7b92931
+PIPE-63;X;Doublons excluant l’article lui-même;Aucun rafraîchissement d’article;7b92931
+PIPE-64;X;CTA d’article avant les références;Aucun gabarit d’article. CTA du club conservés;7b92931
+PIPE-65;X;Aller-retour Markdown sans altération;Contenu TypeScript, sans Markdown généré;7b92931
+PIPE-66;X;Déclencheurs d’actualité traités séparément;Aucun déclencheur d’actualité;7b92931
+PIPE-67;X;Autocomplétion bloquée désactivée par exécution;Aucun fournisseur d’autocomplétion;7b92931
+PIPE-68;X;Cache fiable des mots-clés;Aucun cache de mots-clés;7b92931
+SEC-01;V;En-têtes uniques au niveau serveur;infra/preview.conf, aucun add_header dans location;7b92931
+SEC-02;P;Valeurs de base incomplètes;infra/preview.conf : ajouter Permissions-Policy, X-Frame-Options, HSTS;7b92931
+SEC-03;L;HSTS sans sous-domaines ni preload;Inventorier certificats des sous-domaines avant bascule;7b92931
+SEC-04;P;En-têtes sur redirections et erreurs;infra/preview.conf utilise always. HSTS absent;7b92931
+SEC-05;A;Isolation COOP;Ajouter COOP same-origin dans infra/preview.conf;7b92931
+SEC-06;V;Version nginx masquée;infra/preview.conf, server_tokens off;7b92931
+SEC-07;V;Scripts limités au site;infra/preview.conf, script-src self et unsafe-inline;7b92931
+SEC-08;P;Directives CSP strictes;infra/preview.conf : default-src self, frame-src non déclaré;7b92931
+SEC-09;A;Attributs de script interdits;Ajouter script-src-attr none, contrôler out;7b92931
+SEC-10;P;Styles intégrés tolérés;infra/preview.conf : autorisés, justification non commentée;7b92931
+SEC-11;P;Connexions et formulaires restreints;infra/preview.conf : ajouter form-action self;7b92931
+SEC-12;L;CSP pour mesure d’audience;Aucun GA maintenant. décider après consentement;7b92931
+SEC-13;L;Tiers déclarés avant usage;Commenter chaque future exception CSP;7b92931
+SEC-14;A;Essai CSP en navigateur;Capturer violations console dans scripts/check.mjs;7b92931
+SEC-15;V;Source unique des en-têtes;infra/preview.conf. next.config.ts sans headers;7b92931
+SEC-16;V;Exceptions de développement absentes;infra/preview.conf sans localhost ni unsafe-eval;7b92931
+SEC-17;L;CSP dédiée aux formulaires;Réévaluer avec le vrai service de contact;7b92931
+SEC-18;V;Aucun script externe chargé;src/app/layout.tsx, script local uniquement;7b92931
+SEC-19;P;Scripts intégrés et JSON-LD échappé;src/components/sections.tsx échappe <, pas U+2028/U+2029;7b92931
+SEC-20;P;Ressources référencées présentes;scripts/check.mjs contrôle href/src, pas srcset;7b92931
+SEC-21;A;Notes de travail exclues;Scanner out : commentaires, data-*, contenteditable;7b92931
+SEC-22;X;Calculateurs locaux;Aucun calculateur prévu au plan;7b92931
+SEC-23;A;Fichiers fournis inspectés;Contrôler nom.svg, u.svg et QR SVG;7b92931
+SEC-24;L;Variables publiques sans secret;Vérifier si formulaire ou mesure ajoutés;7b92931
+SEC-25;A;Compilation refusant une configuration invalide;Bloquer deploy.sh si planning absent ou périmé;7b92931
+SEC-26;P;Secrets exclus de Git;.gitignore : ajouter pem, key, p12, pfx, id_*;7b92931
+SEC-27;A;Recherche de secrets;Lancer gitleaks avant le premier commit;7b92931
+SEC-28;L;Exceptions gitleaks justifiées;Commenter toute exception créée;7b92931
+SEC-29;P;Garde des termes interdits;scripts/check.mjs contrôle HTML, pas le dépôt;7b92931
+SEC-30;L;Rotation des identifiants divulgués;Rédiger procédure pour l’identité du tunnel;7b92931
+SEC-31;A;Hôte de déploiement non divulgué;Remplacer l’hôte par variable, README et deploy.sh;7b92931
+SEC-32;A;Permissions des fichiers secrets;Vérifier mode 0600 dans infra/private;7b92931
+SEC-33;L;Workflows durcis;Appliquer si une CI est créée;7b92931
+SEC-34;P;Dépendances verrouillées;README.md prescrit npm ci. deploy.sh l’omet;7b92931
+SEC-35;P;Données externes non fiables;scripts/planning.py filtre par listes positives;7b92931
+SEC-36;A;Fichiers cachés non servis;Refuser les dotfiles dans infra/preview.conf;7b92931
+SEC-37;A;Journaux d’accès minimisés;Définir access_log dans infra/preview.conf;7b92931
+SEC-38;X;Relais limité aux URL propres;Aucun relais ni IndexNow en préversion;7b92931
+SEC-40;P;Serveur local sur boucle locale;README.md prescrit 127.0.0.1. next dev à vérifier;7b92931
+SEC-41;L;Filtrage du formulaire côté serveur;Exiger antispam serveur avant tout envoi réel;7b92931
+SEC-42;P;Liens externes protégés;sections.tsx sans _blank. contrôler tout out;7b92931
+SEC-43;L;Rapports d’erreurs expurgés;Appliquer si un suivi est ajouté;7b92931
+SEC-44;L;Journaux de demandes minimaux;Appliquer au futur point de contact;7b92931
+SEC-45;P;Contrôle interdit bloquant;deploy.sh bloque. codes 1/2 non distingués;7b92931
+DEP-01;L;Déploiement par CI uniquement;deploy.sh part du poste. décider avant lancement;7b92931
+DEP-02;V;Compilation hors serveur;scripts/deploy.sh compile puis transfère out;7b92931
+DEP-03;A;Versions atomiques;Créer releases et lien current, adapter compose;7b92931
+DEP-04;A;Contenu minimal de l’export;Tester fr, 404, robots, health.json. sitemap plus tard;7b92931
+DEP-05;A;État de retour préalable;Enregistrer version précédente avant bascule;7b92931
+DEP-06;A;Contrôle bloquant en ligne;Vérifier buildId après deploy.sh, deux succès;7b92931
+DEP-07;A;Retour arrière automatique;Restaurer la version précédente après échec;7b92931
+DEP-08;A;Conservation des versions;Garder cinq versions, dont courante et précédente;7b92931
+DEP-09;P;Transfert rsync robuste;deploy.sh : ajouter reprises, checksum et timeout;7b92931
+DEP-10;L;Clé de déploiement restreinte;Créer une clé dédiée sans shell;7b92931
+DEP-11;P;Configuration nginx contrôlée;deploy.sh teste avant reload. sauvegarde absente;7b92931
+DEP-12;X;Contrôle des sites voisins;infra/compose.yml fournit un nginx dédié;7b92931
+DEP-13;L;Résolution dynamique du proxy;Appliquer si planning.json est relayé;7b92931
+DEP-14;L;En-têtes proxy redéclarés;Appliquer au futur relais, sans cookies visiteurs;7b92931
+DEP-16;L;Renouvellement ACME;Tunnel actuel. vérifier TLS de l’hébergement final;7b92931
+DEP-18;P;Contrôle après déploiement;verify-preview.mjs existe. deploy.sh ne l’appelle pas;7b92931
+DEP-19;A;Fichier de santé versionné;Générer health.json avec buildId à chaque compilation;7b92931
+DEP-20;P;Publication prouvée en ligne;verify-preview.mjs existe. journaliser buildId et heure;7b92931
+DEP-21;L;IndexNow après publication;Interdit en préversion. décider après ouverture;7b92931
+DEP-22;L;Compléments non bloquants;Séparer SEO en ligne du contrôle buildId;7b92931
+DEP-23;A;Déploiements sérialisés;Ajouter un verrou autour de deploy.sh;7b92931
+DEP-24;L;Déclencheurs CI complets;Inclure src, public, scripts, infra, integration;7b92931
+DEP-25;X;Interprétation de DRY_RUN;scripts/deploy.sh ne contient aucune option DRY_RUN;7b92931
+DEP-26;X;Commits automatiques;Aucun robot de publication prévu;7b92931
+DEP-27;P;Garde-fous des données publiées;planning.py valide dates et libellés, pas volumes;7b92931
+DEP-28;L;Données séparées du site;Isoler le futur flux planning des déploiements;7b92931
+DEP-29;L;Règles métier validées manuellement;Faire confirmer Off Peak et horaires;7b92931
+DEP-30;L;Alertes utiles sans doublons;Alerter si le futur flux échoue;7b92931
+DEP-31;L;Horaires résistants au changement d’heure;Tester futur collecteur en Europe/Zurich;7b92931
+DEP-32;L;Tâches planifiées centralisées;Choisir l’hôte du collecteur. aucune tâche actuelle;7b92931
+DEP-33;X;Publication différée;Aucun champ publishAt prévu;7b92931
+DEP-34;L;Surveillance de disponibilité;Surveiller accueil, planning et buildId;7b92931
+DEP-35;P;Version Node figée;README.md indique Node 22. ajouter engines;7b92931
+DEP-36;X;Actions homogènes entre dépôts;Convention propre aux autres dépôts;7b92931
+DEP-37;L;Installation et cache CI;Configurer si une CI est retenue;7b92931
+DEP-38;A;Export conservé;Archiver out avec buildId à chaque déploiement;7b92931
+DEP-39;L;Retour arrière répété;Documenter puis exercer la restauration;7b92931
+DEP-40;A;Fichiers lisibles par nginx;Ajouter chmod à rsync, vérifier photos et planning;7b92931
+DEP-42;A;Nouveau circuit essayé prudemment;Tester versions atomiques avec retour prêt;7b92931
+DEP-43;P;Infrastructure dans le dépôt;infra/ présent mais non suivi par Git;7b92931
+DEP-44;V;État serveur préservé;scripts/deploy.sh limite rsync à public, sans delete;7b92931
+DEP-45;L;Intégrations facultatives non bloquantes;Prévoir repli si mesure ou IndexNow manque;7b92931
+DEP-46;L;DNS et DNSSEC;Identifier gestionnaire DNS du club avant bascule;7b92931
+DEP-47;P;Certificat Cloudflare limité à la zone;README.md réserve son usage à l’administration;7b92931
+DEP-48;A;Infrastructure vérifiée en direct;Contrôler TLS et en-têtes réels du tunnel;7b92931
+DEP-49;L;DNS de messagerie;Vérifier MX, SPF, DKIM, DMARC du club;7b92931
+DEP-50;L;Propriété des comptes et hébergements;Attribuer hébergement, DNS et mesure au club;7b92931
+DEP-51;L;Preuves des prestataires;Tester contact, DNS, TLS de bout en bout;7b92931
+DEP-52;L;Liste de lancement;Adapter GSC, sitemap et redirections à L’Usine;7b92931
+DEP-53;P;Sources officielles en cache;Photos locales. photos.mjs sans délai entre requêtes;7b92931
+DEP-54;V;Demandes simulées par défaut;request.tsx, brouillon local sans envoi automatique;7b92931
+DEP-56;V;Commandes distantes protégées;scripts/deploy.sh enchaîne les commandes avec &&;7b92931
+DEP-57;A;Identité vérifiée avant retour;Comparer buildId enregistré et version défaillante;7b92931
+DEP-58;L;Installation nginx explicite;Séparer diff et installation, sérialiser;7b92931
+DEP-59;X;Démarrage HTTP avant certificats;Tunnel : nginx sert HTTP sans certificat;7b92931
+DEP-60;A;Délais SSH bornés;Ajouter ConnectTimeout et ServerAliveInterval à deploy.sh;7b92931
+DEP-61;A;Reprise des transferts partiels;Utiliser partial vers un répertoire non publié;7b92931
+DEP-62;A;Heure de publication vérifiée;Horodater après succès de verify-preview.mjs;7b92931
+CI-01;A;Contrôles bloquants en CI;"Aucune CI vue; brancher typecheck, build, test";7b92931
+CI-02;P;Même commande locale et CI;"deploy.sh enchaîne typecheck, build, test; prebuild absent";7b92931
+CI-03;P;Outils présents et versions fixées;"package.json utilise ^; exiger npm ci, figer Playwright";7b92931
+CI-04;A;Ordre complet de la chaîne;"Créer workflow; ajouter gitleaks, lint et liens";7b92931
+CI-05;P;Déploiement seulement après validations;"deploy.sh bloque avant rsync; branche non contrôlée";7b92931
+CI-06;L;Moindre privilège des workflows;Définir permissions, secrets et known_hosts avant production;7b92931
+CI-07;P;Délais maximaux partout;"planning.py limite à 100 s; deploy.sh sans limite";7b92931
+CI-08;L;Concurrence, cache et version Node;Prévoir Node 22 et groupes séparés en CI;7b92931
+CI-09;P;Code retour réel des commandes;"deploy.sh sous set -eu; garder tests sans pipe";7b92931
+CI-10;A;Suite complète avant commit;Regrouper scripts navigateur, absents de npm test;7b92931
+CI-11;A;Garde prouvée par mutation;Réintroduire défaut du champ e-mail, constater l’échec;7b92931
+CI-12;A;Test rouge avant correctif;Appliquer aux prochains correctifs responsive et thème;7b92931
+CI-13;P;Tests non vides;"layouts.mjs dérive les pages; ajouter minimum 28";7b92931
+CI-14;P;Interdits cherchés dans toutes les sources;"check.mjs scanne le HTML; ajouter src entier";7b92931
+CI-15;V;Tests sur HTML généré;check.mjs lit chaque index.html sous out/fr;7b92931
+CI-16;P;Contrat HTML SEO complet;scripts/check.mjs et scripts/acceptance.mjs vérifient H1, langue, OG, Twitter, entité et noindex;7b92931
+CI-17;P;Aucune fuite de page non publiée;"club.ts indexable=false; tester absence sitemap et flux";7b92931
+CI-18;P;Détection des textes provisoires;"check.mjs cherche localhost, undefined.webp; ajouter TODO, gabarits";7b92931
+CI-20;A;Libellés critiques figés;Figer 28 titres, CTA et libellés du formulaire;7b92931
+CI-21;A;Paragraphes longs non répétés;Comparer paragraphes ≥120 caractères dans out/fr;7b92931
+CI-22;A;Style contrôlé sur tout texte public;"Linter out; excepter la divulgation d’accueil selon C6";7b92931
+CI-23;A;Dérive des données générées;Régénérer QR et images de partage, puis comparer;7b92931
+CI-24;L;Tests du consentement;"SEO-GEO.md exclut les pixels; tester avant toute mesure";7b92931
+CI-25;P;Contrôle après déploiement;"verify-preview.mjs teste noindex et 404; ajouter identifiant build";7b92931
+CI-26;P;Parcours de toutes les routes;"layouts.mjs vérifie statut 200; ajouter erreurs et rapport";7b92931
+CI-27;P;Balayage responsive clair et sombre;T26/largeurs*.txt et alignements/*.json, étendre les rectangles à toutes les largeurs;7b92931
+CI-28;P;Audits capables d’échouer;"review.mjs consigne axe sans échouer; rendre bloquant";7b92931
+CI-29;P;États interactifs audités;T26/etats*.txt couvre menu, brouillon, jour, survol. Étendre aux autres actions;7b92931
+CI-30;P;Harnais Playwright fiable;"journeys.mjs attend les éléments; ajouter traces et captures";7b92931
+CI-31;P;Hygiène de l’environnement de test;"Navigateurs fermés; captures écrites dans docs/revue";7b92931
+CI-32;P;Aucun envoi réel en test;"journeys.mjs refuse tout POST; revoir avec vrai service";7b92931
+CI-33;L;Demande prouvée de bout en bout;Tester destinataire réel après choix du service;7b92931
+CI-34;P;Tests négatifs du formulaire;"journeys.mjs bloque e-mail invalide; ajouter champs vides";7b92931
+CI-35;L;Gestes sur appareils physiques;"BILAN.md: aucun appareil physique; tester iPhone et Android";7b92931
+CI-36;A;Animations jugées image par image;Capturer survol des cartes, normal et mouvement réduit;7b92931
+CI-38;A;Vérification des liens externes;Contrôler boutiques, espace membre, contact et réseaux;7b92931
+CI-39;L;Aucune suppression sur erreur passagère;Exiger revérification avant de retirer un lien;7b92931
+CI-40;L;Contrôles externes planifiés;Planifier liens et Lighthouse après lancement;7b92931
+CI-41;X;Anciennes URL officielles suisses;Règle fiduciaire, sans usage pour le club;7b92931
+CI-42;L;Politique de sources des articles;Appliquer lors de la migration du journal;7b92931
+CI-43;P;Données périssables datées;"README.md: planning expire à 24 h; dater club.closed";7b92931
+CI-44;L;Affirmations et provenance contrôlées;Faire valider qualifications, soins et faits par le club;7b92931
+CI-45;P;Calculs purs et cas limites;"off-peak.mjs teste sept cas; ajouter fériés mobiles";7b92931
+CI-46;X;Contrôles propres au courtier;Spécification courtier, étrangère au club sportif;7b92931
+CI-47;P;Liens internes directs;"check.mjs vérifie les fichiers; refuser chemins sans barre finale";7b92931
+CI-48;P;FAQ et JSON-LD identiques;"seo.ts dérive de guide.ts; tester rendu et U+202F";7b92931
+CI-49;L;Redirections Joomla testées;Tester migration.csv en un saut avant bascule;7b92931
+CI-50;P;Architecture visuelle verrouillée;scripts/check.mjs, en-tête et thème. scripts/actions.mjs pour six actions;7b92931
+CI-51;L;Comportement du menu de langue;"FR seul; tester avec de vraies traductions EN";7b92931
+CI-52;P;Hydratation du thème sombre;scripts/appearance.mjs, persistance testée sur les deux moteurs. Capturer aussi les avertissements console;7b92931
+CI-53;P;Valeurs encodées dans les URL;"club.ts encode le sujet mailto; ajouter test";7b92931
+CI-54;A;Chaîne d’approvisionnement contrôlée;"Ajouter npm audit, Dependabot; figer cloudflared:latest";7b92931
+CI-55;A;Taille maximale des fichiers;"styles.css dépasse 1600 lignes; scinder par composant";7b92931
+CI-56;A;Référence lint décroissante;"Aucun script lint dans package.json; viser zéro";7b92931
+CI-57;A;Suppressions justifiées et étroites;Documenter suppressHydrationWarning dans layout.tsx;7b92931
+CI-58;A;Détecteur de design et revue visuelle;Passer sur fichiers modifiés, puis relire les captures;7b92931
+CI-59;P;Dépôt propre et compilable;".gitignore couvre out; ajouter pre-commit et clone neuf";7b92931
+CI-60;P;Doublures limitées aux tests;"contract.mjs isole les mocks; formulaire simulé à remplacer";7b92931
+CI-61;A;Tests et textes modifiés ensemble;Mettre à jour journeys.mjs avec chaque libellé;7b92931
+CI-62;P;Documentation exacte;"Commandes npm README présentes; ajouter contrôle des chemins";7b92931
+CI-63;P;Import automatisé testable hors ligne;"planning.py mêle appel et filtre; extraire fonction pure";7b92931
+CI-65;X;Gouvernance des contenus générés;Aucun pipeline éditorial IA dans la préversion;7b92931
+CI-66;X;Réserve de sujets éditoriaux;Aucune production automatique d’articles prévue ici;7b92931
+CI-67;L;Règles de mesure testées;Définir visites, clics app et valeurs absentes;7b92931
+CI-68;A;Seuil de couverture;Mesurer src, puis appliquer 70/70/65/70;7b92931
+CI-69;P;Règles de mise en page mobile;"layout.css emploie minmax(0,1fr); revoir les 1fr restants";7b92931
+CI-70;P;Nettoyage avant livraison;"journeys.mjs contrôle pageerror; ajouter console, CSS mort, latence";7b92931
+CI-71;A;Débordement du parent direct;Comparer rectangles enfant-parent, excepter photos volontairement débordantes;7b92931
+CI-72;A;Conteneurs inline-size de largeur nulle;Chercher container-type, puis mesurer les largeurs rendues;7b92931
+CI-73;L;Correspondance des pages entre langues;"FR seul; tester les slugs avant ouverture EN";7b92931
+CI-74;P;Rafraîchissement incomplet en échec;"planning.py arrête sans flux ni séance; tester interruptions";7b92931
+CI-75;L;Usage limité de skip ci;Interdire pour contenus et planning dès la CI;7b92931
+PRC-01;P;Revue Codex des plans et diffs;BILAN.md note Codex, revue des diffs non prouvée;7b92931
+PRC-02;X;Azure exclu des revues;Aucune route Azure dans les fichiers lus;7b92931
+PRC-03;A;Limite Codex déclarée, dette consignée;Créer un journal de dette dans docs/revue;7b92931
+PRC-04;A;Invocation Codex fiable;Utiliser stdin, fichier de sortie, détection des blocages;7b92931
+PRC-05;A;Brief critique, précis et factuel;Exiger P0-P2, fichier:ligne et URL vérifiées;7b92931
+PRC-06;P;Constats acceptés ou refusés avec motif;BILAN.md refuse la réservation par ligne;7b92931
+PRC-07;P;Vérifier les constats externes;BILAN.md corrige Google Play, généraliser les verdicts;7b92931
+PRC-08;P;Boucle Codex et Fable;BILAN.md T0-T18, absence de constat majeur non prouvée;7b92931
+PRC-09;A;NO-GO contraignant, revue après construction;Faire relire la reprise responsive et clair/sombre;7b92931
+PRC-11;P;Contrôles exécutés avant revue;deploy.sh les enchaîne, consigner commandes et sorties;7b92931
+PRC-12;A;Relire tout le diff avant commit;Vérifier contenus, dépendances, formulaire et fichiers non suivis;7b92931
+PRC-13;A;Contrôler les productions déléguées;Relire diffs, captures et chiffres soi-même;7b92931
+PRC-14;A;Partager les fichiers entre agents;Attribuer CSS, composants et scripts séparément;7b92931
+PRC-15;A;Aucun retour Git par sous-agent;L’interdire dans chaque brief, fichiers non suivis;7b92931
+PRC-16;A;Un serveur, aucun build concurrent;Réserver .next et out à l’orchestrateur;7b92931
+PRC-17;A;Revoir l’assemblage des travaux parallèles;Tester l’arbre combiné, consigner agents et résultats;7b92931
+PRC-18;P;Checklist transformée en contrôles;check.mjs partiel, SEO-GEO.md ne certifie pas tout;7b92931
+PRC-19;P;Chaque erreur ajoute un contrôle;journeys.mjs couvre l’e-mail étroit, leçons datées absentes;7b92931
+PRC-20;P;Vérifier tous les usages partagés;review.mjs parcourt les pages, revoir captures manquantes;7b92931
+PRC-21;A;Compétences UI et rédaction déclarées;Nommer les compétences utilisées, shadcn non requis;7b92931
+PRC-22;A;Journal des décisions;Créer docs/DECISIONS.md, actuellement absent;7b92931
+PRC-23;P;Ne pas rouvrir les décisions;BILAN.md maintient la lecture seule, registre absent;7b92931
+PRC-24;A;Hiérarchie claire des documents;Fixer la priorité entre PLAN.md et BILAN.md;7b92931
+PRC-25;A;Entrée unique de session;Créer CLAUDE.md, DECISIONS.md et TODO.md;7b92931
+PRC-26;P;Lire les principes SEO et GEO;SEO-GEO.md cite Justeo, fichier canonique non cité;7b92931
+PRC-27;A;Documentation synchronisée au code;Documenter responsive et clair/sombre dans README.md;7b92931
+PRC-28;P;Aucune valeur héritée non vérifiée;check.mjs bloque quelques termes, faits encore à confirmer;7b92931
+PRC-29;A;Signaler les écarts documentaires;PLAN.md dit cours/renforcement, pages.ts dit cours/force;7b92931
+PRC-30;P;Terminer selon des critères explicites;Préversion d’abord, production décidée séparément selon PLAN.md;7b92931
+PRC-31;P;Autonomie bornée et consignée;BILAN.md montre des arbitrages, journal à créer;7b92931
+PRC-32;A;Une seule question bloquante;Centraliser les validations du club dans docs/TODO.md;7b92931
+PRC-33;A;Aucune dépense sans accord;Vérifier hébergement, connecteur et futurs outils;7b92931
+PRC-34;P;Aucun envoi externe sans accord;BILAN.md indique aucun envoi, garder la simulation;7b92931
+PRC-35;P;Protéger les autres productions;SEO-GEO.md : Joomla inchangé, CI Justeo sans objet;7b92931
+PRC-36;A;Publications groupées après revue;Déployer une fois via deploy.sh après revue;7b92931
+PRC-37;A;Commits petits et thématiques;Séparer thème, responsive, contenus et scripts;7b92931
+PRC-39;P;Journal daté des corrections SEO;SEO-GEO.md existe, ajouter effort et corrections;7b92931
+PRC-41;L;Demande mesurée avant nouvelles pages;Exporter GSC et volumes avant nouveaux contenus;7b92931
+PRC-42;P;Faits vérifiés avant publication;BILAN.md liste essais, spa et accès à confirmer;7b92931
+PRC-43;V;Distinguer déduction et décision;BILAN.md signale des horaires par défaut non confirmés;7b92931
+PRC-44;V;Échec visible, aucun faux succès;journeys.mjs contrôle repli et mention aucune demande;7b92931
+PRC-45;V;Limites des chiffres affichées;BILAN.md distingue laboratoire et statistiques visiteurs;7b92931
+PRC-46;A;Questions de vérité avant fusion;Relire promesses, sources, simulation et liens documentaires;7b92931
+PRC-47;A;Analyse d’impact avant code;Cartographier thème, navigation, planning, demande et replis;7b92931
+PRC-48;P;Source unique par donnée;club.ts centralise, horaires spa recopiés dans pages.ts;7b92931
+PRC-49;A;Supprimer l’ancien et le mort;Retirer styles remplacés et captures obsolètes;7b92931
+PRC-50;P;Dépendances minimales et justifiées;package.json sobre, justifications à consigner, shadcn facultatif;7b92931
+PRC-51;A;Composants serveur par défaut;Limiter use client aux filtres, planning, demande, thème;7b92931
+PRC-52;A;Respect strict du périmètre;Limiter la reprise au responsive et au thème;7b92931
+PRC-53;V;Critique franche avec recommandation;BILAN.md expose les ruptures du parcours visite;7b92931
+PRC-54;V;Bloquer les données douteuses;planning.py arrête tout flux non vérifié;7b92931
+PRC-55;A;Séparer blocages et alertes;Classer les seuils, documenter les zones dangereuses;7b92931
+PRC-56;P;Socle puis registre des pages;pages.ts centralise, sitemap et seconde langue différés;7b92931
+PRC-57;A;Briefs produit et pages;Créer PRODUCT.md et briefs accueil, planning, visite;7b92931
+PRC-58;P;Direction choisie, vagues contrôlées;BILAN.md retrace les tours, planifier le mouvement;7b92931
+PRC-59;V;Référence de design à jour;DESIGN.md et src/app/theme.css, guide du club et choix documentés;7b92931
+PRC-60;P;Origine des images documentée;photos.json donne les sources, trier les images abandonnées;7b92931
+PRC-61;P;Simplifier le parcours de demande;BILAN.md signale la ressaisie, supprimer avant lancement;7b92931
+PRC-62;P;Mobile d’abord, faits datés;BILAN.md teste 390 px, contenus FR seulement;7b92931
+PRC-63;P;Revue design indépendante;BILAN.md atteste sessions neuves, isolement des détecteurs inconnu;7b92931
+PRC-64;P;Captures complètes et valides;review.mjs : pleine page mobile manquante, mouvement actif;7b92931
+PRC-65;A;Verdict mécanique de publication;Remplacer les notes par corrections résolues ou ouvertes;7b92931
+PRC-66;A;Boucles de revue plafonnées;BILAN.md montre dix-neuf tours, plafonner à deux;7b92931
+PRC-67;A;Constats P0-P3 localisés;Noter route, largeur, thème, fichier et correction;7b92931
+PRC-68;P;Barèmes d’audit définis;BILAN.md pondère cinq critères, barèmes techniques absents;7b92931
+PRC-69;P;Revues datées dans le dépôt;BILAN.md présent, ignorer les captures sous docs/revue;7b92931
+PRC-70;V;Contrôle final des demandes;docs/CONTROLE.md, suivi des demandes avec écarts;7b92931
+PRC-71;P;Distinguer livré et non construit;pages.ts sans journal ni pages légales, l’indiquer;7b92931
+PRC-72;A;Rapport court avec statuts;Lister résultats, limites, fichiers et commandes exécutées;7b92931
+PRC-73;L;Procédure d’incident;Définir gravité, confinement, preuves et responsable;7b92931
+PRC-74;P;Contrôles après déploiement;deploy.sh teste nginx, ajouter verify-preview et version;7b92931
+PRC-75;L;Réception prête pour les demandes;Nommer responsable, délai, destination et validation juridique;7b92931
+PRC-76;L;Entretien mensuel et trimestriel;Planifier santé, sauvegardes, indexation et fraîcheur planning;7b92931
+PRC-77;P;Redirections après choix des canoniques;SEO-GEO.md exige vérification, compléter migration.csv;7b92931
+PRC-78;P;Réutiliser l’infrastructure autorisée;deploy.sh et planning.py réutilisent les accès existants;7b92931

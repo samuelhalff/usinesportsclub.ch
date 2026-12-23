@@ -1,0 +1,8 @@
+tunnel: c0a4c8e0-f637-43f1-8f8d-7508a83585f4
+credentials-file: /run/usine.json
+ingress:
+  - hostname: usine.ark-fid.ch
+    service: http://web:80
+  - hostname: usine-preview.ark-fid.ch
+    service: http://web:80
+  - service: http_status:404

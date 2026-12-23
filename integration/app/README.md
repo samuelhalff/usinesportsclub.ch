@@ -1,0 +1,23 @@
+# Planning public du club
+
+Le [changement 263](https://github.com/pbm-law/usine-club-app/pull/263) ajoute [la route publique](https://app.usinesportsclub.ch/api/public/planning) à l’app. Le code de référence vit dans le [dépôt de l’app](https://github.com/pbm-law/usine-club-app/tree/1b44cb7891cff777ddb40a7a2fdb3ab1352b5dd5/apps/web/src/app/api/public/planning). Les fichiers locaux reproduisent ce contrat pour tester le site. Modifier les listes autorisées dans les deux dépôts ensemble.
+
+La route utilise listSessions et le même signal d’invalidation que le planning membre. Son cache distinct commence à se renouveler après 20 secondes et expire après 60 secondes. Un cache intermédiaire peut conserver la réponse 15 secondes. L’heure de lecture reste attachée aux créneaux. Le service du site appelle uniquement cette URL sans transférer de cookie. Il regroupe les appels simultanés, relit au bout de 15 secondes à la demande et écarte les réponses âgées de plus de deux minutes. La page ouverte relit le serveur toutes les 30 secondes. Il peut donc y avoir un décalage et la disponibilité des places est confirmée uniquement dans l’app.
+
+Le format public exclut les noms de famille, identifiants et inscriptions. Un homonyme partageant le même prénom ne peut pas être distingué. Un libellé de cours inconnu ne sera pas publié. Contrôler la liste avec la direction lors des changements de personnel ou de programme. PUBLIC_GROUP_TIMETABLE=0 dans l’app coupe la route. En cas de panne prolongée, le site garde les liens vers l’app et la réception, sans réactiver le fichier de test.
+
+Le planning du site reste en lecture seule. Chaque intitulé conduit à la discipline. Le composant AppLinks propose les deux boutiques. Les deux QR codes visent respectivement [l’App Store suisse](https://apps.apple.com/ch/app/lusine-sports-club/id6818196144?l=fr) et [Google Play](https://play.google.com/store/apps/details?id=ch.usinesportsclub.app). Le nom du paquet Android provient de apps/mobile/android/app/build.gradle et la fiche d’Ark Fiduciaire SA a été vérifiée le 23 décembre 2026. Le lien secondaire /compte/reserver conduit à l’espace membre web. Authentification, places, réservation, listes d’attente, crédits, choix du vélo et annulation restent dans l’app. Les pages planning et application déclarent la bannière iOS avec l’identifiant 6818196144. Aucun lien universel vérifié vers l’onglet Cours.
+
+La capture de démonstration vient du dépôt usine-club-app, apps/mobile/store-assets/source/public/screens/cours.png, visuel de la fiche iOS ios-02-cours. Le fichier public/cours-app.webp est une version réduite. Les dates de la capture restent illustratives.
+
+## Journée de réservation et calendrier du club
+
+Contrôle du 23 décembre sur [le code de réservation](https://github.com/pbm-law/usine-club-app/blob/2fba465fb49cfd844dca3abefeba9d8dd419f738/apps/web/src/app/%5Blocale%5D/compte/reserver/page.tsx#L79). Le paramètre jour ouvre une date de Genève dans l’espace membre. Aucun identifiant de membre, de professeur ou d’inscription ne passe dans le lien. Après redirection vers la connexion, la conservation du jour doit être vérifiée. Le site ne réserve rien. La demande d’essai utilise un identifiant local commun aux deux langues, au HTML initial et à React.
+
+Le relevé MCP fermetures du 23 décembre est dans src/lib/closures.json. La borne finale est comprise, comme dans listClosures. Actualiser ce fichier et reconstruire pour modifier la liste et les avis affichés. Le planning et les visites excluent les dates fermées. Les avis couvrent les 60 jours suivant la compilation, avec toutes les fermetures à venir dans Accès et horaires. Automatiser ce relevé avec celui des cours avant lancement.
+
+## Première tranche éditoriale
+
+[mcp-site-editor.ts](mcp-site-editor.ts) propose trois outils pour le registre staff de l’app. Le rôle direction vient du contexte authentifié. Le texte est traité dans [editor.mjs](editor.mjs). Lire les dix paires de FAQ dans le même ordre que le contrôle de traduction. Pour une modification, fournir les deux réponses et la révision de départ. Le résumé de confirmation reprend les deux différences.
+
+L’app doit fournir la lecture des versions et une écriture transactionnelle qui vérifie de nouveau la révision, refuse les conflits et déduplique draftId. Journaliser l’auteur et conserver la version antérieure. La publication et la restauration restent à intégrer. Aucun changement de rôle, de dépôt externe ou de base. Le test local simule le registre et la persistance en mémoire. La compilation dans l’app et le test des droits réels restent à faire.
