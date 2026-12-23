@@ -1,0 +1,34 @@
+fr  OK Bovy-Lysberg
+fr journal/apres-60-ans OK InBody · Cirque · \d{2}:\d{2}–\d{2}:\d{2}
+fr journal/running OK Maxime · U Run · trail
+fr journal/preparation OK InBody · Swiss Olympic
+fr journal/trail OK trail
+fr journal/sauna-hammam OK sauna · spa
+fr journal/reformer OK Ruth · duo|pairs
+fr journal/premier-coaching OK Sébastien · Gaël
+fr cours/pilates OK Pilates Dynamique · Pilates Burn
+fr cours/reformer OK reformer · Ruth · solo|privat|one.to.one
+fr le-club OK cycling · musculation|weights · hammam|steam room
+fr cours/boxe OK boxe|boxing · coach
+fr planning OK application|app · espace membre|member
+fr visite OK Bovy-Lysberg · 022 319 60 30 · Cirque
+fr equipe OK Sébastien · Gaël · anglais|english · Cirque
+fr abonnements OK Flex · pressing|laundry · casier|locker
+fr faq OK Bovy-Lysberg · Flex · Reformer · Cirque
+en  OK Bovy-Lysberg
+en journal/apres-60-ans OK InBody · Cirque · \d{2}:\d{2}–\d{2}:\d{2}
+en journal/running OK Maxime · U Run · trail
+en journal/preparation OK InBody · Swiss Olympic
+en journal/trail OK trail
+en journal/sauna-hammam OK sauna · spa
+en journal/reformer OK Ruth · duo|pairs
+en journal/premier-coaching OK Sébastien · Gaël
+en cours/pilates OK Pilates Dynamique · Pilates Burn
+en cours/reformer OK reformer · Ruth · solo|privat|one.to.one
+en le-club OK cycling · musculation|weights · hammam|steam room
+en cours/boxe OK boxe|boxing · coach
+en planning OK application|app · espace membre|member
+en visite OK Bovy-Lysberg · 022 319 60 30 · Cirque
+en equipe OK Sébastien · Gaël · anglais|english · Cirque
+en abonnements OK Flex · pressing|laundry · casier|locker
+en faq OK Bovy-Lysberg · Flex · Reformer · Cirque

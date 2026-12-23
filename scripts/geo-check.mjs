@@ -68,6 +68,6 @@ for (const lang of ["fr", "en"]) {
         assert(text.includes(opens + "–" + closes), path);
     }
     for (const re of patterns) assert(re.test(text), path + " " + re);
-    console.log(lang, slug, "OK");
+    console.log(lang, slug, "OK", patterns.map(x=>x.source).join(" · "));
   }
 }

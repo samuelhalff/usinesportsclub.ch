@@ -1,0 +1,15 @@
+SMTP local uniquement. Origine, piège antispam, en-têtes, champs requis, destinataire fixe et dédoublonnage simultané validés.
+chromium fr export de lancement, requête routée en local, refus SMTP puis nouvel essai accepté, texte reçu, confirmation affichée.
+chromium en export de lancement, requête routée en local, refus SMTP puis nouvel essai accepté, texte reçu, confirmation affichée.
+webkit fr export de lancement, requête routée en local, refus SMTP puis nouvel essai accepté, texte reçu, confirmation affichée.
+webkit en export de lancement, requête routée en local, refus SMTP puis nouvel essai accepté, texte reçu, confirmation affichée.
+Nginx local, 578 redirections testées sur les deux hôtes, sitemap, robots, en-têtes et 404 conformes.
+chromium fr navigateur → Nginx de lancement → relais → SMTP isolé, refus et remise confirmés.
+chromium en navigateur → Nginx de lancement → relais → SMTP isolé, refus et remise confirmés.
+webkit fr navigateur → Nginx de lancement → relais → SMTP isolé, refus et remise confirmés.
+webkit en navigateur → Nginx de lancement → relais → SMTP isolé, refus et remise confirmés.
+Proxy frontal et origine isolés, 84 chemins canoniques HTTP 200 sans marqueur de préversion, limitation par adresse vérifiée.
+Nginx, rafale limitée par IP, autre visiteur toujours admis.
+Lot isolé vérifié, Compose valide, aucun prix ou planning statique. Aucune activation.
+Sitemap temporaire relu en XML, pages canoniques distinctes. Robots de lancement simulé en local. Aucun sitemap dans l’export de préversion.
+Export temporaire local, 84 URL canoniques, 252 liens hreflang. Préversion inchangée et 84 noindex vérifiés. Aucun déploiement.

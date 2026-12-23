@@ -1,0 +1,18 @@
+Liens vers les formats, images et descriptions validés pour 60 séances.
+fr 60 liens membre et essai contrôlés dans le HTML initial.
+chromium https://usine-preview.ark-fid.ch Séances dans la page sans JavaScript 60 événements dans le HTML reçu, sans erreur.
+chromium https://usine-preview.ark-fid.ch Filtres après hydratation 60 événements dans le HTML reçu, sans erreur.
+fr 60 liens membre et essai contrôlés dans le HTML initial.
+webkit https://usine-preview.ark-fid.ch Séances dans la page sans JavaScript 60 événements dans le HTML reçu, sans erreur.
+webkit https://usine-preview.ark-fid.ch Filtres après hydratation 60 événements dans le HTML reçu, sans erreur.
+Absence, erreur de date et expiration à 120 secondes testées par simulation. Aucun ancien cours rendu.
+cycling 3 séances en HTML et JSON-LD, hydratation vérifiée.
+force 3 séances en HTML et JSON-LD, hydratation vérifiée.
+danse 2 séances en HTML et JSON-LD, hydratation vérifiée.
+yoga 3 séances en HTML et JSON-LD, hydratation vérifiée.
+pilates 3 séances en HTML et JSON-LD, hydratation vérifiée.
+boxe 0 séances en HTML et JSON-LD, hydratation vérifiée.
+cardio 3 séances en HTML et JSON-LD, hydratation vérifiée.
+Cible Essai 86 44 px. Trouver mon coach ouvre le répertoire.
+Accueil, trois prochaines séances, adresse et statut dans le HTML.
+WebKit, accueil interactif, essai sur Cycling et planning filtré vérifiés.

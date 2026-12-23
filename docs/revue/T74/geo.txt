@@ -1,0 +1,34 @@
+fr  OK
+fr journal/apres-60-ans OK
+fr journal/running OK
+fr journal/preparation OK
+fr journal/trail OK
+fr journal/sauna-hammam OK
+fr journal/reformer OK
+fr journal/premier-coaching OK
+fr cours/pilates OK
+fr cours/reformer OK
+fr le-club OK
+fr cours/boxe OK
+fr planning OK
+fr visite OK
+fr equipe OK
+fr abonnements OK
+fr faq OK
+en  OK
+en journal/apres-60-ans OK
+en journal/running OK
+en journal/preparation OK
+en journal/trail OK
+en journal/sauna-hammam OK
+en journal/reformer OK
+en journal/premier-coaching OK
+en cours/pilates OK
+en cours/reformer OK
+en le-club OK
+en cours/boxe OK
+en planning OK
+en visite OK
+en equipe OK
+en abonnements OK
+en faq OK

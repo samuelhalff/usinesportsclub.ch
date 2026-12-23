@@ -1,0 +1,1 @@
+API publique de l’app et relais hébergé identiques sur les horaires et noms des 60 séances. 100 lectures simultanées, une seule requête réelle à l’app. Relevé app 2026-12-23T23:17:28.875Z relevé site 2026-12-23T23:17:28.875Z
