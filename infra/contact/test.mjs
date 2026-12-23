@@ -34,11 +34,15 @@ const relay = contactServer(
 );
 await new Promise((resolve) => relay.listen(0, host, resolve));
 const url = "http://" + host + ":" + relay.address().port + "/api/contact";
-const post = async (data, from = origin) =>
+const post = async (data, from = origin, client = "127.0.0.1") =>
   (
     await fetch(url, {
       method: "POST",
-      headers: { "content-type": "application/json", origin: from },
+      headers: {
+        "content-type": "application/json",
+        origin: from,
+        "x-usine-client": client,
+      },
       body: JSON.stringify(data),
     })
   ).status;
@@ -62,6 +66,39 @@ try {
   console.log(
     "SMTP local uniquement. Origine, piège antispam, en-têtes, champs requis, destinataire fixe et dédoublonnage simultané validés.",
   );
+  const isolatedRelay = contactServer(
+    { sendMail: async () => ({ accepted: ["reception@usinesportsclub.ch"] }) },
+    "test@example.invalid",
+  );
+  await new Promise((resolve) => isolatedRelay.listen(0, host, resolve));
+  try {
+    for (const client of ["192.0.2.1", "192.0.2.2", "192.0.2.3"]) {
+      for (let i = 0; i < 5; i++) {
+        const response = await fetch(
+          "http://" +
+            host +
+            ":" +
+            isolatedRelay.address().port +
+            "/api/contact",
+          {
+            method: "POST",
+            headers: {
+              origin,
+              "content-type": "application/json",
+              "x-usine-client": client,
+            },
+            body: JSON.stringify({ ...sample, note: client + " " + i }),
+          },
+        );
+        assert.equal(response.status, i < 4 ? 204 : 429);
+      }
+    }
+    console.log(
+      "Relais local, 3 visiteurs successifs. Quatre demandes chacun, cinquième limitée, suivant admis.",
+    );
+  } finally {
+    isolatedRelay.close();
+  }
   for (const engine of [chromium, webkit]) {
     const b = await engine.launch();
     try {
@@ -80,6 +117,7 @@ try {
               status: await post(
                 r.request().postDataJSON(),
                 r.request().headers().origin || "",
+                lang + engine.name(),
               ),
             });
           const f = join(

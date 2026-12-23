@@ -120,7 +120,7 @@ export function Request({
       );
     return t(
       `Pourriez-vous m’indiquer le tarif de la formule ${option} ${term === flexible ? "sans engagement" : "pour " + term} ?`,
-      `How much is a ${option} membership ${term === flexible ? "with no minimum term" : "for " + term}?`,
+      `How much does the ${option} membership cost ${term === flexible ? "with no minimum term" : "for " + term}?`,
     );
   })();
   const requestText = en

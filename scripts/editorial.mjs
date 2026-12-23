@@ -69,13 +69,23 @@ for (const engine of [chromium, webkit]) {
                 .textContent,
             )["@graph"].find((node) => node["@type"] === "BlogPosting"),
           );
+          for (const c of story.citation.filter(
+            (c) => !c.url.endsWith(".pdf"),
+          )) {
+            assert.equal(c["@type"], "ScholarlyArticle");
+            assert(
+              c.name &&
+                /^\d{4}$/.test(c.datePublished) &&
+                c.sameAs.startsWith("https://doi.org/10."),
+            );
+          }
           const sources = await p
             .locator('article .reading a[href^="https://"]')
             .evaluateAll((nodes) => [
               ...new Set(nodes.map((node) => node.getAttribute("href"))),
             ]);
           assert.deepEqual(
-            story.citation,
+            story.citation.map((c) => c.url),
             sources.filter(
               (href) =>
                 !/^https:\/\/www\.(generaligenevemarathon\.com|orientation\.ch|swissboxing\.ch)\//.test(

@@ -11,6 +11,8 @@ export function contactServer(
   origin = "https://www.usinesportsclub.ch",
 ) {
   const recent = new Map();
+  // The internal proxy replaces the header. No client address is logged.
+  const byClient = new Map();
   let windowStart = 0,
     attempts = 0;
   return createServer({ requestTimeout: 10000 }, async (req, res) => {
@@ -59,8 +61,16 @@ export function contactServer(
       if (now - windowStart >= 60000) {
         windowStart = now;
         attempts = 0;
+        byClient.clear();
+        setTimeout(() => {
+          if (windowStart === now) byClient.clear();
+        }, 60000).unref();
       }
-      if (++attempts > 12) return finish(429);
+      const client = req.headers["x-usine-client"] || req.socket.remoteAddress;
+      const count = byClient.get(client) || 0;
+      if (count >= 4 || attempts >= 12) return finish(429);
+      byClient.set(client, count + 1);
+      attempts++;
       const delivery = Promise.resolve()
         .then(() =>
           transport.sendMail({

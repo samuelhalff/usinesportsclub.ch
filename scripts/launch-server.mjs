@@ -31,6 +31,7 @@ export function launchConfig(dir) {
    proxy_pass http://$contact_host:8081/api/contact;
    proxy_pass_request_headers off;
    proxy_set_header Origin $http_origin;
+   proxy_set_header X-Usine-Client $usine_client;
    proxy_set_header Content-Type $content_type;
    proxy_read_timeout 25s;
  }

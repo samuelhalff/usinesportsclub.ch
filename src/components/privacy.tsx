@@ -48,8 +48,8 @@ export function PrivacyNotice() {
           </p>
           <p>
             {t(
-              "Le site ne tient pas de fichier des demandes. Pour éviter les doubles envois, le service d’envoi garde temporairement une empreinte technique de votre demande. La fenêtre de détection est de cinq minutes. Le courriel reste dans la messagerie du club pour le suivi de votre demande.",
-              "The website keeps no enquiry database. The delivery service temporarily holds a digital fingerprint of your request to detect duplicate submissions within five minutes. The email itself remains in the club’s mailbox so staff can follow up.",
+              "Le site ne tient pas de fichier des demandes. Le relais utilise l’adresse IP pour limiter les envois par minute. Pour éviter les doubles envois, le service d’envoi garde temporairement une empreinte technique de votre demande. La fenêtre de détection est de cinq minutes. Le courriel reste dans la messagerie du club pour le suivi de votre demande.",
+              "The website keeps no enquiry database. The relay uses the IP address to limit submissions per minute. The delivery service temporarily holds a digital fingerprint of your request to detect duplicate submissions within five minutes. The email itself remains in the club’s mailbox so staff can follow up.",
             )}
           </p>
         </>
