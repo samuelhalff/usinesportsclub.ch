@@ -719,3 +719,10 @@ header aside > a.cta:not([href^="tel:"]):hover {
   .weekView .schedule li .classInfo .sessionTitle { font-size:1.0625rem; line-height:1.3; }
   .weekView .schedule li time { font-size:1rem; }
 }
+
+.schedule li .sessionActions .bookClass {
+  white-space: normal;
+  line-height: 1.2;
+  text-wrap: balance;
+  padding-block: 5px;
+}

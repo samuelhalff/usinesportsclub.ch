@@ -221,10 +221,7 @@ function Plan({ index, rates }: { index: number; rates: Prices | undefined }) {
         ) : term === "open" ? (
           t("Conditions à la réception", "Ask reception about this option")
         ) : (
-          <a className="shopLink" href={club.shop}>
-            {t("Tarifs dans l’espace membre", "Prices in the member area")}{" "}
-            <Arrow direction="external" size={15} />
-          </a>
+          t("Tarif sur demande à la réception", "Ask reception for the price")
         )}
       </div>
       <a
@@ -288,15 +285,13 @@ export function MembershipPlans() {
           <Plan key={plan.family} index={index} rates={rates} />
         ))}
       </div>
-      {rates && (
-        <a className="line" href={club.shop}>
-          {t(
-            "Voir les tarifs dans la boutique membre",
-            "View prices in the member shop",
-          )}{" "}
-          <Arrow direction="external" />
-        </a>
-      )}
+      <a className="line" href={club.shop}>
+        {t(
+          "Déjà membre ? Ouvrir la boutique",
+          "Already a member? Open the shop",
+        )}{" "}
+        <Arrow direction="external" />
+      </a>
       {rates && (
         <p className="fine">
           {t(

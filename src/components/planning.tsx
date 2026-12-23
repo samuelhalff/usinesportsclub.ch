@@ -795,7 +795,7 @@ export function Planning({
                   className="bookClass"
                   href={bookingSelection(s)}
                   aria-label={
-                    t("Réserver", "Book") +
+                    t("Voir dans l’app", "View in app") +
                     " · " +
                     sessionLabel(s) +
                     t(
@@ -804,7 +804,7 @@ export function Planning({
                     )
                   }
                 >
-                  {t("Réserver", "Book")}
+                  {t("Voir dans l’app", "View in app")}
                 </a>
                 <a
                   className="tryClass"
