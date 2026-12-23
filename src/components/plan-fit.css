@@ -1,0 +1,73 @@
+.plans .planFit {
+  border-block: 1px solid var(--rule);
+  margin: 1.25rem 0;
+  max-width: 48rem;
+  padding: 0.35rem 0;
+}
+.planFit > summary {
+  font-weight: 650;
+}
+.planFit .fitInputs {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 0.85rem;
+  margin: 1rem 0;
+}
+.fitInputs > * {
+  min-width: 0;
+  display: grid;
+  align-content: end;
+  gap: 0.45rem;
+  font-size: 0.92rem;
+}
+.fitInputs input[type="time"] {
+  min-height: 48px;
+  font: inherit;
+  font-size: 1rem;
+  border: 1px solid var(--control);
+  border-radius: 0.85rem;
+  padding: 0.5rem;
+  background: transparent;
+  color: inherit;
+  min-width: 0;
+  width: 100%;
+}
+.fitResult {
+  line-height: 1.55;
+}
+.fitResult a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 0.4rem;
+  color: var(--brass);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.plans .planFit .fine {
+  margin: 0.4rem 0 0.8rem;
+  line-height: 1.45;
+}
+.plansGrid article[id] {
+  scroll-margin-top: 6rem;
+}
+@media (max-width: 650px) {
+  .planFit .fitInputs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .fitInputs > :first-child {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 370px) {
+  .planFit .fitInputs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.rateSheet summary { cursor: pointer; padding: 1rem 0; }
+.rateSheet table { width:100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.rateSheet caption { text-align: left; padding-bottom: 1rem; }
+.rateSheet :is(td,th) { border-bottom:1px solid var(--rule); padding:.6rem 0; text-align:left; font-size:.94rem; }
+.rateSheet td { text-align:right; white-space:nowrap; }

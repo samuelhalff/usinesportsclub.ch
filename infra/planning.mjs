@@ -7,6 +7,7 @@ import {
   bookingLabel,
 } from "./events.mjs";
 // Rendu à la demande du planning et des extraits de cours. Aucun cookie, aucune connexion à Odoo.
+import { renderRates } from "./price-sheet.mjs";
 import { priceReader } from "./prices.mjs";
 import { publicFeed } from "./live.mjs";
 import { readFile } from "node:fs/promises";
@@ -167,7 +168,9 @@ if (
       }
       try {
         const data = await prices();
-        res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify(data));
+        res
+          .writeHead(200, { "Content-Type": "application/json" })
+          .end(JSON.stringify(data));
       } catch {
         res.writeHead(503, { "Retry-After": "15" }).end();
       }
@@ -186,6 +189,29 @@ if (
           .end(JSON.stringify(data));
       } catch {
         res.writeHead(503, { "Retry-After": "5" }).end();
+      }
+      return;
+    }
+    if (
+      ["/fr/abonnements/", "/en/memberships/"].includes(route) &&
+      ["GET", "HEAD"].includes(req.method)
+    ) {
+      res.setHeader("Cache-Control", "no-store");
+      try {
+        const html = await readFile(root + route + "index.html", "utf8");
+        let result = html;
+        if (process.env.PUBLIC_MEMBERSHIP_PRICES === "1") {
+          try {
+            result = renderRates(html, await prices(), Date.now());
+          } catch {
+            console.warn("Catalogue non affiché");
+          }
+        }
+        res
+          .writeHead(200, { "Content-Type": "text/html; charset=utf-8" })
+          .end(result);
+      } catch {
+        res.writeHead(503).end();
       }
       return;
     }

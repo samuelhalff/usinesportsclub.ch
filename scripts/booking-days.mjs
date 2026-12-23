@@ -26,7 +26,8 @@ for (const engine of [chromium, webkit]) {
           .evaluateAll((rows) =>
             rows.map((row) => {
               const book = document.querySelector(".dayBooking .bookClass"),
-                trial = row.querySelector(".tryClass");
+                trial = row.querySelector(".tryClass"),
+                member = row.querySelector(".bookClass");
               const a = book.getBoundingClientRect(),
                 b = trial.getBoundingClientRect();
               return [
@@ -35,10 +36,22 @@ for (const engine of [chromium, webkit]) {
                 trial.href,
                 Math.min(a.width, a.height, b.width, b.height),
                 a.bottom <= b.top,
+                member.href,
+                parseInt(row.querySelector(".sessionDuration").textContent),
+                member.getBoundingClientRect().height,
               ];
             }),
           );
-        for (const [start, book, trial, size, apart] of rows) {
+        for (const [
+          start,
+          book,
+          trial,
+          size,
+          apart,
+          target,
+          duration,
+          memberHeight,
+        ] of rows) {
           assert.equal(
             book,
             "https://app.usinesportsclub.ch/compte/reserver?jour=" +
@@ -46,6 +59,17 @@ for (const engine of [chromium, webkit]) {
           );
           assert.equal(new URL(trial).pathname, link(lang, "contact"));
           assert(size >= 44 && apart);
+          const url = new URL(target);
+          assert.equal(
+            url.origin + url.pathname,
+            "https://app.usinesportsclub.ch/compte/reserver",
+          );
+          assert.equal(
+            url.searchParams.get("jour"),
+            date.format(new Date(start)),
+          );
+          assert.equal(Number(url.searchParams.get("duree")), duration);
+          assert(memberHeight >= 44);
           checked++;
         }
       }

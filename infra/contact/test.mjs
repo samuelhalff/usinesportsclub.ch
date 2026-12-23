@@ -97,7 +97,7 @@ try {
         await p.goto(origin + "/" + lang + "/contact/");
         const form = p.locator("form.enquiry").first();
         assert.equal(await form.locator(".actualForm").count(), 0);
-        await form.locator("input[type=text]").fill("Test");
+        await form.locator("input[name=name]").fill("Test");
         await form.locator("input[type=email]").fill("test@example.org");
         await form.locator("textarea").fill(lang + engine.name());
         const button = form.locator("[type=submit]");

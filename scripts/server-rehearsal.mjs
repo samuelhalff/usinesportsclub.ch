@@ -122,6 +122,7 @@ export async function testOrigin(cwd) {
       count,
       "redirections testées sur les deux hôtes, sitemap, robots, en-têtes et 404 conformes.",
     );
+    if (process.env.TEST_CONTACT) await (await import("./contact-origin.mjs")).testContactOrigin(docker, id,local);
     if (process.env.LIGHTHOUSE_BIN) {
       for (const page of [
         "/fr/abonnements/",

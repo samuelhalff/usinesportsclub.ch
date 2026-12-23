@@ -78,3 +78,29 @@ assert.equal(calls, 3);
 console.log(
   "1 000 demandes simultanées, une seule lecture. Cache 120 s, pause 60 s après 503, reprise et expiration confirmées.",
 );
+
+import { renderRates } from "../infra/price-sheet.mjs";
+import { readFileSync } from "node:fs";
+for (const url of ["fr/abonnements", "en/memberships"]) {
+  const html = readFileSync("out/" + url + "/index.html", "utf8");
+  const data = grid();
+  const result = renderRates(html, data, now);
+  assert.equal(result.match(/123\.45 CHF/g)?.length, 9);
+  const schema = JSON.parse(
+    result.match(/id="rate-data">([^<]+)<\/script>/)[1],
+  );
+  assert.equal(schema.offers.length, 9);
+  assert(
+    schema.offers.every(
+      (x) => x.price === "123.45" && x.priceCurrency === "CHF",
+    ),
+  );
+  assert(!result.includes("never forwarded"));
+  assert.throws(() => renderRates(html, data, now + maxAgeMs));
+  assert.throws(() =>
+    renderRates(html, { ...data, offers: data.offers.slice(1) }, now),
+  );
+}
+console.log(
+  "Deux langues, neuf tarifs de test identiques dans le HTML et les données structurées. Catalogue incomplet ou périmé refusé.",
+);

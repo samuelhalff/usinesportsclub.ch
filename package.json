@@ -4,7 +4,7 @@
   "scripts": {
     "dev": "node scripts/localize.mjs --watch & next dev",
     "build": "next build --webpack",
-    "test": "node scripts/check.mjs && node scripts/contract.mjs && node scripts/relay-test.mjs && node scripts/prices-test.mjs && node --experimental-strip-types scripts/visit-calendar.mjs && node --experimental-strip-types scripts/editor-contract.mjs",
+    "test": "node scripts/check.mjs && node scripts/contract.mjs && node scripts/relay-test.mjs && node scripts/prices-test.mjs && node scripts/booking-selection.mjs && node --experimental-strip-types scripts/visit-calendar.mjs && node --experimental-strip-types scripts/editor-contract.mjs",
     "typecheck": "tsc --noEmit",
     "prebuild": "node --experimental-strip-types scripts/check-i18n.mjs && node scripts/localize.mjs",
     "pretypecheck": "node scripts/localize.mjs",

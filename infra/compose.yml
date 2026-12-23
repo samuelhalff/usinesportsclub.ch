@@ -14,6 +14,7 @@ services:
       - ./events.mjs:/events.mjs:ro
       - ./planning.mjs:/planning.mjs:ro
       - ./live.mjs:/live.mjs:ro
+      - ./price-sheet.mjs:/price-sheet.mjs:ro
       - ./prices.mjs:/prices.mjs:ro
     networks: [site,exit]
   web:

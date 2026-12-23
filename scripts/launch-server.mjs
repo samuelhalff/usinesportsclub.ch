@@ -51,6 +51,9 @@ export function launchConfig(dir) {
  ~^/(photos|share|films)/ "public, max-age=3600";
  /planning.json "no-store";
  /tarifs.json "no-store";
+ /fr/abonnements/ "no-store";
+ /en/memberships/ "no-store";
+ /api/contact "no-store";
 }
 server { listen 80 default_server; server_name _; return 404; }
 server {

@@ -2,7 +2,7 @@
 import { Arrow } from "@/components/ui/arrow";
 import { useEffect, useRef, useState } from "react";
 import { t } from "@/lib/locale";
-import { indexable, tel, club } from "@/lib/club";
+import { indexable, tel, club, path } from "@/lib/club";
 import { Button } from "@/components/ui/button";
 
 export function Enquiry({
@@ -134,7 +134,17 @@ export function Enquiry({
           </p>
         )}
         {indexable && (
-          <input type="hidden" data-field="website" defaultValue="" />
+          <label className="enquiryGuard" aria-hidden="true">
+            Website
+            <input
+              type="text"
+              tabIndex={-1}
+              autoComplete="off"
+              name="website"
+              data-field="website"
+              defaultValue=""
+            />
+          </label>
         )}
         <label>
           {t("Nom", "Name")}
@@ -189,6 +199,17 @@ export function Enquiry({
             defaultValue={prompt}
           />
         </label>
+        {indexable && (
+          <p className="testNotice">
+            {t(
+              "La réception de L’Usine utilise ces coordonnées pour répondre à votre demande. ",
+              "L’Usine reception will use these details to reply to your enquiry. ",
+            )}
+            <a href={path("mentions-legales")}>
+              {t("Confidentialité", "Privacy")}
+            </a>
+          </p>
+        )}
         <Button
           disabled={!ready || stage === "sending" || stage === "sent"}
           type="submit"

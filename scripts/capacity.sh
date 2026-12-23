@@ -6,7 +6,7 @@ test -s out/fr/index.html
 net=usine-test-$$
 docker network create --internal $net >/dev/null
 trap 'docker rm -f "$net-web" "$net-feed" >/dev/null; docker network rm "$net" >/dev/null' EXIT
-docker run --rm -d --name "$net-feed" --network "$net" --network-alias planning --cpus=.35 --memory=256m --memory-swap=256m --read-only -v "$PWD/out:/site:ro" -v "$PWD/infra/events.mjs:/relay/events.mjs:ro" -v "$PWD/infra/prices.mjs:/relay/prices.mjs:ro" -v "$PWD/infra/live.mjs:/relay/live.mjs:ro" -v "$PWD/infra/planning.mjs:/relay/planning.mjs:ro" -v "$PWD/scripts/replay-planning.mjs:/fixture.mjs:ro" node:22-bookworm-slim node --import /fixture.mjs /relay/planning.mjs >/dev/null
+docker run --rm -d --name "$net-feed" --network "$net" --network-alias planning --cpus=.35 --memory=256m --memory-swap=256m --read-only -v "$PWD/out:/site:ro" -v "$PWD/infra/events.mjs:/relay/events.mjs:ro" -v "$PWD/infra/price-sheet.mjs:/relay/price-sheet.mjs:ro" -v "$PWD/infra/prices.mjs:/relay/prices.mjs:ro" -v "$PWD/infra/live.mjs:/relay/live.mjs:ro" -v "$PWD/infra/planning.mjs:/relay/planning.mjs:ro" -v "$PWD/scripts/replay-planning.mjs:/fixture.mjs:ro" node:22-bookworm-slim node --import /fixture.mjs /relay/planning.mjs >/dev/null
 docker run --rm -d --name "$net-web" --network "$net" --cpus=.2 --memory=48m --memory-swap=48m -v "$PWD/out:/usr/share/nginx/html:ro" -v "$PWD/infra/preview.conf:/etc/nginx/conf.d/default.conf:ro" nginx:1.27-alpine >/dev/null
 sleep 2
 docker run --rm -i --network "$net" node:22-bookworm-slim node --input-type=module - "$net-web" <<'JS'

@@ -392,7 +392,7 @@ header summary:focus-visible {
 }
 @media (max-width: 1099px) {
   .weekView .schedule li:has(.sessionActions) {
-    grid-template-columns: 62px minmax(0, 1fr) 52px;
+    grid-template-columns: 62px minmax(0, 1fr) 178px;
     column-gap: 8px;
     align-items: center;
   }
@@ -416,6 +416,17 @@ header summary:focus-visible {
   }
 }
 @media (max-width: 600px) {
+  .weekView .schedule li:has(.sessionActions) {
+    grid-template-columns: 62px minmax(0, 1fr) 86px;
+  }
+  .weekView .schedule li .sessionActions {
+    flex-direction: column;
+    gap: 0;
+  }
+  .weekView .schedule li .sessionActions a {
+    width: 100%;
+    justify-content: center;
+  }
   .dayBooking {
     gap: 10px;
     margin-block: 10px;
@@ -435,6 +446,20 @@ header summary:focus-visible {
   }
   header .cta {
     padding-inline: 6px;
+  }
+}
+@media (max-width: 374px) {
+  .weekView .schedule li:has(.sessionActions) {
+    grid-template-columns: 62px minmax(0, 1fr);
+  }
+  .weekView .schedule li .sessionActions {
+    grid-row: 3;
+    grid-column: 2;
+    flex-direction: row;
+    gap: 12px;
+  }
+  .weekView .schedule li .sessionActions a {
+    width: auto;
   }
 }
 @media (max-width: 345px) {

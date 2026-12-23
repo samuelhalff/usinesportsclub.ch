@@ -1,0 +1,29 @@
+import assert from "node:assert/strict";
+import { bookingSelection } from "../infra/events.mjs";
+
+// The app uses Geneva wall time, even if the visitor is elsewhere.
+for (const [utc, expected] of [
+  ["2026-12-23T23:30", "matin"],
+  ["2026-12-24T10:59", "matin"],
+  ["2026-12-24T11:00", "midi"],
+  ["2026-12-24T13:00", null],
+  ["2026-12-24T15:59", null],
+  ["2026-12-24T16:00", "soir"],
+  ["2026-06-24T10:00", "midi"],
+  ["2026-06-24T15:00", "soir"],
+]) {
+  const start = utc + ":00Z";
+  const end = new Date(Date.parse(start) + 45 * 60000).toISOString();
+  const url = new URL(bookingSelection({ start, end }));
+  assert.equal(
+    url.origin + url.pathname,
+    "https://app.usinesportsclub.ch/compte/reserver",
+  );
+  assert.equal(url.searchParams.get("jour"), utc.slice(0, 8) + "24");
+  assert.equal(url.searchParams.get("moment"), expected);
+  assert.equal(url.searchParams.get("duree"), "45");
+  assert.equal(url.searchParams.size, expected ? 3 : 2);
+}
+console.log(
+  "8 cas de réservation validés, changement de jour, hiver, été et limites des filtres de l’app.",
+);

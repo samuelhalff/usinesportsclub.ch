@@ -51,3 +51,21 @@ export function bookingLabel(start, en) {
     bookingDates[Number(en)].format(new Date(start))
   );
 }
+
+// App contract: course-browse-rules.ts, parseState and momentOf. The date
+// view has no slot ID. In the 14:00–16:59 interval no moment filter matches.
+const genevaHour = new Intl.DateTimeFormat("en-GB", {
+  hour: "2-digit",
+  hourCycle: "h23",
+  timeZone: "Europe/Zurich",
+});
+export function bookingSelection({ start, end }) {
+  const h = Number(genevaHour.format(new Date(start)));
+  const moment = h < 12 ? "matin" : h < 14 ? "midi" : h >= 17 ? "soir" : "";
+  const minutes = Math.round((Date.parse(end) - Date.parse(start)) / 60000);
+  const link = new URL(bookingDay(start));
+  if (moment) link.searchParams.set("moment", moment);
+  if (minutes > 0 && minutes <= 600)
+    link.searchParams.set("duree", String(minutes));
+  return link.href;
+}

@@ -50,6 +50,10 @@ for (const engine of [chromium, webkit]) {
         assert.equal(await cards.count(), 2);
         if (mode === "ok") {
           await cards.first().getByText("12 CHF", { exact: true }).waitFor();
+          await p.locator(".rateSheet summary").click();
+          assert.equal(await p.locator(".rateSheet tbody tr").count(),9);
+          assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+          await p.locator(".rateSheet summary").click();
           const sel = cards.first().getByRole("combobox");
           await sel.click();
           await p
@@ -70,6 +74,7 @@ for (const engine of [chromium, webkit]) {
           );
         } else {
           assert.equal(await cards.locator(".planTotal b").count(), 0);
+          assert.equal(await p.locator(".rateSheet").count(),0);
         }
         assert.equal(hits, 1);
         assert.deepEqual(errors, []);

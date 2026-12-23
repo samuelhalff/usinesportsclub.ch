@@ -497,3 +497,13 @@ body .actualContact p {
 @media(max-width: 600px) {
  .plainWeek li time { display: block; margin-bottom: .25rem; font-size: .9rem; }
 }
+
+.enquiry .enquiryGuard {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  pointer-events: none;
+}
+.enquiry .testNotice a { text-decoration: underline; text-underline-offset: .2em; }

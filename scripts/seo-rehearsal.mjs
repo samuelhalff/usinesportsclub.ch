@@ -26,7 +26,11 @@ try {
     "tsconfig.json",
     "next.config.ts",
   ])
-    cpSync(file, join(cwd, file), { recursive: true });
+    cpSync(file, join(cwd, file), {
+      recursive: true,
+      filter: (path) =>
+        !path.startsWith("infra/private") && !path.endsWith("/node_modules"),
+    });
   symlinkSync(resolve("node_modules"), join(cwd, "node_modules"), "dir");
   const config = join(cwd, "src/lib/club.ts");
   const original = readFileSync(config, "utf8");
@@ -101,7 +105,10 @@ try {
         assert.equal(story.author["@id"], entity["@id"]);
         assert.equal(page.mainEntity["@id"], story["@id"]);
         assert(
-          story.datePublished <= story.dateModified && html.toLowerCase().includes('datetime="' + story.datePublished + '"'),
+          story.datePublished <= story.dateModified &&
+            html
+              .toLowerCase()
+              .includes('datetime="' + story.datePublished + '"'),
         );
         assert(
           html.includes('dateTime="' + story.dateModified + '"') ||
@@ -155,9 +162,25 @@ try {
     readFileSync(join(isolated, "robots.txt"), "utf8"),
     /Allow: \/\nSitemap: https:\/\/www\.usinesportsclub\.ch\/sitemap\.xml/,
   );
-  if (process.env.TEST_CONTACT) execFileSync(process.execPath, ["infra/contact/test.mjs",isolated],{stdio:"inherit"});
+  if (process.env.TEST_CONTACT)
+    execFileSync(process.execPath, ["infra/contact/test.mjs", isolated], {
+      stdio: "inherit",
+    });
   if (process.env.TEST_NGINX)
     await (await import("./server-rehearsal.mjs")).testOrigin(cwd);
+  if (
+    process.env.RELEASE_DIR ||
+    (process.env.TEST_NGINX && process.env.TEST_CONTACT)
+  ) {
+    assert(
+      process.env.TEST_CONTACT && process.env.TEST_NGINX,
+      "Release requires form and Nginx checks",
+    );
+    (await import("./package-site.mjs")).packageSite(
+      isolated,
+      process.env.RELEASE_DIR || join(cwd, "release"),
+    );
+  }
   assert(!existsSync("out/sitemap.xml"));
   assert.match(readFileSync("out/robots.txt", "utf8"), /Disallow: \/\s*$/);
   console.log(

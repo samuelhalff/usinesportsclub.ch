@@ -12,7 +12,7 @@ import {
   classEvent,
   sessionId,
   bookingDay,
-  bookingLabel,
+  bookingSelection,
 } from "@infra/events.mjs";
 import { withinTypicalHours } from "@/lib/off-peak";
 import { en, t } from "@/lib/locale";
@@ -693,9 +693,11 @@ export function Planning({
             {t("Espace membre", "Member area")}
           </a>
           <span>
+            {t("Cours du ", "Classes for ")}
+            {date.format(new Date(visible[0].start))}
             {t(
-              "Après connexion, vérifiez la date puis réservez votre cours.",
-              "After signing in, check the date and book your class.",
+              " · Confirmez l’horaire dans l’app.",
+              " · Confirm your time in the app.",
             )}
           </span>
         </div>
@@ -789,20 +791,21 @@ export function Planning({
             </span>
             {(!short || slug) && (
               <div className="sessionActions">
-                {short && (
-                  <a
-                    className="bookClass"
-                    href={bookingDay(s.start)}
-                    aria-label={
-                      bookingLabel(s.start, en) +
-                      " · " +
-                      sessionLabel(s) +
-                      t(" · espace membre", " · member area")
-                    }
-                  >
-                    {bookingLabel(s.start, en)}
-                  </a>
-                )}
+                <a
+                  className="bookClass"
+                  href={bookingSelection(s)}
+                  aria-label={
+                    t("Réserver", "Book") +
+                    " · " +
+                    sessionLabel(s) +
+                    t(
+                      " · choisir le créneau dans l’espace membre",
+                      " · choose the time in the member area",
+                    )
+                  }
+                >
+                  {t("Réserver", "Book")}
+                </a>
                 <a
                   className="tryClass"
                   href={
