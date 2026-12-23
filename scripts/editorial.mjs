@@ -74,6 +74,12 @@ for (const engine of [chromium, webkit]) {
           )) {
             assert.equal(c["@type"], "ScholarlyArticle");
             assert(
+              c.author.length > 0 &&
+                c.author.every(
+                  (person) => person.name && person["@type"] === "Person",
+                ),
+            );
+            assert(
               c.name &&
                 /^\d{4}$/.test(c.datePublished) &&
                 c.sameAs.startsWith("https://doi.org/10."),

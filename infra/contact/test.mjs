@@ -72,7 +72,7 @@ try {
   );
   await new Promise((resolve) => isolatedRelay.listen(0, host, resolve));
   try {
-    for (const client of ["192.0.2.1", "192.0.2.2", "192.0.2.3"]) {
+    for (const client of ["192.0.2.1", "192.0.2.2", "192.0.2.3", "192.0.2.4"]) {
       for (let i = 0; i < 5; i++) {
         const response = await fetch(
           "http://" +
@@ -90,11 +90,14 @@ try {
             body: JSON.stringify({ ...sample, note: client + " " + i }),
           },
         );
-        assert.equal(response.status, i < 4 ? 204 : 429);
+        assert.equal(
+          response.status,
+          client !== "192.0.2.4" && i < 4 ? 204 : 429,
+        );
       }
     }
     console.log(
-      "Relais local, 3 visiteurs successifs. Quatre demandes chacun, cinquième limitée, suivant admis.",
+      "Relais local, quatre adresses dans la même minute. Trois fois quatre demandes admises, cinquième par adresse limitée. Quatrième adresse limitée dès sa première demande, plafond global de douze atteint.",
     );
   } finally {
     isolatedRelay.close();

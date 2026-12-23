@@ -3,30 +3,200 @@
     "@type": "ScholarlyArticle",
     "name": "Pilates training improves 5-km run performance by changing metabolic cost and muscle activity in trained runners",
     "datePublished": "2018",
-    "sameAs": "https://doi.org/10.1371/journal.pone.0194057"
+    "sameAs": "https://doi.org/10.1371/journal.pone.0194057",
+    "author": [
+      {
+        "@type": "Person",
+        "name": "Finatto P"
+      },
+      {
+        "@type": "Person",
+        "name": "Silva ESD"
+      },
+      {
+        "@type": "Person",
+        "name": "Okamura AB"
+      },
+      {
+        "@type": "Person",
+        "name": "Almada BP"
+      },
+      {
+        "@type": "Person",
+        "name": "Storniolo JLL"
+      },
+      {
+        "@type": "Person",
+        "name": "Oliveira HB"
+      },
+      {
+        "@type": "Person",
+        "name": "Peyré-Tartaruga LA"
+      }
+    ]
   },
   "https://pubmed.ncbi.nlm.nih.gov/27226389/": {
     "@type": "ScholarlyArticle",
     "name": "2016 Consensus statement on return to sport from the First World Congress in Sports Physical Therapy, Bern",
     "datePublished": "2016",
-    "sameAs": "https://doi.org/10.1136/bjsports-2016-096278"
+    "sameAs": "https://doi.org/10.1136/bjsports-2016-096278",
+    "author": [
+      {
+        "@type": "Person",
+        "name": "Ardern CL"
+      },
+      {
+        "@type": "Person",
+        "name": "Glasgow P"
+      },
+      {
+        "@type": "Person",
+        "name": "Schneiders A"
+      },
+      {
+        "@type": "Person",
+        "name": "Witvrouw E"
+      },
+      {
+        "@type": "Person",
+        "name": "Clarsen B"
+      },
+      {
+        "@type": "Person",
+        "name": "Cools A"
+      },
+      {
+        "@type": "Person",
+        "name": "Gojanovic B"
+      },
+      {
+        "@type": "Person",
+        "name": "Griffin S"
+      },
+      {
+        "@type": "Person",
+        "name": "Khan KM"
+      },
+      {
+        "@type": "Person",
+        "name": "Moksnes H"
+      },
+      {
+        "@type": "Person",
+        "name": "Mutch SA"
+      },
+      {
+        "@type": "Person",
+        "name": "Phillips N"
+      },
+      {
+        "@type": "Person",
+        "name": "Reurink G"
+      },
+      {
+        "@type": "Person",
+        "name": "Sadler R"
+      },
+      {
+        "@type": "Person",
+        "name": "Silbernagel KG"
+      },
+      {
+        "@type": "Person",
+        "name": "Thorborg K"
+      },
+      {
+        "@type": "Person",
+        "name": "Wangensteen A"
+      },
+      {
+        "@type": "Person",
+        "name": "Wilk KE"
+      },
+      {
+        "@type": "Person",
+        "name": "Bizzini M"
+      }
+    ]
   },
   "https://pmc.ncbi.nlm.nih.gov/articles/PMC12488549/": {
     "@type": "ScholarlyArticle",
     "name": "Effects of Post-Exercise Heat Exposure on Acute Recovery and Training-Induced Performance Adaptations: A Systematic Review",
     "datePublished": "2025",
-    "sameAs": "https://doi.org/10.1186/s40798-025-00910-0"
+    "sameAs": "https://doi.org/10.1186/s40798-025-00910-0",
+    "author": [
+      {
+        "@type": "Person",
+        "name": "Ahokas EK"
+      },
+      {
+        "@type": "Person",
+        "name": "Hennessy RS"
+      },
+      {
+        "@type": "Person",
+        "name": "Hanstock HG"
+      },
+      {
+        "@type": "Person",
+        "name": "Kyröläinen H"
+      },
+      {
+        "@type": "Person",
+        "name": "Ihalainen JK"
+      }
+    ]
   },
   "https://pmc.ncbi.nlm.nih.gov/articles/PMC7674385/": {
     "@type": "ScholarlyArticle",
     "name": "Downhill Running: What Are The Effects and How Can We Adapt? A Narrative Review",
     "datePublished": "2020",
-    "sameAs": "https://doi.org/10.1007/s40279-020-01355-z"
+    "sameAs": "https://doi.org/10.1007/s40279-020-01355-z",
+    "author": [
+      {
+        "@type": "Person",
+        "name": "Bontemps B"
+      },
+      {
+        "@type": "Person",
+        "name": "Vercruyssen F"
+      },
+      {
+        "@type": "Person",
+        "name": "Gruet M"
+      },
+      {
+        "@type": "Person",
+        "name": "Louis J"
+      }
+    ]
   },
   "https://pmc.ncbi.nlm.nih.gov/articles/PMC4912389/": {
     "@type": "ScholarlyArticle",
     "name": "Simple decision rules can reduce reinjury risk by 84% after ACL reconstruction: the Delaware-Oslo ACL cohort study",
     "datePublished": "2016",
-    "sameAs": "https://doi.org/10.1136/bjsports-2016-096031"
+    "sameAs": "https://doi.org/10.1136/bjsports-2016-096031",
+    "author": [
+      {
+        "@type": "Person",
+        "name": "Grindem H"
+      },
+      {
+        "@type": "Person",
+        "name": "Snyder-Mackler L"
+      },
+      {
+        "@type": "Person",
+        "name": "Moksnes H"
+      },
+      {
+        "@type": "Person",
+        "name": "Engebretsen L"
+      },
+      {
+        "@type": "Person",
+        "name": "Risberg MA"
+      }
+    ]
   }
 }
