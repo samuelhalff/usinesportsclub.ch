@@ -38,7 +38,7 @@ export const faq = [
   ],
   [
     "Comment connaître les tarifs ?",
-    "Les membres peuvent consulter les tarifs dans la boutique de l’application. Pour une première inscription, appelez le 022 319 60 30 ou demandez une comparaison depuis la page Abonnements. Indiquez à quels moments de la semaine vous venez et quels cours vous intéressent. Précisez si vous souhaitez ajouter du coaching ou du Reformer. La réception vous communiquera les tarifs correspondants.",
+    "À la première inscription, les conditions générales prévoient 99 CHF de frais en plus du prix de l’abonnement. Les membres trouvent les tarifs dans la boutique de l’app. Pour comparer Full Peak et Off Peak, indiquez vos horaires habituels à la réception au 022 319 60 30 ou demandez une offre sur la page Abonnements.",
     "abonnements",
   ],
   [

@@ -42,7 +42,7 @@ export const faq = [
   ],
   [
     "How much does it cost to join?",
-    "Members can check prices in the app’s shop. If you are joining for the first time, call 022 319 60 30 or request a comparison from the Memberships page. Tell us when you’d usually come during the week, which classes interest you and whether you’d like personal training or Reformer sessions. Reception will give you prices for the options that fit your routine.",
+    "The membership terms specify a CHF 99 joining fee on top of your first membership payment. Members can check prices in the app’s shop. To compare Full Peak and Off Peak, tell reception when you usually train. Call 022 319 60 30 or request a quote on the Memberships page.",
     "abonnements",
   ],
   [
