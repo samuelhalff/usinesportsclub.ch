@@ -1,0 +1,5 @@
+Local isolé sans accès externe, planning rejoué. Six clients, 600 pages, dont 300 dynamiques. 600 valides, 0 erreurs. p95 77 ms.
+/usine-test-79429-web 200000000 50331648 false
+15814656
+/usine-test-79429-feed 350000000 268435456 false
+45486080

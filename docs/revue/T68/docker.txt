@@ -1,0 +1,10 @@
+Local isolé sans accès externe, planning rejoué. Six clients, 180 pages, dont 90 dynamiques. 180 valides, 0 erreurs. p95 76 ms.
+/usine-test-78333-web 200000000 50331648 false
+15151104
+/usine-test-78333-feed 350000000 134217728 false
+134217728
+Local isolé sans accès externe, planning rejoué. Six clients, 600 pages, dont 300 dynamiques. 600 valides, 0 erreurs. p95 76 ms.
+/usine-test-78444-web 200000000 50331648 false
+22687744
+/usine-test-78444-feed 350000000 268435456 false
+144556032
