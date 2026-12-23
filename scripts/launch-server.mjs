@@ -22,6 +22,8 @@ export function launchConfig(dir) {
       " location = /redirects.conf",
       ` location = /api/contact {
    access_log off;
+   limit_req zone=usine_form burst=3 nodelay;
+   limit_req_status 429;
    client_max_body_size 16k;
    resolver 127.0.0.11 valid=10s ipv6=off;
    resolver_timeout 1s;
@@ -45,7 +47,13 @@ export function launchConfig(dir) {
     );
   assert(!/noindex|noarchive/.test(server));
   return (
-    `map $uri $usine_cache {
+    `# The origin is bound to loopback only. The host TLS proxy overwrites X-Real-IP.
+map $http_x_real_ip $usine_client {
+ default $http_x_real_ip;
+ "" $remote_addr;
+}
+limit_req_zone $usine_client zone=usine_form:1m rate=6r/m;
+map $uri $usine_cache {
  default "no-cache";
  ~^/_next/static/ "public, max-age=31536000, immutable";
  ~^/(photos|share|films)/ "public, max-age=3600";

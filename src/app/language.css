@@ -710,3 +710,12 @@ header aside > a.cta:not([href^="tel:"]):hover {
     padding-inline: 10px;
   }
 }
+
+@media (max-width:600px) {
+  .weekView .schedule li .classInfo .format,
+  .weekView .schedule li .classInfo .teacher,
+  .weekView .schedule li time .finish,
+  .weekView .schedule li .sessionDuration { font-size:.875rem; line-height:1.45; }
+  .weekView .schedule li .classInfo .sessionTitle { font-size:1.0625rem; line-height:1.3; }
+  .weekView .schedule li time { font-size:1rem; }
+}

@@ -1,3 +1,4 @@
+import { bookingSelection } from "../infra/events.mjs";
 import { link } from "./paths.mjs";
 const lang = process.env.SITE_LANG === "en" ? "en" : "fr";
 import { readFileSync } from "node:fs";
@@ -91,17 +92,21 @@ for (const engine of [chromium, webkit]) {
               row.querySelector("time").dateTime,
               row.querySelector(".bookClass").href,
               row.querySelector(".plainActions a:last-child").href,
+              row.querySelector(".bookClass").getAttribute("href"),
             ]),
           );
         const fmt = new Intl.DateTimeFormat("sv-SE", {
           timeZone: "Europe/Zurich",
         });
-        for (const [start, booking, trial] of actions) {
+        for (const [start, booking, trial, raw] of actions) {
           const day = fmt.format(new Date(start));
-          assert.equal(
-            booking,
-            "https://app.usinesportsclub.ch/compte/reserver?jour=" + day,
+          assert.equal(new URL(booking).searchParams.get("jour"), day);
+          const row = expectedFeed.sessions.find(
+            (x) =>
+              x.start === start && trial.includes(encodeURIComponent(x.name)),
           );
+          assert(row, trial);
+          assert.equal(raw, bookingSelection(row));
           const dest = new URL(trial);
           assert.equal(dest.pathname, link(lang, "contact"));
           assert.equal(dest.hash, "#essai");
@@ -258,7 +263,8 @@ try {
   await p.waitForSelector(".schedule .tryClass", { timeout: 5000 });
   await p.locator(".intro .cta").click();
   await p.waitForFunction(
-    () => document.querySelector("button.discipline")?.dataset.value === "cycling",
+    () =>
+      document.querySelector("button.discipline")?.dataset.value === "cycling",
     null,
     { timeout: 5000 },
   );

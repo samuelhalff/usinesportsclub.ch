@@ -262,7 +262,7 @@ export function MembershipPlans() {
         </a>
         {t(
           " prévoient 99 CHF de frais en plus de l’abonnement, à régler au premier paiement.",
-          "specify a CHF 99 joining fee on top of your first membership payment.",
+          " specify a CHF 99 joining fee on top of your first membership payment.",
         )}
       </p>
       <PlanFit />

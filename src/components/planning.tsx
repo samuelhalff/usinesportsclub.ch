@@ -696,8 +696,8 @@ export function Planning({
             {t("Cours du ", "Classes for ")}
             {date.format(new Date(visible[0].start))}
             {t(
-              " · Confirmez l’horaire dans l’app.",
-              " · Confirm your time in the app.",
+              " · Dans l’app, choisissez le créneau puis confirmez.",
+              " · Choose your class in the app, then confirm.",
             )}
           </span>
         </div>

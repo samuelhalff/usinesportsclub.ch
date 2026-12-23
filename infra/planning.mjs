@@ -3,7 +3,7 @@ import {
   classTitle,
   classEvent,
   sessionId,
-  bookingDay,
+  bookingSelection,
   bookingLabel,
 } from "./events.mjs";
 // Rendu à la demande du planning et des extraits de cours. Aucun cookie, aucune connexion à Odoo.
@@ -103,7 +103,7 @@ export function render(html, feed, now = Date.now(), slug) {
       (slug === "home"
         ? ""
         : '<div class="plainActions"><a class="bookClass" href="' +
-          bookingDay(s.start) +
+          bookingSelection(s).replaceAll("&", "&amp;") +
           '">' +
           bookingLabel(s.start, en) +
           '</a><a href="' +

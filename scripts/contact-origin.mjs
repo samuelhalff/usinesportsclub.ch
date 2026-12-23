@@ -83,6 +83,10 @@ export async function testContactOrigin(docker, web, local) {
               body,
               isPost
                 ? {
+                    "x-real-ip":
+                      "192.0.2." +
+                      ((engine === chromium ? 10 : 20) +
+                        (language === "fr" ? 1 : 2)),
                     "content-length": body.length,
                     "content-type": req.headers()["content-type"],
                     origin: req.headers().origin,
@@ -118,6 +122,20 @@ export async function testContactOrigin(docker, web, local) {
         await browser.close();
       }
     }
+    const testLimit = async (ip) =>
+      (
+        await send("/api/contact", "POST", Buffer.from("{}"), {
+          "x-real-ip": ip,
+          "content-type": "application/json",
+          "content-length": 2,
+          origin: "https://www.usinesportsclub.ch",
+        })
+      ).status;
+    const attempts = [];
+    for (let n = 0; n < 5; n++) attempts.push(await testLimit("192.0.2.30"));
+    assert.deepEqual(attempts, [422, 422, 422, 422, 429]);
+    assert.equal(await testLimit("192.0.2.31"), 422);
+    console.log("Nginx, rafale limitée par IP, autre visiteur toujours admis.");
     assert.equal(
       docker("logs", mail).split("SMTP local accepté").length - 1,
       4,

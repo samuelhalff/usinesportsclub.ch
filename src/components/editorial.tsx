@@ -127,7 +127,7 @@ export function Editorial({ p }: { p: Page }) {
   const next = stories[(article + 1) % stories.length];
   const related = get(p.related[0]);
   return (
-    <article className="storyPage">
+    <article className={["journal-boxe","journal-choisir-un-coach","journal-premier-coaching","journal-preparation","journal-running"].includes(p.pic)?"storyPage squareStory":"storyPage"}>
       <a className="crumb" href={path("journal")}>
         <Arrow direction="back" size={16} /> Journal
       </a>
