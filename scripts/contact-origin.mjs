@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { request } from "node:http";
-import { resolve } from "node:path";
+import { resolve, join } from "node:path";
+import { readFileSync, writeFileSync } from "node:fs";
 import { chromium, webkit } from "playwright";
 import { setTimeout as delay } from "node:timers/promises";
 
-export async function testContactOrigin(docker, web, local) {
+export async function testContactOrigin(docker, web, local, cwd) {
   const network = "usine-test-" + web.slice(0, 12);
   const host = "www.usinesportsclub.ch";
   const send = (path, method, body, headers = {}) =>
@@ -37,9 +38,9 @@ export async function testContactOrigin(docker, web, local) {
       req.end(body);
     });
   docker("network", "create", "--internal", network);
-  let mail;
+  let mail, edge;
   try {
-    docker("network", "connect", network, web);
+    docker("network", "connect", "--alias", "origin", network, web);
     mail = docker(
       "run",
       "--rm",
@@ -122,6 +123,69 @@ export async function testContactOrigin(docker, web, local) {
         await browser.close();
       }
     }
+    // Run the real edge locations inside the isolated network. Only the
+    // upstream address changes, since Docker separates the two loopbacks.
+    const edgePath = join(cwd, "edge.conf");
+    const locations = readFileSync(
+      "infra/edge.example.conf",
+      "utf8",
+    ).replaceAll("http://127.0.0.1:8095", "http://origin:80");
+    writeFileSync(
+      edgePath,
+      "server { listen 80; server_name " + host + ";\n" + locations + "\n}",
+    );
+    edge = docker(
+      "run",
+      "--rm",
+      "-d",
+      "--network",
+      network,
+      "--network-alias",
+      "edge",
+      "-v",
+      edgePath + ":/etc/nginx/conf.d/default.conf:ro",
+      "nginx:1.27-alpine",
+    );
+    docker("exec", edge, "nginx", "-t");
+    const paths = Array.from(
+      readFileSync(join(cwd, "out", "sitemap.xml"), "utf8").matchAll(
+        /<loc>([^<]+)<\/loc>/g,
+      ),
+      (m) => new URL(m[1]).pathname,
+    );
+    assert.equal(paths.length, 84);
+    const probe = docker(
+      "run",
+      "--rm",
+      "--network",
+      network,
+      "node:22-bookworm-slim",
+      "node",
+      "--input-type=module",
+      "-e",
+      `
+      import {request} from 'node:http';
+      import assert from 'node:assert/strict';
+      const host=${JSON.stringify(host)};
+      const read=(path,form=false)=>new Promise((ok,fail)=>{
+        const req=request({hostname:"edge",path,method:form?"POST":"GET",headers:{host,...(form?{"content-type":"application/json","content-length":2,origin:"https://"+host}:{})}},res=>{
+          let text=""; res.on("data",chunk=>text+=chunk);
+          res.on("end",()=>ok({code:res.statusCode,text,headers:res.headers}));
+        });req.on("error",fail);req.end(form?"{}":undefined);
+      });
+      const routes=${JSON.stringify(paths)};
+      for(let i=0;i<routes.length;i+=10)await Promise.all(routes.slice(i,i+10).map(async path=>{
+        const {text,code,headers}=await read(path);
+        assert.equal(code,200,path);
+        assert(!headers["x-robots-tag"]&&!/noindex|previewToggle|actualForm|usine[.]ark-fid[.]ch/.test(text),path);
+        assert(text.includes('rel="canonical" href="https://'+host+path+'"'),path);
+      }));
+      const burst=[];for(let i=0;i<5;i++)burst.push((await read("/api/contact",true)).code);
+      assert.deepEqual(burst,[422,422,422,422,429]);
+      console.log("Proxy frontal et origine isolés, 84 chemins canoniques HTTP 200 sans marqueur de préversion, limitation par adresse vérifiée.");
+    `,
+    );
+    console.log(probe);
     const testLimit = async (ip) =>
       (
         await send("/api/contact", "POST", Buffer.from("{}"), {
@@ -141,6 +205,7 @@ export async function testContactOrigin(docker, web, local) {
       4,
     );
   } finally {
+    if (edge) docker("rm", "-f", edge);
     if (mail) docker("rm", "-f", mail);
     docker("network", "disconnect", network, web);
     docker("network", "rm", network);
