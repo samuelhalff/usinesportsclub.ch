@@ -1,7 +1,7 @@
 import { Arrow } from "@/components/ui/arrow";
 import { Disclosure } from "@/components/ui/disclosure";
 import { readFileSync } from "node:fs";
-import { club, path } from "@/lib/club";
+import { club, path, indexable } from "@/lib/club";
 import { locale, t, en } from "@/lib/locale";
 import { get, type Page } from "@/lib/pages";
 import catalog from "@/editorial/catalog.json";
@@ -119,6 +119,14 @@ export function Editorial({ p }: { p: Page }) {
           <p className="translation">
             English translation for information.{" "}
             <a href={path(p.slug, "fr")}>Read the original French text</a>.
+          </p>
+        )}
+        {p.slug === "mentions-legales" && !indexable && (
+          <p className="translation">
+            {t(
+              "Vous consultez une maquette hébergée sur notre serveur Immich et accessible via Cloudflare. Les mentions ci-dessous décrivent le site actuel usinesportsclub.ch, hébergé par Infomaniak. Les formulaires de démonstration de la maquette ne transmettent aucune demande.",
+              "This preview runs on our Immich server and is served through Cloudflare. The notice below describes the current usinesportsclub.ch website hosted by Infomaniak. Preview forms do not submit enquiries.",
+            )}
           </p>
         )}
         <Copy html={read(p.slug + ".html")} />
