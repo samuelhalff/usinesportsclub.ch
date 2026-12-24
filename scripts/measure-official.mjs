@@ -129,7 +129,7 @@ for (const engine of [chromium, webkit]) {
         await page.addScriptTag({ content: readFileSync("node_modules/axe-core/axe.min.js", "utf8") });
         const violations = await page.evaluate(async () =>
           (await axe.run({
-            runOnly: { type: "rule", values: ["color-contrast", "label-content-name-mismatch", "region"] },
+            runOnly: { type: "rule", values: ["color-contrast", "label-content-name-mismatch", "region", "landmark-banner-is-top-level"] },
           })).violations.map(({ id, nodes }) => [id, nodes.map((n) => n.target)]),
         );
         assert.deepEqual(violations, [], locale);

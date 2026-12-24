@@ -371,12 +371,12 @@ function HomePanel({ k }: { k: "le-club" | "coaching" | "bien-etre" }) {
 export function Home() {
   return (
     <>
-      <div className="hero homeCover" role="region" aria-labelledby="cover-title">
+      <div className="hero homeCover">
         <Photo id="boxe" hero />
         <Film />
         <div className="light" />
         <Nav />
-        <div className="brand">
+        <div className="brand" role="region" aria-labelledby="cover-title">
           <small>{t("Genève", "Geneva")}</small>
           <h1 id="cover-title">
             <img src="/nom.svg" alt="L’Usine" />
@@ -393,7 +393,7 @@ export function Home() {
             )}
           </p>
         </div>
-        <div className="bottom">
+        <div className="bottom" role="navigation" aria-label={t("Découvrir le club", "Explore the club")}>
           <a
             className="explore"
             href="#decouvrir"
@@ -461,11 +461,11 @@ export function Home() {
 export function Spa() {
   return (
     <>
-      <div className="hero spa" role="region" aria-labelledby="cover-title">
+      <div className="hero spa">
         <Photo id="sauna" hero />
         <div className="light" />
         <Nav slug="bien-etre" />
-        <div className="brand">
+        <div className="brand" role="region" aria-labelledby="cover-title">
           <small>{t("Bien-être · Genève", "Wellness · Geneva")}</small>
           <h1 id="cover-title">
             {t("Sauna et", "Sauna and")}
@@ -485,7 +485,7 @@ export function Spa() {
           </a>
         </div>
       </div>
-      <div className="duo">
+      <div className="duo" role="region" aria-label={t("Les espaces du spa", "Spa facilities")}>
         {[
           ["hammam", "Hammam"],
           ["douches", t("Douches", "Showers")],
