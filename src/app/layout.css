@@ -388,6 +388,10 @@ main > .fallback + .tips {
 }
 .weekView .week {
   gap: clamp(3px, calc(6vw - 16px), 8px);
+  grid-template-columns: repeat(7, minmax(min-content, 1fr));
+}
+.weekView .week button:disabled small {
+  padding-inline: 4px;
 }
 .clubCover,
 .plans {

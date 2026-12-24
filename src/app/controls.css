@@ -261,6 +261,12 @@ main
     font-size: 14px;
   }
 }
+@media (max-width: 350px) {
+  body .planningFilters [data-slot="select-trigger"]:not(.themeChoice) {
+    padding-inline: 6px;
+    font-size: .8125rem;
+  }
+}
 .planningFilters label:has([aria-checked="true"]) {
   background: var(--choice-fill);
   border-color: var(--brass);
