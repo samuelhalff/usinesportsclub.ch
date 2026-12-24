@@ -487,7 +487,6 @@ header .app {
 .photo[src*="/cycling-"],
 .photo[src*="/groupe-"],
 .photo[src*="/equipe-"],
-.photo[src*="/cupping-"],
 .photo[src*="/boxe-1280"] {
   --focus: 50% 0%;
 }
@@ -512,12 +511,16 @@ header .app {
   height: auto;
   min-height: 0;
 }
+/* Le portrait garde le visage, la flamme et les ventouses. */
+.intro .cutPhoto:has(.photo[src*="/cupping-"]) {
+  width: min(100%, clamp(340px, 35vw, 510px));
+  justify-self: center;
+}
 .intro .cutPhoto .photo[src*="/cupping-"] {
-  aspect-ratio: auto 2 / 3;
-  object-position: 20% 0;
+  aspect-ratio: 2 / 3;
   height: auto;
   min-height: 0;
-  max-height: 680px;
+  max-height: none;
 }
 .intro .cutPhoto .photo[src*="/groupe-"] {
   aspect-ratio: 1;
@@ -536,8 +539,12 @@ header .app {
 .cards a:has(.photo[src*="/cupping-"]):after {
   display: none;
 }
-.cards .photo[src*="/cupping-"] {
-  --focus: 8% 0%;
+/* La vignette horizontale montre le geste et les ventouses. */
+.cards a[data-page="bien-etre/cupping"] .photo[src] {
+  object-position: 50% 100%;
+}
+.cards a[data-page="bien-etre/cupping"]:before {
+  background: linear-gradient(55deg, #100a07ed, #100a0744 38%, transparent 60%);
 }
 .panel .cutPhoto .photo[src*="/coach-1280"] {
   object-position: var(--focus);
@@ -577,9 +584,6 @@ header .app {
   }
   .cards a .photo[src*="/yoga-"] {
     --focus: 50% 91%;
-  }
-  .intro .cutPhoto .photo[src*="/cupping-"] {
-    max-height: 115vw;
   }
   .cards a .photo[src*="/coach-gael"] {
     --focus: 50% 0%;

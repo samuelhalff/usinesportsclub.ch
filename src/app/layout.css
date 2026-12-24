@@ -167,9 +167,6 @@ main .intro {
 .intro .cutPhoto .photo {
   height: clamp(380px, 36vw, 690px);
 }
-.intro .cutPhoto .photo[src*="/cupping-"] {
-  max-height: clamp(450px, 42vw, 720px);
-}
 .intro .cutPhoto .photo[src*="/yoga-"] {
   height: auto;
 }
@@ -682,9 +679,6 @@ footer dl div {
   }
   .intro .cutPhoto .photo {
     height: clamp(230px, 72vw, 450px);
-  }
-  .intro .cutPhoto .photo[src*="/cupping-"] {
-    height: auto;
   }
   .duet {
     order: 0;

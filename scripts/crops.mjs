@@ -7,7 +7,7 @@ const zones = {
   cours: [0.43, 0.26, 0.68, 0.58],
   cycling: [0.445, 0.06, 0.5, 0.165],
   groupe: [0.22, 0.105, 0.76, 0.244],
-  cupping: [0.1, 0.068, 0.36, 0.38],
+  cupping: [0.1, 0.065, 0.91, 0.97],
   "boxe-studio": [0.21, 0.23, 0.3, 0.34],
   danse: [0.32, 0.57, 0.378, 0.657],
   yoga: [0.61, 0.78, 0.695, 0.83],
@@ -48,7 +48,10 @@ for (const engine of [chromium, webkit]) {
               .map((s) => parseFloat(s) / 100);
             const W = img.naturalWidth * scale,
               H = img.naturalHeight * scale;
-            const [a, b, c, d] = zones[key];
+            const [a, b, c, d] =
+              key === "cupping" && img.closest(".cards")
+                ? [0.44, 0.81, 0.91, 0.97]
+                : zones[key];
             const bounds = [
               (w - W) * x + a * W,
               (h - H) * y + b * H,
