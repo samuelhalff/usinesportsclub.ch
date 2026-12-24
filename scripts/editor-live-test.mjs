@@ -6,7 +6,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { resolve, join, sep } from "node:path";
 import assert from "node:assert/strict";
-import { chromium } from "playwright";
+import { chromium, webkit } from "playwright";
 import { editor } from "../infra/node-preview/editor.mjs";
 const pkg = resolve(process.argv[2]);
 const root = join(pkg, "site");
@@ -37,7 +37,7 @@ async function call(
   assert.equal(r.status, status, action);
   if (status === 200) return r.json();
 }
-const browser = await chromium.launch();
+const browser = await (process.env.WEBKIT ? webkit : chromium).launch();
 try {
   assert.equal((await fetch(origin, { method: "POST" })).status, 401);
   const nonce = randomUUID();
@@ -106,8 +106,8 @@ try {
   };
   const news = {
     cible: "annonce/atelier-test",
-    fr: "Information ponctuelle",
-    en: "Temporary update",
+    fr: "Samedi, découvrez les exercices de mobilité de nos coachs. Rendez-vous à 10 h au studio.",
+    en: "Join our coaches in the studio this Saturday at 10 am for a mobility workshop.",
     format: "popup",
     debut: new Date(Date.now() - 10000).toISOString().replace(/\.\d+Z/, "Z"),
     fin: new Date(Date.now() + 600000).toISOString().replace(/\.\d+Z/, "Z"),
@@ -172,7 +172,43 @@ try {
         "#atelier-test",
       ),
     );
-    await page.locator("dialog.siteNews button").click();
+    const sheet = page.locator("dialog.siteNews");
+    await sheet.evaluate((el) =>
+      Promise.all(el.getAnimations().map((a) => a.finished)),
+    );
+    for (const [width, height] of [
+      [375, 720],
+      [667, 320],
+      [1280, 820],
+    ]) {
+      await page.setViewportSize({ width, height });
+      const box = await sheet.boundingBox();
+      assert.ok(Math.abs(box.y + box.height - height) < 1, JSON.stringify(box));
+      assert.ok(Math.abs(box.x * 2 + box.width - width) < 1);
+      assert.ok(box.height <= height * 0.85 + 1 && box.width <= 512);
+    }
+    await page.setViewportSize({ width: 375, height: 720 });
+    if (process.env.SHEET_SCREEN)
+      await page.screenshot({ path: process.env.SHEET_SCREEN + lang + ".png" });
+    if (lang === "fr") {
+      const grip = await page.locator(".newsGrip").boundingBox();
+      await page.mouse.move(180, grip.y + 12);
+      await page.mouse.down();
+      await page.mouse.move(180, grip.y + 88, { steps: 5 });
+      await page.mouse.up();
+    } else await page.locator("dialog.siteNews button").click();
+    await sheet.waitFor({ state: "detached", timeout: 1500 });
+    await page.evaluate(() => {
+      for (const key of Object.keys(localStorage))
+        if (key.startsWith("usine-news-")) localStorage.removeItem(key);
+    });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.reload();
+    await sheet.waitFor({ state: "visible" });
+    assert.equal(await sheet.evaluate((el) => el.getAnimations().length), 0);
+    if (lang === "fr") await page.mouse.click(12, 20);
+    else await page.keyboard.press("Escape");
+    await sheet.waitFor({ state: "detached", timeout: 1500 });
     await publish({ cible: news.cible, fr: "Information corrigée " + lang });
     await page.reload();
     await page.waitForLoadState("networkidle");

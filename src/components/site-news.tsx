@@ -12,6 +12,7 @@ type Announcement = {
 export function SiteNews({ locale }: { locale: string }) {
   const [news, set] = useState<Announcement | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
+  const drag = useRef<{ pointer: number; y: number } | null>(null);
   const dismissed = useRef(new Set<string>());
   const refresh = useRef<() => void>(() => {});
   const label = locale === "fr" ? "Information du club" : "Club notice";
@@ -55,7 +56,10 @@ export function SiteNews({ locale }: { locale: string }) {
     };
   }, []);
   useEffect(() => {
-    if (news?.format === "popup") dialog.current?.showModal();
+    if (news?.format === "popup" && dialog.current) {
+      dialog.current.showModal();
+      dialog.current.focus({ preventScroll: true });
+    }
   }, [news]);
   function close() {
     if (!news) return;
@@ -66,6 +70,10 @@ export function SiteNews({ locale }: { locale: string }) {
     dialog.current?.close();
     refresh.current();
   }
+  function resetDrag() {
+    drag.current = null;
+    dialog.current?.style.removeProperty("--pull");
+  }
   const body = news && (
     <>
       <div>
@@ -73,7 +81,7 @@ export function SiteNews({ locale }: { locale: string }) {
         <p>{news.text}</p>
         {news.event && (
           <a
-            className="line"
+            className={news.format === "popup" ? "cta" : "line"}
             href={
               (locale === "fr" ? "/fr/agenda/" : "/en/events/") +
               "#" +
@@ -114,7 +122,39 @@ export function SiteNews({ locale }: { locale: string }) {
             ref={dialog}
             className="siteNews"
             onCancel={close}
+            onClick={(e) => {
+              if (e.target !== e.currentTarget) return;
+              const rect = e.currentTarget.getBoundingClientRect();
+              if (
+                e.clientY < rect.top ||
+                e.clientX < rect.left ||
+                e.clientX > rect.right
+              )
+                close();
+            }}
           >
+            <div
+              className="newsGrip"
+              aria-hidden="true"
+              onPointerDown={(e) => {
+                if (!e.isPrimary || e.button !== 0) return;
+                e.currentTarget.setPointerCapture(e.pointerId);
+                drag.current = { pointer: e.pointerId, y: e.clientY };
+              }}
+              onPointerMove={(e) => {
+                if (drag.current?.pointer !== e.pointerId) return;
+                dialog.current?.style.setProperty(
+                  "--pull",
+                  Math.max(0, e.clientY - drag.current.y) + "px",
+                );
+              }}
+              onPointerUp={(e) => {
+                if (drag.current?.pointer !== e.pointerId) return;
+                if (e.clientY - drag.current.y >= 56) close();
+                resetDrag();
+              }}
+              onLostPointerCapture={resetDrag}
+            />
             {body}
           </dialog>
         ) : (

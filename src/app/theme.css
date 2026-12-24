@@ -137,7 +137,26 @@ footer {
  max-height:75dvh;overflow:auto;overflow-wrap:anywhere;
 }
 .siteNews[open],aside.siteNews {display:flex;align-items:flex-start;gap:.75rem}
-dialog.siteNews {margin:auto}
+html:has(dialog.siteNews[open]) {overflow:hidden}
+dialog.siteNews {
+ position:fixed;inset:auto 0 0;margin:0 auto;width:100%;max-width:32rem;
+ max-height:85dvh;border-radius:1.25rem 1.25rem 0 0;border-bottom:0;
+ padding:2rem max(1.25rem,env(safe-area-inset-right)) calc(1.5rem + env(safe-area-inset-bottom,0px)) max(1.25rem,env(safe-area-inset-left));
+ overscroll-behavior:contain;transform:translateY(var(--pull,0px));
+}
+.newsGrip {
+ position:absolute;inset:0 0 auto;height:1.75rem;touch-action:none;cursor:grab;
+ display:grid;place-items:center;
+}
+.newsGrip::before {content:"";width:2.5rem;height:4px;background:currentColor;opacity:.22;border-radius:2px}
+dialog.siteNews button {position:sticky;top:0;background:var(--paper)}
+dialog.siteNews .cta {display:inline-flex;align-items:center;min-height:48px;margin-top:1.25rem;text-align:center;max-width:100%}
+@media (prefers-reduced-motion:no-preference) {
+ dialog.siteNews[open] {animation:newsRise .28s cubic-bezier(.22,1,.36,1)}
+ dialog.siteNews[open]::backdrop {animation:newsDimming .22s ease-out}
+}
+@keyframes newsRise {from {transform:translateY(100%)}}
+@keyframes newsDimming {from {opacity:0}}
 .siteNews::backdrop {background:#16130eb0;backdrop-filter:blur(4px)}
 aside.siteNews {position:fixed;z-index:80;bottom:max(1rem,env(safe-area-inset-bottom));right:1rem}
 .siteNews strong {color:var(--brass)}
