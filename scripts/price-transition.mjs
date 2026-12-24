@@ -43,8 +43,13 @@ for (const engine of [chromium, webkit]) {
       await p.evaluate(() => document.fonts.ready);
       const summary = p.locator(".annualRates strong");
       assert.equal(await summary.count(), 2, "Comparison vanished during hydration");
-      const top = async () => (await p.locator(".planFit").boundingBox()).y;
+      const top = () => p.locator(".planFit").evaluate(el => el.getBoundingClientRect().top + scrollY);
       const before = await top();
+      const card = p.locator(".plansGrid article").first();
+      assert.match(await card.locator(".planTotal").innerText(), /12 CHF/);
+      await card.getByRole("combobox").click();
+      await p.getByRole("option", { name: locale === "fr" ? "6 mois" : "6 months", exact: true }).click();
+      assert.doesNotMatch(await card.locator(".planTotal").innerText(), /CHF/, "Annual price shown for a different term");
       release();
       await p.locator(".plansGrid .planTotal b").first().waitFor();
       assert(Math.abs((await top()) - before) < 2, "Price refresh shifted the form");

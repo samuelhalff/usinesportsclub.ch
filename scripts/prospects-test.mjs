@@ -50,18 +50,18 @@ try {
   assert.equal(await send(), 503);
   assert.equal(await send(), 204);
   assert.equal(await send(), 409);
-  assert.equal(await send(), 429);
+  for (let i = 0; i < 10; i++) assert.equal(await send(), 429);
   assert.equal(calls, 3);
   data.email = "second@example.org";
   assert.equal(await send(), 409);
   assert.equal(calls, 4);
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 7; i++) {
     data.email = "other" + i + "@example.org";
     assert.equal(await send(), 409);
   }
   data.email = "last@example.org";
   assert.equal(await send(), 429);
-  assert.equal(calls, 10);
+  assert.equal(calls, 11);
   console.log(
     "Relais CRM simulé · origine, spam, signature, panne, reprise, conflit, quota",
   );

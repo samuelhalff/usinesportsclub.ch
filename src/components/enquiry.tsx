@@ -8,10 +8,15 @@ import { Button } from "@/components/ui/button";
 
 // In-memory only. Keep contact details across edits, and keep each
 // message with its own topic. No persistence across page navigations.
+type Stage = "idle" | "sending" | "sent" | "conflict" | "invalid" | "error" | "limited";
+function useSubmission() {
+  return useState<{key: string; stage: Stage; id: string}>();
+}
 export function useEnquiryDraft() {
-  return useRef<{ fields: Record<string, string>; notes: Record<string, string> }>({
+  const data = useRef<{ fields: Record<string, string>; notes: Record<string, string> }>({
     fields: {}, notes: {},
   });
+  return { data, submission: useSubmission() };
 }
 
 export function Enquiry({
@@ -32,13 +37,15 @@ export function Enquiry({
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
   const feedback = useRef<HTMLDivElement>(null);
-  const [stage, setStage] = useState<
-    "idle" | "sending" | "sent" | "conflict" | "invalid" | "error" | "limited"
-  >("idle");
+  // Keep the in-flight lock across unmounts when changing class or editing a visit.
+  const localSubmission = useSubmission();
+  const [submission, update] = draft?.submission ?? localSubmission;
+  const key = JSON.stringify([topic, summary, prompt]);
+  const same = submission?.key === key ? submission : undefined;
+  const stage = submission?.stage === "sending" ? "sending" : same?.stage ?? "idle";
   const [showTest, toggleTest] = useState(false);
   const context = summary || prompt;
   const [copy, setCopy] = useState<{ text: string; ok: boolean }>();
-  const requestId = useRef<string | null>(null);
   const started = useRef(false);
   const manual = useRef<HTMLTextAreaElement>(null);
   const current = copy?.text === context ? copy : null;
@@ -68,17 +75,16 @@ export function Enquiry({
       onInput={(event) => {
         const field = event.target;
         if (draft && (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement)) {
-          if (field.name === "note") draft.current.notes[topic] = field.value;
+          if (field.name === "note") draft.data.current.notes[topic] = field.value;
           if (["name", "email", "phone"].includes(field.name))
-            draft.current.fields[field.name] = field.value;
+            draft.data.current.fields[field.name] = field.value;
         }
-        if (stage === "sent") requestId.current = null;
         if (formsEnabled && !started.current) {
           started.current = true;
           record("enquiry_start");
         }
         setChecked(null);
-        setStage("idle");
+        if (stage !== "sending") update(undefined);
       }}
       onSubmit={async (event) => {
         event.preventDefault();
@@ -100,6 +106,8 @@ export function Enquiry({
         const { name, email, phone, note } = values;
         if (formsEnabled) {
           if (stage === "sending" || stage === "sent") return;
+          const id = same?.id ?? crypto.randomUUID();
+          const setStage = (stage: Stage) => update({ key, stage, id });
           setStage("sending");
           try {
             const result = await fetch("/api/contact", {
@@ -112,11 +120,11 @@ export function Enquiry({
                 summary,
                 topic,
                 locale,
-                id: (requestId.current ??= crypto.randomUUID()),
+                id,
               }),
               signal: AbortSignal.timeout(28000),
             });
-            if (result.status === 204 && draft) delete draft.current.notes[topic];
+            if (result.status === 204 && draft) delete draft.data.current.notes[topic];
             record(result.status === 204 ? "generate_lead" : "enquiry_error");
             setStage(
               result.status === 204
@@ -262,7 +270,7 @@ export function Enquiry({
             readOnly={stage === "sending"}
             required
             name="name"
-            defaultValue={draft?.current.fields.name}
+            defaultValue={draft?.data.current.fields.name}
             autoComplete={formsEnabled ? "name" : "off"}
             data-field="name"
             type="text"
@@ -275,7 +283,7 @@ export function Enquiry({
             required
             readOnly={stage === "sending"}
             name="email"
-            defaultValue={draft?.current.fields.email}
+            defaultValue={draft?.data.current.fields.email}
             autoComplete={formsEnabled ? "email" : "off"}
             data-field="email"
             type="email"
@@ -289,7 +297,7 @@ export function Enquiry({
           <input
             readOnly={stage === "sending"}
             name="phone"
-            defaultValue={draft?.current.fields.phone}
+            defaultValue={draft?.data.current.fields.phone}
             autoComplete={formsEnabled ? "tel" : "off"}
             data-field="phone"
             type="tel"
@@ -309,7 +317,7 @@ export function Enquiry({
             rows={prompt ? 5 : 3}
             required={!summary}
             maxLength={1500}
-            defaultValue={draft?.current.notes[topic] ?? prompt}
+            defaultValue={draft?.data.current.notes[topic] ?? prompt}
           />
         </label>
         {formsEnabled && (

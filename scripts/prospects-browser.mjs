@@ -14,6 +14,7 @@ try {
     });
     page.setDefaultTimeout(5000);
     const messages = [];
+    let waitForReply;
     await page.route("**/*", async (r) => {
       const u = new URL(r.request().url());
       if (u.origin !== "https://www.usinesportsclub.ch") return r.abort();
@@ -28,6 +29,7 @@ try {
       }
       if (u.pathname === "/api/contact") {
         messages.push(r.request().postDataJSON());
+        await waitForReply;
         return r.fulfill({ status: messages.length === 1 ? 503 : 204 });
       }
       const file = resolve(
@@ -84,7 +86,13 @@ try {
     await pick("Bike");
     await form.locator('[name="name"]').fill("Exemple");
     await form.locator('[name="email"]').fill("test@example.org");
+    let reply;
+    waitForReply = new Promise(resolve => { reply = resolve; });
     await submit.click();
+    await pick("U Sculpt");
+    await pick("Bike");
+    assert.ok(await submit.isDisabled(), "Pending trial lost its send lock");
+    reply();
     await form.locator(".testResult strong").waitFor();
     const prior = messages.at(-1);
     assert.match(prior.summary, /Bike/);

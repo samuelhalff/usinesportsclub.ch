@@ -366,7 +366,8 @@ export function Request({
               className=""
               onClick={() => {
                 edit.current = true;
-                draft.current = { fields: {}, notes: {} };
+                draft.data.current = { fields: {}, notes: {} };
+                if (draft.submission[0]?.stage !== "sending") draft.submission[1](undefined);
                 select(-1);
                 setWeek("");
                 setRemoved([]);

@@ -21,7 +21,6 @@ export function prospects(secret, send = fetch) {
     // One upstream proxy can serve many visitors. Bound the entire relay
     // before reading the body. Never rely on client-supplied IP headers.
     if (count >= 12) return end(429);
-    count++;
     const chunks = [];
     let size = 0;
     for await (const chunk of req) {
@@ -39,7 +38,8 @@ export function prospects(secret, send = fetch) {
     const email = typeof data?.email === "string" ? data.email.trim().toLowerCase() : "";
     const client = createHmac("sha256", secret).update("quota:" + email).digest("hex");
     const hits = clients.get(client) || 0;
-    if (hits >= 4) return end(429);
+    if (hits >= 4 || count >= 12) return end(429);
+    count++;
     clients.set(client, hits + 1);
     if (data?.website !== "" || data.topic === "candidature") return end(422);
     delete data.website;

@@ -228,7 +228,7 @@ function Plan({ index, rates }: { index: number; rates: Prices | null | undefine
           }))}
         />
       </div>
-      <div key={rates === null ? "initial" : "live"} className="planTotal" aria-live="polite" aria-atomic="true" data-plan={plan.family} suppressHydrationWarning>
+      <div key={rates === null ? "initial-" + term : "live"} className="planTotal" aria-live="polite" aria-atomic="true" data-plan={plan.family} suppressHydrationWarning>
         {offer ? (
           <>
             <b>{amount} CHF</b> {t("en une fois", "paid upfront")}
