@@ -36,7 +36,7 @@ try {
     `import {expect,it,vi} from "vitest";
 import http from "node:http";
 import {clubEvents} from "./club-events";
-import {SITE_READ,SITE_WRITE} from "./mcp-site";
+import {reviewSiteDraft,SITE_READ,SITE_WRITE} from "./mcp-site";
 import {needsAgreement} from "./assistant-rules";
 vi.mock("server-only",()=>({}));
 vi.mock("./staff",()=>({getStaffRoles:async()=>["direction"],canUseCrm:()=>true}));
@@ -59,10 +59,15 @@ it("direction → brouillon externe → carte de gestion → événement bilingu
  await expect(publish.faire({brouillon},ctx)).rejects.toThrow();
  expect((await read()).contenu[item.cible]).toBeUndefined();
  const internal={...ctx,inApp:true};
+ await expect(reviewSiteDraft(ctx,{})).rejects.toThrow();
+ expect((await reviewSiteDraft(internal,{})).drafts[0].brouillon).toBe(brouillon);
+ expect((await reviewSiteDraft(internal,{brouillon,lang:"en"})).html).toContain(item.titre_en);
+ expect(await (await request("/fr/agenda/")).text()).not.toContain(item.titre_fr);
  const card=await publish.resume({brouillon},internal);
  expect(card.lignes[0]).toContain(item.titre_fr);
  expect((await publish.faire({brouillon},internal)).publie).toBe(true);
  expect(await (await request("/fr/agenda/")).text()).toContain(item.titre_fr);
+ await expect(reviewSiteDraft(internal,{brouillon,lang:"en"})).rejects.toThrow();
  const privateDraft=await batch.faire(batch.schema.parse({version:(await read()).version,modifications:[{...item,cible:"agenda/secret",titre_fr:"Confidentiel",diffusion:"membres",participation:"membres"}]}),ctx);
  const ref={brouillon:privateDraft.brouillon};
  expect((await publish.resume(ref,internal)).lignes[0]).toContain("App privée");

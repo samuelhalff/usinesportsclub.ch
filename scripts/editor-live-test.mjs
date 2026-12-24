@@ -122,6 +122,48 @@ try {
     titre_en: "Any questions?",
   };
   const v = (await call("lire")).version;
+  const sample = await call("preparer", {
+    version: v,
+    modifications: [
+      meeting,
+      { ...news, debut: date + "T08:00:00Z", fin: date + "T10:00:00Z" },
+    ],
+  });
+  const request = { brouillon: sample.brouillon, lang: "fr" };
+  assert.equal((await call("mes_brouillons")).drafts[0].fr, meeting.titre_fr);
+  assert.deepEqual((await call("mes_brouillons", {}, 8)).drafts, []);
+  await call("apercu", request, 8, 409);
+  await call("apercu", { ...request, lang: "xx" }, 7, 422);
+  const previewPage = await browser.newPage({
+    viewport: { width: 340, height: 650 },
+  });
+  for (const lang of ["fr", "en"]) {
+    const { html } = await call("apercu", { ...request, lang });
+    assert(!html.includes(" href=") && html.includes("data:font/woff2"));
+    assert(!html.includes("<script") && !html.includes("data:text/calendar"));
+    await previewPage.setContent(
+      '<iframe sandbox="" style="width:320px;height:540px"></iframe>',
+    );
+    await previewPage
+      .locator("iframe")
+      .evaluate((frame, html) => (frame.srcdoc = html), html);
+    const frame = previewPage.frameLocator("iframe");
+    await frame.locator("dialog.siteNews").waitFor({ timeout: 5000 });
+    assert.equal(await frame.locator("dialog p").textContent(), news[lang]);
+    await frame.locator(".dismiss").click({ timeout: 3000 });
+    assert(!(await frame.locator("dialog").isVisible()));
+    await frame.locator("input").press("Space");
+    assert(await frame.locator("dialog").isVisible());
+    await frame.locator("input").press("Space");
+    assert(!(await frame.locator("dialog").isVisible()));
+    assert.equal(
+      await frame.locator("h3").textContent(),
+      meeting["titre_" + lang],
+    );
+  }
+  await previewPage.close();
+  assert.equal((await call("lire")).version, v);
+  assert.deepEqual((await call("agenda_app", {}, 0)).events, []);
   for (const bad of [
     { ...meeting, fin: meeting.debut },
     { ...meeting, diffusion: undefined },
