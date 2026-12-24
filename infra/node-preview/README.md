@@ -68,3 +68,16 @@ Le catalogue propose les textes par page, les fiches d’équipe, les réponses 
 Tester la liaison avec `node scripts/editor-bridge-test.mjs /chemin/du/paquet /chemin/app/apps/web`. Le test démarre le paquet en local et appelle le module de l’app avec une identité simulée. Vérifier ensuite sur un compte Direction la lecture et la préparation sans publication.
 
 Sur Infomaniak, les exports officiels avec formulaires incluent `start-configured.mjs`. Le lancer avec Node 24 à la place de `server.mjs` pour vérifier les deux intégrations avant écoute. Dans `~/.usine-private`, réserver au compte Node les fichiers `lead.env` et `editor.env` (600) et les répertoires privés (700). SITE_EDITOR_DIR pointe sur le chemin absolu du sous-dossier editor. Un seul processus sert les publications. Le test du relais avec le seul champ website vide et les en-têtes d’origine et de type attendus doit renvoyer 422 depuis l’app avant tout accès CRM. Il ne valide pas la création effective dans Odoo.
+
+### Agenda partagé
+
+Publier le serveur du site avant d’activer les nouveaux outils dans l’app. Les clés agenda/identifiant portent deux choix explicites, la diffusion et la participation. Les anciennes fiches evenement/ restent publiques sur le site seul. La nouvelle version invalide les brouillons en attente, sans supprimer les publications. Relire et recréer les brouillons avant validation.
+
+- membres réserve la fiche aux abonnés actifs dans l’app. Aucun bloc public, export calendrier, balisage ou annonce liée. Préparer les textes publics séparément.
+- site publie sur le site uniquement.
+- site_et_app affiche la même fiche dans les deux agendas.
+- participation vaut tous ou membres. Une fiche visible publiquement avec participation membres est une invitation publique à un événement réservé. Les informations sont visibles et téléchargeables. Une fiche confidentielle exige diffusion membres.
+
+L’appel serveur signé agenda_app utilise l’acteur technique 0, sans donnée personnelle. Il retourne les seules fiches publiées nécessaires à l’app, en excluant les événements terminés. L’app contrôle ensuite l’abonnement par visiteur et mutualise uniquement la lecture du flux pour 30 secondes. Les changements de programme ne modifient pas les fichiers calendrier déjà téléchargés.
+
+Pour un test croisé, utiliser la branche compatible de l’app avec scripts/editor-bridge-test.mjs. Contrôler sans envoi public la carte de validation et le retrait d’une annonce lors du passage en privé. Ne jamais passer de texte confidentiel dans un bloc public indépendant.

@@ -35,6 +35,7 @@ try {
     file,
     `import {expect,it,vi} from "vitest";
 import http from "node:http";
+import {clubEvents} from "./club-events";
 import {SITE_READ,SITE_WRITE} from "./mcp-site";
 import {needsAgreement} from "./assistant-rules";
 vi.mock("server-only",()=>({}));
@@ -50,7 +51,7 @@ it("direction → brouillon externe → carte de gestion → événement bilingu
  vi.stubGlobal("fetch",(url,opts)=>{expect(url).toBe("https://www.usinesportsclub.ch/api/site-editor");return request("/api/site-editor",opts)});
  const read=()=>SITE_READ.faire({page:"agenda"},ctx);
  const {version}=await read();
- const item={cible:"evenement/test-agenda",titre_fr:"Sortie test",titre_en:"Test outing",fr:"Départ devant le club.",en:"Start at the club.",debut:"2090-01-12T08:00:00+01:00",fin:"2090-01-12T10:00:00+01:00",lieu:"Genève"};
+ const item={cible:"agenda/test-agenda",diffusion:"site_et_app",participation:"tous",titre_fr:"Sortie test",titre_en:"Test outing",fr:"Départ devant le club.",en:"Start at the club.",debut:"2090-01-12T08:00:00+01:00",fin:"2090-01-12T10:00:00+01:00",lieu:"Genève"};
  const batch=SITE_WRITE.find(t=>t.nom==="site_lot");
  const publish=SITE_WRITE.find(t=>t.nom==="site_publier");
  const {brouillon}=await batch.faire(batch.schema.parse({version,modifications:[item]}),ctx);
@@ -62,6 +63,13 @@ it("direction → brouillon externe → carte de gestion → événement bilingu
  expect(card.lignes[0]).toContain(item.titre_fr);
  expect((await publish.faire({brouillon},internal)).publie).toBe(true);
  expect(await (await request("/fr/agenda/")).text()).toContain(item.titre_fr);
+ const privateDraft=await batch.faire(batch.schema.parse({version:(await read()).version,modifications:[{...item,cible:"agenda/secret",titre_fr:"Confidentiel",diffusion:"membres",participation:"membres"}]}),ctx);
+ const ref={brouillon:privateDraft.brouillon};
+ expect((await publish.resume(ref,internal)).lignes[0]).toContain("App privée");
+ expect((await publish.faire(ref,internal)).publie).toBe(true);
+ expect(await (await request("/fr/agenda/")).text()).not.toContain("Confidentiel");
+ expect((await clubEvents(async()=>true)).map(e=>e.id)).toEqual(["test-agenda","secret"]);
+ expect((await clubEvents(async()=>false)).map(e=>e.id)).toEqual(["test-agenda"]);
  expect(await (await request("/en/events/")).text()).toContain(item.titre_en);
  await expect(publish.faire({brouillon},internal)).rejects.toThrow();
 });

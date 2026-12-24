@@ -95,7 +95,9 @@ try {
   } while (base.closed.includes(date));
   await publish({ cible: "horaire/" + date, debut: "09:15", fin: "17:15" });
   const meeting = {
-    cible: "evenement/atelier-test",
+    cible: "agenda/atelier-test",
+    diffusion: "site_et_app",
+    participation: "tous",
     titre_fr: "Atelier de mobilité",
     titre_en: "Mobility workshop",
     fr: "Retrouvez les coachs dans le studio.",
@@ -122,6 +124,11 @@ try {
   const v = (await call("lire")).version;
   for (const bad of [
     { ...meeting, fin: meeting.debut },
+    { ...meeting, diffusion: undefined },
+    { ...meeting, diffusion: "membres" },
+    { ...meeting, diffusion: "membres", participation: "membres" },
+    { ...meeting, diffusion: "inconnu" },
+    { ...meeting, cible: "evenement/legacy" },
     { ...block, cible: "bloc/conditions-generales/test" },
     { ...news, fr: "Prix 100 francs" },
     { ...block, cible: "prix/FP" },
@@ -132,7 +139,43 @@ try {
     fr: "Une séance sur la machine.",
     en: "A session on the machine.",
   };
+  const confidential = {
+    ...meeting,
+    cible: "agenda/confidentiel",
+    titre_fr: "Soirée privée",
+    titre_en: "Private party",
+    lieu: "Lieu confidentiel",
+    participation: "membres",
+    diffusion: "membres",
+  };
+  const feed = async () => (await call("agenda_app", {}, 0)).events;
+  await call("agenda_app", {}, 7, 401);
+  const draftOnly = await call("preparer", { ...confidential, version: v });
+  assert.match(draftOnly.lignes[0], /App privée/);
+  assert.deepEqual(await feed(), []);
+  for (const other of [news, block, meeting, { ...news, cible: "annonce" }])
+    await call(
+      "preparer",
+      { version: v, modifications: [confidential, other] },
+      7,
+      422,
+    );
+  await publish(confidential);
   await publish({ modifications: [meeting, news, block, story] });
+  assert.deepEqual((await feed()).map((e) => e.id).sort(), [
+    "atelier-test",
+    "confidentiel",
+  ]);
+  for (const route of ["/fr/agenda/", "/en/events/", "/fr/", "/en/"]) {
+    const raw = app.render(
+      readFileSync(join(root, route, "index.html"), "utf8"),
+      route,
+    );
+    assert.doesNotMatch(
+      decodeURIComponent(raw.replace(/%(?![0-9a-f]{2})/gi, "%25")),
+      /confidentiel|Soirée privée|Private party/i,
+    );
+  }
   assert.equal(
     (await call("lire", { page: "agenda" })).contenu[meeting.cible].fr,
     meeting.fr,
@@ -282,16 +325,96 @@ try {
     assert.deepEqual(errors, []);
     await page.close();
   }
-  await publish({ cible: meeting.cible, retirer: true });
+  await call(
+    "preparer",
+    {
+      version: (await call("lire")).version,
+      cible: meeting.cible,
+      retirer: true,
+    },
+    7,
+    422,
+  );
+  await publish({
+    modifications: [
+      { cible: meeting.cible, retirer: true },
+      { cible: news.cible, retirer: true },
+    ],
+  });
   assert.equal(
     (await call("lire", { page: "agenda" })).contenu[meeting.cible],
     undefined,
+  );
+  await publish({
+    modifications: [
+      { ...meeting, diffusion: "site", participation: "membres" },
+      news,
+    ],
+  });
+  assert.deepEqual(
+    (await feed()).map((e) => e.id),
+    ["confidentiel"],
+  );
+  for (const route of ["/fr/agenda/", "/en/events/"]) {
+    const html = app.render(
+      readFileSync(join(root, route, "index.html"), "utf8"),
+      route,
+    );
+    assert.ok(
+      html.includes(
+        route.startsWith("/fr") ? "Réservé aux membres" : "Members only",
+      ),
+    );
+  }
+  await publish({
+    modifications: [
+      { cible: meeting.cible, diffusion: "membres" },
+      { cible: news.cible, retirer: true },
+    ],
+  });
+  assert.ok(
+    !app
+      .render(
+        readFileSync(join(root, "fr/agenda/index.html"), "utf8"),
+        "/fr/agenda/",
+      )
+      .includes(meeting.titre_fr),
+  );
+  await publish({ cible: confidential.cible, retirer: true });
+  assert.deepEqual(
+    (await feed()).map((e) => e.id),
+    ["atelier-test"],
+  );
+  const late = {
+    ...meeting,
+    cible: "agenda/minuit",
+    debut: "2090-05-16T20:00:00+02:00",
+    fin: "2090-05-17T01:00:00+02:00",
+  };
+  await publish(late);
+  assert.match(
+    app.render(
+      readFileSync(join(root, "fr/agenda/index.html"), "utf8"),
+      "/fr/agenda/",
+    ),
+    /17 mai · 01:00/,
+  );
+  await call(
+    "preparer",
+    {
+      ...late,
+      version: (await call("lire")).version,
+      fin: "2090-05-18T01:00:00+02:00",
+    },
+    7,
+    422,
   );
   const restore = await call("restaurer", {
     version: (await call("lire")).version,
     restaurer: first.historique[0].version,
   });
   await call("publier", { brouillon: restore.brouillon });
+  assert.deepEqual(await feed(), []);
   assert.deepEqual(
     (await call("lire", { page: "faq" })).contenu,
     first.contenu,

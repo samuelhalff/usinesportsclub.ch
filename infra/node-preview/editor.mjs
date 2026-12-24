@@ -51,7 +51,7 @@ function fields(k, base) {
   if (/^(coach|formation)\//.test(k)) return "equipe";
   if (k === "accueil/club") return "accueil";
   if (k.startsWith("bloc/")) return k.slice(5, k.lastIndexOf("/"));
-  if (k.startsWith("evenement/")) return "agenda";
+  if (k.startsWith("evenement/") || k.startsWith("agenda/")) return "agenda";
   if (k.startsWith("horaire/")) return "horaires";
   if (notice(k)) return "annonces";
   return k.slice(k.indexOf("/") + 1);
@@ -61,7 +61,13 @@ function change(base, current, d, now) {
   const { cible: k, debut, fin, format } = d;
   check(typeof k === "string" && k.length <= 96);
   const hours = k.startsWith("horaire/");
-  const event = k.startsWith("evenement/") && slug.test(k.slice(10));
+  const shared = k.startsWith("agenda/") && slug.test(k.slice(7));
+  const event =
+    shared ||
+    (k.startsWith("evenement/") &&
+      Object.hasOwn(current, k) &&
+      slug.test(k.slice(10)));
+  check(shared || (d.diffusion === undefined && d.participation === undefined));
   const block =
     k.startsWith("bloc/") &&
     base.pages.includes(fields(k, base)) &&
@@ -117,8 +123,18 @@ function change(base, current, d, now) {
       check(
         plain(lieu) &&
           lieu.length <= 120 &&
-          day.format(Date.parse(start)) === day.format(Date.parse(end)),
+          Date.parse(day.format(Date.parse(end))) -
+            Date.parse(day.format(Date.parse(start))) <=
+            86400000,
       );
+      if (shared) {
+        const diffusion = d.diffusion ?? old?.diffusion;
+        const participation = d.participation ?? old?.participation;
+        check(["membres", "site", "site_et_app"].includes(diffusion));
+        check(["membres", "tous"].includes(participation));
+        check(diffusion !== "membres" || participation === "membres");
+        Object.assign(value, { diffusion, participation });
+      }
       value.lieu = lieu;
       value.modified = now;
     } else {
@@ -141,6 +157,12 @@ function change(base, current, d, now) {
   return next;
 }
 function validateSet(changes, now) {
+  for (const [key, item] of Object.entries(changes)) {
+    if (!key.startsWith("agenda/")) continue;
+    const id = key.slice(7);
+    check(!changes["evenement/" + id]);
+    if (item.diffusion === "membres") check(!changes["annonce/" + id]);
+  }
   const announcements = Object.entries(changes)
     .filter(([k, v]) => notice(k) && Date.parse(v.fin) > now)
     .sort(([, a], [, b]) => Date.parse(a.debut) - Date.parse(b.debut));
@@ -159,7 +181,15 @@ function prepare(base, current, d, now) {
       list.length <= 6 &&
       new Set(list.map((x) => x?.cible)).size === list.length,
   );
-  return list.reduce((out, item) => change(base, out, item, now), current);
+  const result = list.reduce(
+    (out, item) => change(base, out, item, now),
+    current,
+  );
+  const writes = list.filter((d) => !d.retirer);
+  if (writes.some((d) => result[d.cible]?.diffusion === "membres")) {
+    check(writes.every((d) => result[d.cible]?.diffusion === "membres"));
+  }
+  return result;
 }
 function differences(base, before, after) {
   const lines = [];
@@ -168,7 +198,23 @@ function differences(base, before, after) {
     const value = after[k] ?? base.texts[k] ?? null;
     if (hash(old) !== hash(value))
       lines.push(
-        k + " · " + JSON.stringify(old) + " → " + JSON.stringify(value),
+        k +
+          (k.startsWith("agenda/") && value
+            ? " · " +
+              {
+                membres: "App privée, membres actifs uniquement",
+                site: "Site public seul",
+                site_et_app: "Site public et app",
+              }[value.diffusion] +
+              " · " +
+              (value.participation === "membres"
+                ? "Participation réservée aux membres"
+                : "Ouvert à tous")
+            : "") +
+          " · " +
+          JSON.stringify(old) +
+          " → " +
+          JSON.stringify(value),
       );
   }
   check(lines.length > 0);
@@ -204,7 +250,7 @@ export function editor({ dir, secret, root, base }) {
     const now = Date.now();
     check(
       Number.isSafeInteger(actor) &&
-        actor > 0 &&
+        (action === "agenda_app" ? actor === 0 : actor > 0) &&
         Number.isSafeInteger(time) &&
         Math.abs(now - time) < 90000 &&
         typeof nonce === "string" &&
@@ -215,6 +261,44 @@ export function editor({ dir, secret, root, base }) {
     for (const [n, t] of seen) if (t < now) seen.delete(n);
     check(!seen.has(nonce), 409);
     seen.set(nonce, time + 90000);
+    if (action === "agenda_app") {
+      const events = Object.entries(current().changes)
+        .filter(
+          ([k, v]) =>
+            k.startsWith("agenda/") &&
+            ["membres", "site_et_app"].includes(v.diffusion) &&
+            Date.parse(v.fin) > now,
+        )
+        .sort(([, a], [, b]) => Date.parse(a.debut) - Date.parse(b.debut))
+        .map(
+          ([
+            k,
+            {
+              titre_fr,
+              titre_en,
+              fr,
+              en,
+              debut,
+              fin,
+              lieu,
+              diffusion,
+              participation,
+            },
+          ]) => ({
+            id: k.slice(7),
+            titre_fr,
+            titre_en,
+            fr,
+            en,
+            debut,
+            fin,
+            lieu,
+            diffusion,
+            participation,
+          }),
+        );
+      return { events };
+    }
     const active = (changes) =>
       Object.fromEntries(
         Object.entries(changes).filter(([k, v]) => {
@@ -227,18 +311,25 @@ export function editor({ dir, secret, root, base }) {
           return (
             notice(k) ||
             k.startsWith("evenement/") ||
+            k.startsWith("agenda/") ||
             Object.hasOwn(base.texts, k)
           );
         }),
       );
     const cur = { ...current(), changes: active(current().changes) },
-      version = hash([cur.version, base]);
+      version = hash([cur.version, base, "agenda-v1"]);
     const drafts = state.drafts.filter(
       (x) => x.expire > now && x.version === version,
     );
     const own = drafts.filter((x) => x.actor === actor);
     const compare = (changes) => ({
-      titre: "Publier sur le site de L’Usine",
+      titre: [...Object.keys(changes), ...Object.keys(cur.changes)].some(
+        (k) =>
+          k.startsWith("agenda/") &&
+          hash(changes[k] ?? null) !== hash(cur.changes[k] ?? null),
+      )
+        ? "Publier les modifications de l’agenda du club"
+        : "Publier sur le site de L’Usine",
       lignes: differences(base, cur.changes, changes),
     });
     if (action === "lire") {
@@ -256,7 +347,7 @@ export function editor({ dir, secret, root, base }) {
         ),
         fermetures: base.closed,
         regles:
-          "Relire avec page pour obtenir le texte. Clés stables en minuscules et tirets. Textes fr et en de 4 à 480 caractères sans HTML, lien ni tarif. Corriger une seule langue si nécessaire. Ajouter bloc/page/slug avec titre_fr, titre_en, fr, en. evenement/slug ajoute aussi lieu et debut/fin ISO avec fuseau, même jour à Genève. annonce/slug avec fr, en, format et dates ISO sans chevauchement. Une annonce et un événement de même clé sont liés. Une question se crée avec bloc/faq/slug. Retirer avec retirer=true. Annonce limitée à 280 caractères et 31 jours. Horaires ponctuels à Genève hors fermetures. Brouillon valable 24 h.",
+          "Relire avec page pour obtenir le texte. Clés stables en minuscules et tirets. Textes fr et en de 4 à 480 caractères sans HTML, lien ni tarif. Corriger une seule langue si nécessaire. Ajouter bloc/page/slug avec titre_fr, titre_en, fr, en. Créer agenda/slug avec titres, textes, lieu, debut/fin ISO avec fuseau, fin au plus tard le lendemain à Genève. Choisir diffusion membres (app privée), site (public) ou site_et_app (public sur les deux) et participation membres ou tous. Demander si ambigu. Une fiche privée impose participation membres et un brouillon distinct des ajouts publics, sans annonce liée. Les anciennes clés evenement/ restent publiques sur le site seul. annonce/slug avec fr, en, format et dates ISO sans chevauchement. Une annonce et un événement de même clé sont liés. Retirer aussi l’annonce liée en cas de suppression ou de passage en privé. Une question se crée avec bloc/faq/slug. Retirer avec retirer=true. Annonce limitée à 280 caractères et 31 jours. Horaires ponctuels à Genève hors fermetures. Brouillon valable 24 h.",
         historique: state.versions.map(({ version, date }) => ({
           version,
           date,
@@ -275,6 +366,13 @@ export function editor({ dir, secret, root, base }) {
           ? previous && active(previous.changes)
           : prepare(base, cur.changes, d, now);
       check(changes);
+      if (action === "preparer") {
+        for (const key of Object.keys(cur.changes)) {
+          if (!key.startsWith("agenda/") || changes[key]) continue;
+          const linked = changes["annonce/" + key.slice(7)];
+          check(!linked || Date.parse(linked.fin) <= now);
+        }
+      }
       validateSet(changes, now);
       const summary = compare(changes);
       const brouillon = hash([actor, version, changes]);
@@ -314,7 +412,7 @@ export function editor({ dir, secret, root, base }) {
       ],
       drafts: [],
     });
-    return { publie: true, version: hash([item.version, base]) };
+    return { publie: true, version: hash([item.version, base, "agenda-v1"]) };
   }
   async function handle(req, res) {
     res.setHeader("Cache-Control", "no-store");
@@ -352,6 +450,19 @@ export function editor({ dir, secret, root, base }) {
 }
 
 export function renderPublic(text, route, changes, base) {
+  // Only the public projection reaches any HTML, structured data or calendar file.
+  const visible = {};
+  for (const [k, v] of Object.entries(changes)) {
+    if (k.startsWith("agenda/")) {
+      if (["site", "site_et_app"].includes(v.diffusion))
+        visible["evenement/" + k.slice(7)] = v;
+    } else if (
+      !k.startsWith("annonce/") ||
+      changes["agenda/" + k.slice(8)]?.diffusion !== "membres"
+    )
+      visible[k] = v;
+  }
+  changes = visible;
   const lang = route.startsWith("/en/") ? "en" : "fr";
   const now = Date.now(),
     today = day.format(now);
@@ -373,7 +484,13 @@ export function renderPublic(text, route, changes, base) {
           ? k.slice(8)
           : undefined,
       id: a.id ?? hash(a),
-      text: a[lang],
+      text:
+        (k.startsWith("annonce/") &&
+        changes["evenement/" + k.slice(8)]?.participation === "membres"
+          ? lang === "fr"
+            ? "Réservé aux membres. "
+            : "Members only. "
+          : "") + a[lang],
       format: a.format,
       start: Date.parse(a.debut),
       end: Date.parse(a.fin),
