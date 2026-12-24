@@ -7,7 +7,7 @@ on:
     inputs:
       operation:
         type: choice
-        options: [verify, deploy, rollback]
+        options: [verify, check_access, deploy, rollback]
         required: true
         default: verify
       rollback_id:
@@ -16,11 +16,11 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: usine-${{ github.event.pull_request.number || github.ref }}
+  group: usine-${{ inputs.operation == 'check_access' && 'read-only' || github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   verify:
-    if: inputs.operation != 'rollback'
+    if: inputs.operation != 'rollback' && inputs.operation != 'check_access'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -68,7 +68,7 @@ jobs:
       always() && !cancelled() && github.ref == 'refs/heads/master' &&
       ((needs.verify.result == 'success' &&
       ((github.event_name == 'push' && vars.AUTO_DEPLOY == 'true') || inputs.operation == 'deploy')) ||
-      (inputs.operation == 'rollback' && inputs.rollback_id != ''))
+      inputs.operation == 'check_access' || (inputs.operation == 'rollback' && inputs.rollback_id != ''))
     runs-on: ubuntu-latest
     timeout-minutes: 12
     environment: production
@@ -80,7 +80,7 @@ jobs:
         with:
           node-version: 24
       - uses: actions/download-artifact@v4
-        if: inputs.operation != 'rollback'
+        if: inputs.operation != 'rollback' && inputs.operation != 'check_access'
         with:
           name: site
       - name: Publication SFTP et vérification HTTPS
@@ -90,4 +90,10 @@ jobs:
           SSH_KNOWN_HOSTS: ${{ secrets.IK_KNOWN_HOSTS }}
           SSHPASS: ${{ secrets.IK_PASSWORD }}
           ROLLBACK_ID: ${{ inputs.operation == 'rollback' && inputs.rollback_id || '' }}
-        run: bash infra/release/publish.sh site.tgz
+          MODE: ${{ inputs.operation }}
+        run: |
+          if [[ "$MODE" == check_access ]]; then
+            bash infra/release/publish.sh --check
+          else
+            bash infra/release/publish.sh site.tgz
+          fi

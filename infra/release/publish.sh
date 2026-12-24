@@ -17,6 +17,26 @@ transfer(){
  sftp -q -oBatchMode=no -b - -oPreferredAuthentications=password -oNumberOfPasswordPrompts=1 \
   -oUserKnownHostsFile="$work/known" -oStrictHostKeyChecking=yes -oConnectTimeout=20 "$SSH_USER@$SSH_HOST"
 }
+# Never queue an unattended release while the managed process is offline.
+transfer <<SFTP
+get sites/node.usinesportsclub.ch/.deploy/state.json $work/state.json
+SFTP
+previous=$(jq -er '.current' "$work/state.json")
+[[ "$previous" =~ ^release-[0-9a-f]{40}-[0-9]+-[0-9]+$ ]]
+echo "SFTP vérifié pour $previous"
+live=$(curl -fsS --max-time 15 -o /dev/null -D - https://www.usinesportsclub.ch/fr/contact/ | tr -d '\r' | awk 'tolower($1)=="x-usine-release:"{print $2}' || true)
+if [[ "${1:-}" == "--check" ]]; then
+ if [[ "$live" != "$previous" ]];then
+  echo "::warning::Le superviseur attendu ne répond pas encore. Vérifier le démarrage dans le Manager."
+ fi
+ exit 0
+fi
+if [[ -n "${ROLLBACK_ID:-}" ]];then
+ [[ "$previous" == "$ROLLBACK_ID" ]]
+elif [[ "$live" != "$previous" ]];then
+ echo "La version servie diffère de la version attendue. Aucun transfert." >&2
+ exit 1
+fi
 send_ticket(){
  transfer <<SFTP
 cd sites/node.usinesportsclub.ch/.deploy
