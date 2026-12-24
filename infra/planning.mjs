@@ -148,17 +148,25 @@ export function render(html, feed, now = Date.now(), slug) {
         "</script></head>",
     );
 }
-if (
-  process.argv[1] &&
-  import.meta.url === pathToFileURL(process.argv[1]).href
-) {
+export function isPlanningRoute(route) {
+  return (
+    routes.has(route) ||
+    [
+      "/planning.json",
+      "/tarifs.json",
+      "/fr/abonnements/",
+      "/en/memberships/",
+    ].includes(route)
+  );
+}
+export async function planningHandler() {
   const feed = publicFeed(
     JSON.parse(await readFile(root + "/public-activities.json", "utf8")),
     JSON.parse(await readFile(root + "/public-first-names.json", "utf8")),
   );
   const prices = priceReader();
   feed().catch(() => {});
-  createServer(async (req, res) => {
+  return async (req, res) => {
     const route = req.url.split("?")[0];
     if (route === "/tarifs.json" && ["GET", "HEAD"].includes(req.method)) {
       res.setHeader("Cache-Control", "no-store");
@@ -238,5 +246,14 @@ if (
     } catch {
       res.writeHead(503).end();
     }
-  }).listen(8080, process.env.HOST || "0.0.0.0");
+  };
+}
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(process.argv[1]).href
+) {
+  createServer(await planningHandler()).listen(
+    8080,
+    process.env.HOST || "0.0.0.0",
+  );
 }

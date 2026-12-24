@@ -176,7 +176,7 @@ if (process.env.BASE) {
           slug + width,
         );
         if (slug === "cours/") {
-          await page.getByRole("button", { name: "Mobilité" }).click();
+          await page.getByRole("radio", { name: "Mobilité" }).click();
           assert.equal(await page.locator(".cards a:visible").count(), 2);
         }
         if (slug === "planning/" && process.env.FRESH) {
