@@ -221,7 +221,7 @@ export function Interior({ p }: { p: Page }) {
       <main id="decouvrir" data-page="agenda" className="clubAgenda">
         <div className="partnerIntro">
           <div>
-            <small>{t("L’Usine · Genève", "L’Usine · Geneva")}</small>
+            <a className="crumb" href={path()}><Arrow direction="back" size={16} /> {t("Accueil", "Home")}</a>
             <h1>{name}</h1>
             <p data-edit="intro/agenda" suppressHydrationWarning>{p.intro}</p>
             <a className="line" href={path("planning")}>{t("Planning des cours", "Class timetable")}</a>
@@ -230,6 +230,7 @@ export function Interior({ p }: { p: Page }) {
         </div>
         <section aria-label={t("Prochains événements", "Upcoming events")} data-agenda="" suppressHydrationWarning dangerouslySetInnerHTML={{__html:t("<p>Aucune nouvelle date pour le moment. Pour proposer une sortie ou un atelier, écrivez à la réception.</p>", "<p>There are no upcoming dates at the moment. To suggest an outing or a workshop, contact reception.</p>")}} />
         <CTA href={path("contact")+"#message"} label={t("Contacter la réception","Contact reception")} />
+        <Planning short />
       </main>
       <Foot p={p}/>
     </>
@@ -245,7 +246,6 @@ export function Interior({ p }: { p: Page }) {
               <AppLinks compact />
             </div>
           </div>
-          <a className="line" href={path("agenda")}>{t("Agenda du club","Club events")}</a>
           <div className="weekView">
             <Planning />
             <section
@@ -291,6 +291,7 @@ export function Interior({ p }: { p: Page }) {
             </section>
           </div>
           <AppLinks compact storesOnly />
+          <a className="line" href={path("agenda")}>{t("Agenda du club","Club events")}</a>
           <ActionRow
             title={t("Votre premier cours ?", "Your first class?")}
             slug="contact"
@@ -305,6 +306,7 @@ export function Interior({ p }: { p: Page }) {
   const reformer = slug === "cours/reformer",
     visit = slug === "visite";
   const app = slug === "application";
+  const photoIntro = ["coaching", "equipe", "entreprises"].includes(slug);
   const ask =
     path("contact") +
     (slug === "contact" ? "" : "?sujet=" + encodeURIComponent(slug)) +
@@ -348,7 +350,7 @@ export function Interior({ p }: { p: Page }) {
         ) : (
           <>
             <section
-              className={"intro " + (spa ? "wide" : visit ? "visitPage" : "")}
+              className={"intro " + (spa ? "wide" : visit ? "visitPage" : photoIntro ? "photoIntro" : "")}
               id="spa"
             >
               <div>
@@ -364,8 +366,12 @@ export function Interior({ p }: { p: Page }) {
                   </>
                 )}
                 <p data-edit={"intro/"+p.slug} suppressHydrationWarning>{p.intro}</p>
-                {p.detail && <p data-edit={"detail/"+p.slug} suppressHydrationWarning>{p.detail}</p>}
-                {app && <a className="line" href={club.appPrivacy}>{t("Confidentialité de l’app","App privacy policy")} <Arrow direction="external" size={16}/></a>}
+                {app && <AppLinks />}
+                {app && p.detail ? (
+                  <Disclosure className="appHelp" label={t("Comment réserver un cours ?", "How do I book a class?")}>
+                    <p data-edit={"detail/"+p.slug} suppressHydrationWarning>{p.detail}</p>
+                  </Disclosure>
+                ) : p.detail && <p data-edit={"detail/"+p.slug} suppressHydrationWarning>{p.detail}</p>}
 
                 {visit || reformer ? (
                   <div className="concierge" id="rendez-vous">
@@ -377,7 +383,10 @@ export function Interior({ p }: { p: Page }) {
                 ) : (
                   <div className="actions">
                     {app ? (
-                      <AppLinks />
+                      <a className="line" href={club.appPrivacy}>
+                        {t("Confidentialité de l’app", "App privacy policy")}
+                        <Arrow direction="external" size={16} />
+                      </a>
                     ) : slug === "cours/boxe" ? (
                       <CTA
                         href={ask}
@@ -555,7 +564,6 @@ function ClubTour({ p }: { p: Page }) {
             {t("Genève", "Geneva")} · {club.street}
           </small>
           <h1>{t("Le club", "The club")}</h1>
-          <p data-edit={"intro/"+p.slug} suppressHydrationWarning>{p.intro}</p>
           <div className="panelLinks">
             <CTA
               label={t("Demander une visite", "Request a tour")}
@@ -564,6 +572,7 @@ function ClubTour({ p }: { p: Page }) {
           </div>
         </div>
       </section>
+      <p className="clubLead" data-edit={"intro/"+p.slug} suppressHydrationWarning>{p.intro}</p>
       <div className="clubStory">
         <h2>
           {t("Une ancienne banque", "A former bank")}
@@ -646,7 +655,7 @@ function Memberships() {
   return (
     <>
       <section className="plans">
-        <small>{t("Genève · L’Usine", "Geneva · L’Usine")}</small>
+        <a className="crumb" href={path()}><Arrow direction="back" size={16} /> {t("Accueil", "Home")}</a>
         <h1>{t("Abonnements", "Memberships")}</h1>
         <p>
           {t(

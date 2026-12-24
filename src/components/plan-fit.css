@@ -71,3 +71,40 @@
 .rateSheet caption { text-align: left; padding-bottom: 1rem; }
 .rateSheet :is(td,th) { border-bottom:1px solid var(--rule); padding:.6rem 0; text-align:left; font-size:.94rem; }
 .rateSheet td { text-align:right; white-space:nowrap; }
+
+.annualRates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .75rem;
+  margin-top: 1.25rem;
+  max-width: 48rem;
+}
+.annualRates p {
+  grid-column: 1 / -1;
+  color: var(--muted);
+}
+.annualRates div {
+  padding: clamp(.65rem, 2vw, 1.5rem);
+  background: var(--surface);
+  border-radius: 14px;
+}
+.annualRates strong {
+  display: block;
+  font-size: clamp(1.1rem, 5vw, 2rem);
+  letter-spacing: -.035em;
+  font-variant-numeric: tabular-nums;
+}
+.plans .rateSheet summary {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  color: var(--brass);
+  gap: .6em;
+}
+.rateSheet summary::before {
+  content: "+";
+  font-size: 1.35em;
+}
+.rateSheet[open] summary::before {
+  content: "−";
+}

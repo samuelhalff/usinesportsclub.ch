@@ -252,17 +252,6 @@ export function MembershipPlans() {
     : undefined;
   return (
     <>
-      <p className="fine">
-        {t("À la première inscription, les ", "When you first join, the ")}
-        <a href={path("conditions-generales")}>
-          {t("conditions générales", "membership terms")}
-        </a>
-        {t(
-          " prévoient 99 CHF de frais en plus de l’abonnement, à régler au premier paiement.",
-          " specify a CHF 99 joining fee on top of your first membership payment.",
-        )}
-      </p>
-      <PlanFit />
       {!ready ? (
         <div
           className="initialRates"
@@ -280,6 +269,13 @@ export function MembershipPlans() {
           </>
         )
       )}
+      <p className="fine">
+        {t("Première inscription · 99 CHF en plus au premier paiement. ", "New members pay a CHF 99 joining fee with their first payment. ")}
+        <a href={path("conditions-generales")}>
+          {t("Conditions générales", "Membership terms")}
+        </a>
+      </p>
+      <PlanFit />
       <div className="plansGrid">
         {memberships.map((plan, index) => (
           <Plan key={plan.family} index={index} rates={rates} />

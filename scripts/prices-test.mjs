@@ -85,7 +85,15 @@ for (const url of ["fr/abonnements", "en/memberships"]) {
   const html = readFileSync("out/" + url + "/index.html", "utf8");
   const data = grid();
   const result = renderRates(html, data, now);
-  assert.equal(result.match(/123\.45 CHF/g)?.length, 9);
+  assert.equal(result.match(/<td>123\.45 CHF<\/td>/g)?.length, 9);
+  const sample = grid();
+  sample.offers.reverse();
+  for (const row of sample.offers) {
+    if (row.duration === 12) row.cents = row.family === "FP" ? 73100 : 51800;
+  }
+  const comparison = renderRates(html, sample, now);
+  assert.match(comparison, /Full Peak<strong>731 CHF<\/strong>/);
+  assert.match(comparison, /Off Peak<strong>518 CHF<\/strong>/);
   const schema = JSON.parse(
     result.match(/id="rate-data">([^<]+)<\/script>/)[1],
   );

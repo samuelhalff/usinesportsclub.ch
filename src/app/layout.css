@@ -1414,3 +1414,79 @@ main > .plans {
     padding-top: var(--lead);
   }
 }
+
+/* Keep the introduction distinct from the practical details. */
+.intro:not(.wide) p[data-edit^="detail/"],
+.courseLead,
+.clubStory p {
+  color: var(--muted);
+  font-weight: 480;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.intro p[data-edit^="intro/"] {
+  text-wrap: pretty;
+}
+.intro > div > .storeLinks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+  max-width: 26rem;
+  margin-block: var(--gutter);
+}
+.intro .storeLinks > :is(.cta, .playStore) {
+  width: 100%;
+  justify-content: center;
+}
+.intro .storeLinks > .line {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  border: 1px solid var(--control);
+  border-radius: 100px;
+  text-decoration: none;
+}
+main > .actionRow:last-child:has(h2) {
+  background: var(--surface);
+  border: none;
+  border-radius: 16px clamp(40px, 6vw, 96px) 16px 16px;
+  margin-block: var(--section);
+  padding: clamp(24px, 4vw, 72px);
+}
+@media (max-width: 700px) {
+  /* On discovery pages let the photograph introduce the subject. */
+  .photoIntro.intro#spa {
+    gap: 0;
+  }
+  .photoIntro > div:first-child {
+    display: contents;
+  }
+  .photoIntro .cutPhoto {
+    grid-row: 3;
+    margin-top: var(--gutter);
+  }
+  .photoIntro p + p {
+    margin-top: 0;
+  }
+  .photoIntro .crumb {
+    justify-self: start;
+  }
+  .clubAgenda .storyImage {
+    display: none;
+  }
+}
+@media (max-width: 700px) {
+  main .weekHeader h1,
+  main .partnerIntro h1 {
+    font-size: clamp(32px, 8.6vw, 52px);
+  }
+}
+.intro .appHelp {
+  border-block: 1px solid var(--rule);
+  margin-bottom: .75rem;
+}
+.clubAgenda > .excerpt {
+  margin-block: var(--section);
+}

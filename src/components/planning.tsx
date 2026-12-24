@@ -664,7 +664,7 @@ export function Planning({
               value={filter.discipline}
               onValueChange={(discipline) => apply({ ...filter, discipline })}
               options={[
-                { value: "", label: t("Tous les cours", "All classes") },
+                { value: "", label: t("Tous les cours", "All classes"), selectedLabel: t("Cours", "Classes") },
                 ...disciplines.map((k) => ({
                   value: k,
                   label: get("cours/" + k).name,
@@ -678,7 +678,7 @@ export function Planning({
               value={filter.coach}
               onValueChange={(coach) => apply({ ...filter, coach })}
               options={[
-                { value: "", label: t("Tous les coachs", "All coaches") },
+                { value: "", label: t("Tous les coachs", "All coaches"), selectedLabel: t("Coachs", "Coaches") },
                 ...instructors.map((n) => ({
                   value: n,
                   label:

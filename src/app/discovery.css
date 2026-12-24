@@ -188,8 +188,12 @@
   font-size: clamp(64px, 8vw, 144px);
   margin: 0.18em 0;
 }
-.clubCover p {
-  max-width: 32ch;
+.clubLead {
+  margin-top: var(--gutter);
+  padding-left: 1em;
+  border-left: 2px solid var(--brass);
+  max-width: 58ch;
+  text-wrap: pretty;
   font-size: clamp(19px, 1.75vw, 34px);
   line-height: 1.38;
 }
@@ -274,7 +278,7 @@
     padding: 24px;
   }
   .clubCover:before {
-    background: linear-gradient(0deg, #190b13f5, #190b1380 78%, transparent);
+    background: linear-gradient(0deg, #100c09f5, #100c0999 44%, transparent 80%);
   }
   .clubCover {
     margin-top: 1rem;

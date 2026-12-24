@@ -68,7 +68,7 @@ const copy: Record<string, Copy> = {
   coaching: [
     "Personal training",
     "Book a single session to work on your technique, or train with a coach over several weeks as you prepare for a race.",
-    "Already following a training plan? Bring it along to your first session and talk through what you’d like to keep or change.",
+    "Already following a training plan? Bring it to your first session.",
   ],
   "coaching/individuel": [
     "One-to-one training",
@@ -136,7 +136,7 @@ const copy: Record<string, Copy> = {
   location: [
     "Venue hire",
     "Our 90 m² studio on Rue Bovy-Lysberg holds up to 100 standing guests. Parquet flooring, mirrors and adjustable lighting suit everything from workshops to receptions.",
-    "The studio is available on Wednesday, Saturday and Sunday afternoons. Tell us your date, guest numbers and preferred layout. For a dinner or conference, ask how many people we can seat in your chosen arrangement.",
+    "Wednesday, Saturday and Sunday afternoons. Tell us your date, guest count and layout so we can confirm seating capacity.",
   ],
 };
 

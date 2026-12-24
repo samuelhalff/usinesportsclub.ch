@@ -147,7 +147,7 @@ export const pages: Page[] = [
     "Coaching",
     "coach",
     "Vous pouvez réserver une séance pour revoir un mouvement avec un coach ou vous faire accompagner sur plusieurs semaines, par exemple pour préparer une course.",
-    "Vous vous entraînez déjà de votre côté ? Apportez votre programme au premier rendez-vous. Vous verrez ensemble ce que vous souhaitez garder ou changer.",
+    "Vous avez déjà un programme ? Apportez-le à votre première séance.",
     [
       "coaching/individuel",
       "coaching/petit-groupe",
@@ -266,7 +266,7 @@ export const pages: Page[] = [
     "Location d’espaces",
     "parquet",
     "Rue Bovy-Lysberg, la salle de 90 m² accueille jusqu’à 100 personnes debout. Parquet, miroirs et jeux de lumière permettent de passer d’un atelier à une réception.",
-    "La salle est disponible le mercredi, le samedi et le dimanche après-midi. Indiquez la date, le nombre de personnes et la disposition souhaitée. Pour un dîner ou une conférence, demandez la capacité assise correspondant à votre installation.",
+    "Mercredi, samedi et dimanche après-midi. Précisez la date, le nombre de personnes et la disposition souhaitée pour connaître la capacité assise.",
     ["entreprises", "contact"],
   ),
 ];
