@@ -127,3 +127,19 @@ footer {
 .inquiry .receipt .cta.draft:hover {
   background: #f6f3ed;
 }
+
+[data-special]:not(:empty) {
+ display:block;margin-block:1rem;font-weight:600;line-height:1.45;
+}
+.siteNews {
+ background:var(--paper);color:var(--ink);border:1px solid var(--rule);border-radius:1.2rem;
+ width:min(calc(100% - 2rem),30rem);padding:1.4rem;box-shadow:0 1rem 4rem #0003;
+ max-height:75dvh;overflow:auto;overflow-wrap:anywhere;
+}
+.siteNews[open],aside.siteNews {display:flex;align-items:flex-start;gap:.75rem}
+dialog.siteNews {margin:auto}
+.siteNews::backdrop {background:#16130eb0;backdrop-filter:blur(4px)}
+aside.siteNews {position:fixed;z-index:80;bottom:max(1rem,env(safe-area-inset-bottom));right:1rem}
+.siteNews strong {color:var(--brass)}
+.siteNews p {font-size:1.1rem;line-height:1.45;margin:.6rem 0 0}
+.siteNews button {display:grid;place-items:center;flex:none;width:44px;height:44px;color:inherit;background:transparent;border:1px solid var(--rule);border-radius:50%;margin:-.35rem -.35rem 0 auto;cursor:pointer}

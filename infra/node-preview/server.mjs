@@ -1,3 +1,5 @@
+import { editor } from "./editor.mjs";
+import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { fileURLToPath } from "node:url";
 import { readFileSync } from "node:fs";
@@ -14,7 +16,17 @@ const root = fileURLToPath(new URL("./site/", import.meta.url));
 process.env.PUBLIC_DIR = root;
 process.env.PUBLIC_MEMBERSHIP_PRICES = "0";
 const { isPlanningRoute, planningHandler } = await import("./planning.mjs");
-const planning = await planningHandler();
+const publishing =
+  manifest.official &&
+  editor({
+    dir: process.env.SITE_EDITOR_DIR,
+    secret: process.env.SITE_EDITOR_SECRET,
+    root,
+    base: manifest.editor,
+  });
+const planning = await planningHandler(
+  publishing ? publishing.render : undefined,
+);
 const pages = new Set(manifest.pages);
 const notFound = readFileSync(root + "404.html");
 const serve = serveStatic(root, {
@@ -43,6 +55,8 @@ createServer({ requestTimeout: 15000 }, (req, res) => {
     res
       .writeHead(404, { "Content-Type": "text/html; charset=utf-8" })
       .end(notFound);
+  if (publicHost && publishing && req.url === "/api/site-editor")
+    return publishing.handle(req, res);
   if (publicHost && manifest.leads && req.url === "/api/contact")
     return contact(req, res).catch(() => res.destroy());
   if (!["GET", "HEAD"].includes(req.method))
@@ -84,6 +98,15 @@ createServer({ requestTimeout: 15000 }, (req, res) => {
     )
       return fail();
     if (/%(?:2e|2f|5c)|(?:^|\/)\.\.?\//i.test(path)) return fail();
+    if (publishing && pages.has(path))
+      return readFile(root + path + "index.html", "utf8")
+        .then((text) => {
+          const output = publishing.render(text, path);
+          res
+            .writeHead(200, { "Content-Type": "text/html; charset=utf-8" })
+            .end(output);
+        })
+        .catch(fail);
     serve(req, res, fail);
   });
 }).listen(port, "0.0.0.0");

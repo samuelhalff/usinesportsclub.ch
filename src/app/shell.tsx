@@ -1,3 +1,4 @@
+import { SiteNews } from "@/components/site-news";
 import { PhotoMasks } from "@/components/photo-masks";
 import "./styles.css";
 import "./discovery.css";
@@ -48,6 +49,7 @@ export default function Shell({
         <a className="skip" href="#decouvrir">
           {locale === "fr" ? "Aller au contenu" : "Skip to content"}
         </a>
+        <SiteNews locale={locale} />
         <PhotoMasks /> {children}
       </body>
     </html>

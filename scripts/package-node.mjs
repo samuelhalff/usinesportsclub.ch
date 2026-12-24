@@ -7,6 +7,7 @@ import {
   existsSync,
   lstatSync,
 } from "node:fs";
+import { createHash } from "node:crypto";
 import { resolve, join } from "node:path";
 import assert from "node:assert/strict";
 import legacy from "../src/editorial/legacy.json" with { type: "json" };
@@ -33,6 +34,32 @@ assert.equal(
   leads,
   official && read("en/contact/index.html").includes('action="/api/contact"'),
 );
+const editor = { texts: {}, faq: [], closed: [], questions: {} };
+const questions = [];
+for (const l of ["fr", "en"]) {
+  const graph = JSON.parse(
+    read(l + "/faq/index.html").match(
+      /<script type="application\/ld\+json">([^<]+)<\/script>/,
+    )[1],
+  )["@graph"];
+  editor.closed = graph
+    .find((x) => x["@type"] === "HealthClub")
+    .specialOpeningHoursSpecification.map((x) => x.validFrom);
+  const items = graph.find((x) => x["@type"] === "FAQPage").mainEntity;
+  items.forEach((item, i) => {
+    (questions[i] ??= {})[l] = item.name;
+  });
+}
+for (const q of questions) {
+  const id =
+    "faq/" +
+    createHash("sha256")
+      .update(JSON.stringify([q.fr, q.en]))
+      .digest("hex")
+      .slice(0, 16);
+  editor.questions[id] = q;
+  editor.faq.push(id);
+}
 const pages = [];
 const redirects = {
   "/": "/fr/",
@@ -50,6 +77,24 @@ for (const id of Object.keys(routes)) {
         : read(url + "index.html").includes('name="robots" content="noindex'),
       url,
     );
+    for (const [, id, encoded] of read(url + "index.html").matchAll(
+      /<p data-edit="([^"]+)">([^<]+)<\/p>/g,
+    )) {
+      if (
+        !/^(faq\/\d+|accueil\/club|intro\/(le-club|coaching|bien-etre|contact|visite|cours|application|equipe|planning|faq))$/.test(
+          id,
+        )
+      )
+        continue;
+      const k = id.startsWith("faq/") ? editor.faq[Number(id.slice(4))] : id;
+      const plain = encoded
+        .replaceAll("&#x27;", "'")
+        .replaceAll("&quot;", '"')
+        .replaceAll("&lt;", "<")
+        .replaceAll("&gt;", ">")
+        .replaceAll("&amp;", "&");
+      (editor.texts[k] ??= {})[lang] = plain;
+    }
     pages.push(url);
     if (lang === "en" && id !== routes[id]) redirects["/en/" + id + "/"] = url;
   }
@@ -58,9 +103,15 @@ for (const [old, target] of Object.entries(legacy)) {
   const [id, anchor] = target.split("#");
   redirects[old] = link("fr", id) + (anchor ? "#" + anchor : "");
 }
+assert(
+  editor.faq.length > 0 &&
+    editor.faq.every((k) => editor.texts[k]?.fr && editor.texts[k]?.en),
+);
+for (const pair of Object.values(editor.texts)) assert(pair.fr && pair.en);
 mkdirSync(dir);
 for (const file of [
   "server.mjs",
+  "editor.mjs",
   "prospects.mjs",
   "package.json",
   "package-lock.json",
@@ -91,7 +142,7 @@ if (official) {
 }
 writeFileSync(
   join(dir, "manifest.json"),
-  JSON.stringify({ pages, redirects, csp, official, leads }),
+  JSON.stringify({ pages, redirects, csp, official, leads, editor }),
 );
 console.log(
   pages.length,

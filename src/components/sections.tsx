@@ -193,16 +193,20 @@ export function ActionRow({
 }
 export function Hours() {
   return (
-    <dl>
-      {club.hours.map(([label, start, end]) => (
-        <div key={label}>
-          <dt>{label}</dt>
-          <dd>
-            {start} – {end}
-          </dd>
-        </div>
-      ))}
-    </dl>
+    <>
+      <dl>
+        {club.hours.map(([label, start, end]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>
+              {start} – {end}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      {/* The Node renderer inserts escaped plain text here before hydration. */}
+      <span data-special="" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: "" }} />
+    </>
   );
 }
 export function Foot({ p }: { p?: Page }) {
@@ -268,7 +272,7 @@ export function Foot({ p }: { p?: Page }) {
         </div>
       </footer>
       <script
-        type="application/ld+json"
+        type="application/ld+json" suppressHydrationWarning
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(schema(p)).replaceAll("<", "\\u003c"),
         }}
@@ -333,7 +337,7 @@ function HomePanel({ k }: { k: "le-club" | "coaching" | "bien-etre" }) {
       />
       <div>
         <h2>{p.name}</h2>
-        <p>
+        <p data-edit={k==="le-club"?"accueil/club":"intro/"+k} suppressHydrationWarning>
           {k === "le-club"
             ? t(
                 `Rue Bovy-Lysberg, une ancienne banque abrite les ${clubArea("fr")} de L’Usine. La salle de sport, les studios et le spa se partagent quatre étages. Ici, on tient à ce que chacun ait de la place et puisse s’entraîner tranquillement.`,

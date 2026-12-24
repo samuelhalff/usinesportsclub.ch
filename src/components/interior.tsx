@@ -111,9 +111,9 @@ function Extra({ slug }: { slug: string }) {
     case "faq":
       return (
         <>
-          {faq.map(([q, a, link]) => (
+          {faq.map(([q, a, link],i) => (
             <Disclosure key={q} label={q}>
-              <p>{a}</p>
+              <p data-edit={"faq/"+i} suppressHydrationWarning>{a}</p>
               {link === "member" ? (
                 <a className="line" href={club.book}>
                   {t("Espace membre", "Member area")}
@@ -343,7 +343,7 @@ export function Interior({ p }: { p: Page }) {
                     <h1>{name}</h1>
                   </>
                 )}
-                <p>{p.intro}</p>
+                <p data-edit={"intro/"+p.slug} suppressHydrationWarning>{p.intro}</p>
                 {p.detail && <p>{p.detail}</p>}
                 {app && <a className="line" href={club.appPrivacy}>{t("Confidentialité de l’app","App privacy policy")} <Arrow direction="external" size={16}/></a>}
 
@@ -535,7 +535,7 @@ function ClubTour({ p }: { p: Page }) {
             {t("Genève", "Geneva")} · {club.street}
           </small>
           <h1>{t("Le club", "The club")}</h1>
-          <p>{p.intro}</p>
+          <p data-edit={"intro/"+p.slug} suppressHydrationWarning>{p.intro}</p>
           <div className="panelLinks">
             <CTA
               label={t("Demander une visite", "Request a tour")}

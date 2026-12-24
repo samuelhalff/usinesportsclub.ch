@@ -159,7 +159,7 @@ export function isPlanningRoute(route) {
     ].includes(route)
   );
 }
-export async function planningHandler() {
+export async function planningHandler(decorate = (html) => html) {
   const feed = publicFeed(
     JSON.parse(await readFile(root + "/public-activities.json", "utf8")),
     JSON.parse(await readFile(root + "/public-first-names.json", "utf8")),
@@ -217,7 +217,7 @@ export async function planningHandler() {
         }
         res
           .writeHead(200, { "Content-Type": "text/html; charset=utf-8" })
-          .end(result);
+          .end(decorate(result, route));
       } catch {
         res.writeHead(503).end();
       }
@@ -242,7 +242,7 @@ export async function planningHandler() {
       }
       res
         .writeHead(200, { "Content-Type": "text/html; charset=utf-8" })
-        .end(body);
+        .end(decorate(body, route));
     } catch {
       res.writeHead(503).end();
     }
