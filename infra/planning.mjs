@@ -77,6 +77,9 @@ export function render(html, feed, now = Date.now(), slug) {
       (en ? " at " : " à ") +
       hour.format(new Date(feed.updated)) +
       "</p>";
+  if (!slug) table += en
+    ? "<p>Choose your class and confirm in the member area. For a trial, reception confirms the fee and availability.</p>"
+    : "<p>Choisissez votre cours et confirmez dans l’espace membre. Pour un essai, la réception confirme le prix et la place disponible.</p>";
   const events = sessions.map((s) => {
     const d = date.format(new Date(s.start)),
       title = escapeText(classTitle(s));
@@ -108,7 +111,7 @@ export function render(html, feed, now = Date.now(), slug) {
           '">' +
           bookingLabel(s.start, en) +
           '</a><a href="' +
-          site.contact +
+          site.trial +
           "?seance=" +
           encodeURIComponent(sessionId(s)) +
           '#essai">' +

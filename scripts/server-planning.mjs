@@ -110,7 +110,7 @@ for (const engine of [chromium, webkit]) {
           assert(row, trial);
           assert.equal(raw, bookingSelection(row));
           const dest = new URL(trial);
-          assert.equal(dest.pathname, link(lang, "contact"));
+          assert.equal(dest.pathname, link(lang, "essai"));
           assert.equal(dest.hash, "#essai");
           assert(
             dest.searchParams

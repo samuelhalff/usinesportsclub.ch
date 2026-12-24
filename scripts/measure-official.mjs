@@ -143,7 +143,7 @@ for (const engine of [chromium, webkit]) {
           "mailto:test@example.test?body=PRIVATETEST",
           "tel:0123",
           "https://app.usinesportsclub.ch/compte/reserver?jour=PRIVATETEST",
-          "/fr/contact/#essai",
+          "/fr/essai/",
           "https://apps.apple.com/ch/app",
           "https://www.google.com/maps/search/?q=test",
         ]) {

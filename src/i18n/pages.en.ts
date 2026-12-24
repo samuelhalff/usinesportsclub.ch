@@ -114,9 +114,10 @@ const copy: Record<string, Copy> = {
     "Visit the club",
     "Choose the part of the day when you usually train. Reception will get in touch to arrange a time for your visit.",
   ],
+  essai: ["Try a class in Geneva", "Pick a class and date or ask reception for a recommendation. The team will confirm the price and availability before you decide."],
   contact: [
     "Getting here & opening hours",
-    "The entrance is at 3–5 Rue Bovy-Lysberg in Geneva, near the Cirque and Théâtre stops.",
+    "Get off at Cirque or Théâtre in Geneva. The club entrance is on Rue Bovy-Lysberg.",
     "Visiting on a public holiday? Give reception a call to check opening hours.",
   ],
   application: [

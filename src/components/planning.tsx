@@ -249,9 +249,9 @@ const drafts: Record<string, string> = {
     "I’d like some help choosing a coach. Could we discuss the options?",
   ),
 };
-export function Trial() {
+export function Trial({ dedicated = false }: { dedicated?: boolean }) {
   const draft = useEnquiryDraft();
-  const [trial, setTrial] = useState(false);
+  const [trial, setTrial] = useState(dedicated);
   const [topic, setTopic] = useState("");
   const reasons = [
     ["", t("Autre demande", "Other enquiry")],
@@ -267,7 +267,7 @@ export function Trial() {
     function read() {
       const query = new URLSearchParams(location.search);
       setTrial(
-        location.hash === "#essai" || (!location.hash && query.has("seance")),
+        dedicated || location.hash === "#essai" || (!location.hash && query.has("seance")),
       );
       const slug = query.get("sujet") || "";
       setTopic(Object.hasOwn(drafts, slug) ? slug : "");
@@ -275,7 +275,7 @@ export function Trial() {
     read();
     window.addEventListener("hashchange", read);
     return () => window.removeEventListener("hashchange", read);
-  }, []);
+  }, [dedicated]);
 
   const { sessions, now, interrupted, data } = useFeed();
   const [choice, select] = useState("");
@@ -306,12 +306,12 @@ export function Trial() {
       <section id="essai" className="trial">
         <div>
           <h2>
-            {trial
+            {dedicated ? t("Votre séance", "Your class") : trial
               ? t("Essayer un cours", "Try a class")
               : t("Écrire à la réception", "Contact reception")}
           </h2>
           <p>
-            {trial
+            {dedicated ? t("Cette demande ne réserve pas de place. Vous pouvez aussi nous appeler pour connaître le tarif.", "This request does not reserve a place. You can also call us for the fee.") : trial
               ? t(
                   "La réception vous confirme la possibilité d’un essai et son tarif.",
                   "Reception will confirm availability and the trial fee.",
@@ -343,7 +343,7 @@ export function Trial() {
           </p>
           <a
             className="line switchEnquiry"
-            href={trial ? "#message" : "#essai"}
+            href={trial ? path("contact") + "#message" : path("essai")}
           >
             {trial
               ? t("Poser une autre question", "Ask another question")
@@ -721,8 +721,8 @@ export function Planning({
           {filter.off && (
             <p className="updated">
               {t(
-                "Plages Off Peak indicatives, séance entière comprise. Vérifiez votre accès dans l’app.",
-                "These classes fall entirely within typical Off Peak hours. Check your access in the app.",
+                "En semaine, toute la séance doit tenir dans une plage Off Peak. Le week-end, vérifiez votre accès au club avec la réception, même si l’app accepte la réservation.",
+                "On weekdays the whole class must fit within Off Peak hours. For weekends, check club access with reception even if the app accepts your booking.",
               )}{" "}
               <a className="line" href={path("abonnements")}>
                 {t("Horaires de l’abonnement", "Membership hours")}
@@ -776,8 +776,8 @@ export function Planning({
             <strong>{date.format(new Date(visible[0].start))}</strong>
             <span>
               {t(
-                "« Réserver » ouvre une liste de cours. Choisissez votre séance et confirmez.",
-                "“Book” opens a list of classes. Select your session and confirm.",
+                "Le planning reste ouvert. Dans le nouvel onglet, sélectionnez votre cours et confirmez.",
+                "This timetable stays open. Select your class in the new tab and confirm.",
               )}
             </span>
           </div>
@@ -881,13 +881,20 @@ export function Planning({
                 <a
                   className="bookClass"
                   href={bookingSelection(s)}
+                  target="_blank"
+                  rel="noopener"
+                  onClick={event => {
+                    const row = event.currentTarget.closest("li");
+                    row?.closest("ul")?.querySelector("[data-chosen]")?.removeAttribute("data-chosen");
+                    row?.setAttribute("data-chosen", "");
+                  }}
                   aria-label={
                     t("Réserver", "Book") +
                     " · " +
                     sessionLabel(s) +
                     t(
-                      " · choisir le créneau dans l’espace membre",
-                      " · choose the time in the member area",
+                      " · choisir le créneau dans l’espace membre, nouvel onglet",
+                      " · choose the time in the member area, new tab",
                     )
                   }
                 >
@@ -896,7 +903,7 @@ export function Planning({
                 <a
                   className="tryClass"
                   href={
-                    path("contact") +
+                    path("essai") +
                     "?seance=" +
                     encodeURIComponent(sessionId(s)) +
                     "#essai"

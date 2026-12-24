@@ -21,6 +21,7 @@ const names: Record<string, string> = {
   application: "Application L’Usine Genève | Planning et réservations",
   visite: "Visiter le club de sport | L’Usine Genève",
   "le-club": "Salle de sport à Genève | Les espaces de L’Usine",
+  essai: "Essayer un cours collectif à Genève | L’Usine",
   contact: "Accès et horaires | L’Usine Genève",
   faq: "Questions fréquentes | L’Usine Genève",
   coaching: "Coaching sportif à Genève | L’Usine",
@@ -77,6 +78,7 @@ const descriptions: Record<string, string> = {
     "Pour visiter L’Usine à Genève, proposez votre heure habituelle d’entraînement. Vous verrez la place disponible en salle et l’ambiance du club.",
   planning:
     "Consultez les cours de L’Usine à Genève par jour et par discipline, puis réservez votre séance dans l’application ou dans votre espace membre web.",
+  essai: "Envie d’essayer le Bike, le yoga ou le Pilates sur tapis à Genève ? Sélectionnez une séance à L’Usine et demandez son tarif à la réception.",
   contact:
     "Retrouvez les horaires de L’Usine à Genève, le numéro de la réception et les accès au club rue Bovy-Lysberg depuis les arrêts Cirque et Théâtre.",
   application:

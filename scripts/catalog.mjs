@@ -63,6 +63,7 @@ for (const lang of ["fr", "en"]) {
   catalog[lang] = {
     closed: closedDays,
     contact: link(lang, "contact"),
+    trial: link(lang, "essai"),
     planning: link(lang, "planning"),
     courses,
   };
@@ -77,7 +78,7 @@ for (const file of ["public-activities.json", "public-first-names.json"])
 const canonicals = new Set();
 const dates = new Map();
 // Editorial revisions in this release only. Never use the build clock.
-for (const id of ["", "planning", "cours", "cours/reformer", "abonnements", "contact", "visite", "faq", "journal"]) {
+for (const id of ["", "planning", "cours", "cours/reformer", "abonnements", "contact", "essai", "visite", "faq", "journal"]) {
   for (const lang of ["fr", "en"]) dates.set(link(lang, id), "2026-12-24");
 }
 for (const { slug, published, revised } of articles) {
@@ -142,7 +143,7 @@ if (canonicals.size) {
   const days = { Monday:"lundi", Tuesday:"mardi", Wednesday:"mercredi", Thursday:"jeudi", Friday:"vendredi", Saturday:"samedi", Sunday:"dimanche" };
   const pages = ["le-club", "contact", "abonnements", "conditions-generales",
     "planning", "cours", ...Object.keys(routes).filter(id => id.startsWith("cours/")), "coaching", "bien-etre", "agenda",
-    "application", "visite", "faq", "journal"];
+    "application", "essai", "visite", "faq", "journal"];
   const lines = [
     "# " + gym.alternateName,
     "", "> " + gym.description, "",

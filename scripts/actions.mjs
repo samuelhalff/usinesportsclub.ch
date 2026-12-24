@@ -6,10 +6,10 @@ const base = process.env.BASE || "http://127.0.0.1:4781";
 const dir = "docs/revue/" + (process.argv[2] || "CTA");
 mkdirSync(dir, { recursive: true });
 const paths = {
-  "cours/": ["planning/", "contact/#essai"],
+  "cours/": ["planning/", "essai/"],
   "": ["cours/", "visite/"],
   "le-club/": ["visite/"],
-  "planning/": ["contact/#essai"],
+  "planning/": ["essai/"],
 };
 for (const engine of [chromium, webkit]) {
   const browser = await engine.launch();
@@ -51,7 +51,7 @@ for (const engine of [chromium, webkit]) {
               .screenshot({ path: dir + "/cours-" + width + ".png" });
           if (width < 700) await buttons.last().tap();
           else await buttons.last().click();
-          await p.waitForURL("**/fr/contact/#essai", { timeout: 4000 });
+          await p.waitForURL("**/fr/essai/", { timeout: 4000 });
           const pick = p.locator("#essai [role=combobox]");
           await choose(pick, 1);
           const mail = new URL(

@@ -652,3 +652,15 @@ header aside > a.cta:not([href^="tel:"]):hover {
     font-size: 0.8125rem;
   }
 }
+
+.trialPage { margin-top: var(--lead); }
+.trialPage h1 { margin-block: .45em; }
+.trialPage .trial { margin-top: clamp(1.5rem, 4vw, 4rem); }
+.trialDetails { max-width: 62ch; margin-block: var(--section); }
+.trialDetails p { line-height: 1.55; margin: 1rem 0; }
+.schedule li[data-chosen], .schedule li:target {
+  background: color-mix(in srgb, var(--brass) 8%, transparent);
+  outline: 1px solid var(--control);
+  outline-offset: 3px;
+  border-radius: 8px;
+}

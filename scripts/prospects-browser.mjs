@@ -93,7 +93,7 @@ try {
       assert.equal(messages.at(-1).topic, topic);
     }
     await page.clock.setFixedTime(new Date("2026-12-07T08:00:00Z"));
-    await page.goto(url + "#essai");
+    await page.goto(new URL("/" + locale + "/" + (locale === "fr" ? "essai" : routes.essai) + "/", url).href);
     const select = page.locator("#essai [role=combobox]");
     const pick = async name => {
       await select.click();

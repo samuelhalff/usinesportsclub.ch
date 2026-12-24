@@ -215,6 +215,24 @@ export function Interior({ p }: { p: Page }) {
   const spa = slug === "bien-etre",
     list = slug === "cours",
     parent = slug.includes("/") ? get(slug.split("/")[0]) : null;
+  if (slug === "essai") return (
+    <>
+      <Nav slug={slug} />
+      <main id="decouvrir" data-page={slug} className="trialPage">
+        <a className="crumb" href={path("planning")}><Arrow direction="back" size={16} /> {t("Planning des cours", "Class timetable")}</a>
+        <h1>{name}</h1>
+        <p className="courseLead" data-edit="intro/essai" suppressHydrationWarning>{p.intro}</p>
+        <Trial dedicated />
+        <section className="trialDetails">
+          <h2>{t("Avant de venir", "Before you visit")}</h2>
+          <p>{t("Attendez la confirmation de la réception avant de vous déplacer. Si le cours commence dans moins de 24 heures, appelez directement le club.", "Wait for confirmation from reception before travelling. If the class starts within 24 hours, call the club directly.")}</p>
+          <p>{t("Pour le Pilates sur machine, les séances se font seul ou à deux, sur rendez-vous.", "Reformer Pilates is available by appointment, one-to-one or in pairs.")}{" "}<a className="line" href={path("cours/reformer")}>{t("Le studio Reformer", "Reformer studio")}</a></p>
+          <a className="line" href={path("contact")}>{club.street}, {club.city}</a>
+        </section>
+      </main>
+      <Foot p={p} />
+    </>
+  );
   if (slug === "agenda") return (
     <>
       <Nav slug={slug} />
@@ -296,8 +314,7 @@ export function Interior({ p }: { p: Page }) {
           <AppLinks compact storesOnly />
           <ActionRow
             title={t("Votre premier cours ?", "Your first class?")}
-            slug="contact"
-            fragment="essai"
+            slug="essai"
             text={t("Demander un essai", "Request a trial")}
             showPhone
           />
@@ -336,7 +353,7 @@ export function Interior({ p }: { p: Page }) {
               )}
             </p>
             <p className="courseLead">
-              <a className="line" href={path("contact") + "#essai"}>{t("Demander un essai", "Request a trial")}</a>
+              <a className="line" href={path("essai")}>{t("Demander un essai", "Request a trial")}</a>
               {" · "}{t("La réception vous confirme la place et le tarif avant votre venue.", "Reception will confirm availability and the trial fee before you come in.")}
             </p>
             <h2 className="visuallyHidden">
@@ -347,8 +364,7 @@ export function Interior({ p }: { p: Page }) {
             </Filters>
             <ActionRow
               title={t("Envie d’essayer un cours ?", "Want to try a class?")}
-              slug="contact"
-              fragment="essai"
+              slug="essai"
               text={t("Demander un essai", "Request a trial")}
               showPhone
             />

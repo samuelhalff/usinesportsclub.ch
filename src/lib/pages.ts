@@ -105,6 +105,7 @@ export const courses = [
   ),
 ];
 export const pages: Page[] = [
+  page("essai", "Essayer un cours à Genève", "cycling", "Choisissez un cours et une date ou demandez conseil à la réception. L’équipe vous indique le prix et les places disponibles avant que vous décidiez.", "", ["cours", "planning", "visite"]),
   page("agenda", "Agenda du club", "groupe", "Retrouvez ici les dates des ateliers, des sorties et des rencontres de L’Usine à Genève. Pour les cours réguliers, consultez le planning.", "", ["planning","contact"]),
   ...editorial.map(({ slug, fr, pic, related, published, revised }) => ({
     ...page(slug, fr[0], pic, fr[1], fr[2], related ? [related] : []), published, revised
@@ -233,7 +234,7 @@ export const pages: Page[] = [
     "contact",
     "Accès et horaires",
     "comptoir",
-    "L’entrée du club se trouve rue Bovy-Lysberg 3–5, à Genève, près des arrêts Cirque et Théâtre.",
+    "À Genève, descendez à Cirque ou à Théâtre. L’entrée du club donne sur la rue Bovy-Lysberg.",
     "Vous venez un jour férié ? Appelez la réception pour vérifier les horaires.",
     ["visite", "faq"],
   ),

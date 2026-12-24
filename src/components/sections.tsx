@@ -321,7 +321,7 @@ export function AppLinks({
       <a className="cta memberAccess" href={club.book}>
         {t("Espace membre", "Member area")}
       </a>
-      <a className="cta guestAccess" href={path("contact") + "#essai"}>
+      <a className="cta guestAccess" href={path("essai")}>
         {t("Essayer un cours", "Try a class")}
       </a>
       {stores}
@@ -431,7 +431,7 @@ export function Home() {
         <div data-next-event="" suppressHydrationWarning dangerouslySetInnerHTML={{__html:""}} />
         <Planning short />
         <p className="courseLead">
-          <a className="line" href={path("contact") + "#essai"}>{t("Demander un essai", "Request a trial")}</a>
+          <a className="line" href={path("essai")}>{t("Demander un essai", "Request a trial")}</a>
           {" · "}{t("La réception confirme le tarif et les places disponibles.", "Reception confirms fees and availability.")}
         </p>
         <HomePanel k="le-club" />
