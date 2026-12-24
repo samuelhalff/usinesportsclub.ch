@@ -319,7 +319,7 @@ main
     gap: 7px;
   }
 }
-@media (max-width: 355px) {
+@media (max-width: 374px) {
   .choices.days > div {
     grid-template-columns: repeat(4, 1fr);
   }
