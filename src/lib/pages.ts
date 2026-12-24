@@ -105,6 +105,7 @@ export const courses = [
   ),
 ];
 export const pages: Page[] = [
+  page("agenda", "Agenda du club", "groupe", "Retrouvez ici les dates des ateliers, des sorties et des rencontres de L’Usine à Genève. Pour les cours réguliers, consultez le planning.", "", ["planning","contact"]),
   ...editorial.map(({ slug, fr, pic, related, published, revised }) => ({
     ...page(slug, fr[0], pic, fr[1], fr[2], related ? [related] : []), published, revised
   })),

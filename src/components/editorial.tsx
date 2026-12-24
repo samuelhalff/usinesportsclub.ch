@@ -14,7 +14,7 @@ const stories = catalog
   .map((s) => get(s.slug));
 const read = (file: string) =>
   readFileSync("src/editorial/" + locale + "/" + file, "utf8");
-function Copy({ html }: { html: string }) {
+function Copy({ html, article }: { html: string; article?: string }) {
   // Only versioned, pre-sanitised HTML from the club archive. No runtime CMS input.
   const text = html
     .replaceAll("{{spaWeek}}", club.spaWeek.join("–"))
@@ -28,7 +28,10 @@ function Copy({ html }: { html: string }) {
         t("Tableau à défilement horizontal", "Horizontally scrollable table") +
         '">',
     );
-  return <div className="reading" dangerouslySetInnerHTML={{ __html: text }} />;
+  let paragraph = 0;
+  const marked = article ? text.replace(/<p>([^<]{4,480})<\/p>/gu, (_, value) =>
+    '<p data-edit="article/' + article + '/' + (++paragraph) + '">' + value + '</p>') : text;
+  return <div className="reading" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: marked }} />;
 }
 function StoryLink({ item, lead = false }: { item: Page; lead?: boolean }) {
   return (
@@ -56,7 +59,7 @@ function Journal() {
     <div className="journalPage">
       <div className="journalTitle">
         <h1>Journal</h1>
-        <span>{t("Les lectures de L’Usine", "Stories from L’Usine")}</span>
+        <a className="line" href={path("agenda")}>{t("Agenda du club", "Club events")}</a>
       </div>
       <StoryLink item={stories[0]} lead />
       <div className="spread">
@@ -82,7 +85,7 @@ function Partners({ p }: { p: Page }) {
         <div>
           <small>{t("Avantages membres", "Member benefits")}</small>
           <h1>{p.name}</h1>
-          <p>
+          <p data-edit="intro/partenaires" suppressHydrationWarning>
             {t(
               "Une soirée au théâtre, une table en ville ou une escapade près du lac. Retrouvez les offres réservées aux membres de L’Usine et les contacts pour en profiter.",
               "A night at the theatre, a table in town or a lakeside getaway. Explore offers for L’Usine members and find out who to contact.",
@@ -145,7 +148,7 @@ export function Editorial({ p }: { p: Page }) {
             <br />
           </>}
           {t("Mis à jour le ", "Updated ")}
-          <time dateTime={p.revised}>
+          <time dateTime={p.revised} data-revised={p.slug} suppressHydrationWarning>
             {new Intl.DateTimeFormat(en ? "en-GB" : "fr-CH", {
               dateStyle: "long",
               timeZone: "Europe/Zurich",
@@ -156,7 +159,7 @@ export function Editorial({ p }: { p: Page }) {
       <div className="storyImage">
         <Photo id={p.pic} hero />
       </div>
-      <Copy html={read(p.slug.split("/")[1] + ".html")} />
+      <Copy article={p.slug.split("/")[1]} html={read(p.slug.split("/")[1] + ".html")} />
       <div className="readOn">
         <CTA href={path(related.slug)} label={related.name} />
         <a href={path("journal")}>{t("Tous les articles", "All stories")}</a>

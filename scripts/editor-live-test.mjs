@@ -42,7 +42,7 @@ try {
   assert.equal((await fetch(origin, { method: "POST" })).status, 401);
   const nonce = randomUUID();
   await call("lire", {}, 0, 401);
-  const first = await call("lire", {}, 7, 200, nonce);
+  const first = await call("lire", { page: "faq" }, 7, 200, nonce);
   await call("lire", {}, 7, 409, nonce);
   const version = first.version;
   const cible = base.faq[0];
@@ -69,29 +69,80 @@ try {
   const other = await call("preparer", { ...edit, en: "Another sample" });
   assert.equal((await call("lire", {}, 8)).brouillons.length, 0);
   await call("publier", { brouillon }, 8, 409);
-  assert.equal((await call("lire")).contenu[cible].fr, first.contenu[cible].fr);
+  assert.equal(
+    (await call("lire", { page: "faq" })).contenu[cible].fr,
+    first.contenu[cible].fr,
+  );
   assert.ok(
     (await call("comparer", { brouillon })).lignes[0].includes(edit.fr),
   );
   await call("publier", { brouillon });
   await call("publier", { brouillon: other.brouillon }, 7, 409);
   app = editor({ dir, secret, root, base });
-  assert.equal((await call("lire")).contenu[cible].en, edit.en);
+  assert.equal(
+    (await call("lire", { page: "faq" })).contenu[cible].en,
+    edit.en,
+  );
   async function publish(fields) {
     const { version } = await call("lire");
     const draft = await call("preparer", { version, ...fields });
     await call("publier", { brouillon: draft.brouillon });
   }
-  const date = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
+  let date,
+    days = 30;
+  do {
+    date = new Date(Date.now() + days++ * 86400000).toISOString().slice(0, 10);
+  } while (base.closed.includes(date));
   await publish({ cible: "horaire/" + date, debut: "09:15", fin: "17:15" });
-  await publish({
-    cible: "annonce",
+  const meeting = {
+    cible: "evenement/atelier-test",
+    titre_fr: "Atelier de mobilité",
+    titre_en: "Mobility workshop",
+    fr: "Retrouvez les coachs dans le studio.",
+    en: "Meet the coaches in the studio.",
+    debut: date + "T10:00:00Z",
+    fin: date + "T11:30:00Z",
+    lieu: "L’Usine, Genève",
+  };
+  const news = {
+    cible: "annonce/atelier-test",
     fr: "Information ponctuelle",
     en: "Temporary update",
     format: "popup",
     debut: new Date(Date.now() - 10000).toISOString().replace(/\.\d+Z/, "Z"),
     fin: new Date(Date.now() + 600000).toISOString().replace(/\.\d+Z/, "Z"),
-  });
+  };
+  const block = {
+    cible: "bloc/contact/accueil",
+    fr: "Retrouvez notre équipe à la réception.",
+    en: "Meet our team at reception.",
+    titre_fr: "Une question ?",
+    titre_en: "Any questions?",
+  };
+  const v = (await call("lire")).version;
+  for (const bad of [
+    { ...meeting, fin: meeting.debut },
+    { ...block, cible: "bloc/conditions-generales/test" },
+    { ...news, fr: "Prix 100 francs" },
+    { ...block, cible: "prix/FP" },
+  ])
+    await call("preparer", { version: v, modifications: [news, bad] }, 7, 422);
+  const story = {
+    cible: "article/reformer/1",
+    fr: "Une séance sur la machine.",
+    en: "A session on the machine.",
+  };
+  await publish({ modifications: [meeting, news, block, story] });
+  assert.equal(
+    (await call("lire", { page: "agenda" })).contenu[meeting.cible].fr,
+    meeting.fr,
+  );
+  await call(
+    "preparer",
+    { version: (await call("lire")).version, ...news, cible: "annonce/test2" },
+    7,
+    422,
+  );
   for (const lang of ["fr", "en"]) {
     const page = await browser.newPage({
       viewport: { width: 375, height: 720 },
@@ -116,7 +167,13 @@ try {
       return route.fulfill({ path: file }).catch(() => route.abort());
     });
     await page.goto("https://www.usinesportsclub.ch/" + lang + "/faq/");
+    assert.ok(
+      (await page.locator("dialog.siteNews a").getAttribute("href")).endsWith(
+        "#atelier-test",
+      ),
+    );
     await page.locator("dialog.siteNews button").click();
+    await publish({ cible: news.cible, fr: "Information corrigée " + lang });
     await page.reload();
     await page.waitForLoadState("networkidle");
     assert.equal(await page.locator(".siteNews").count(), 0);
@@ -143,15 +200,66 @@ try {
         .specialOpeningHoursSpecification.at(-1).closes,
       "17:15",
     );
+    const url = "https://www.usinesportsclub.ch/" + lang + "/";
+    await page.goto(url + (lang === "fr" ? "agenda/" : "events/"));
+    await page.waitForLoadState("networkidle");
+    assert.equal(await page.locator(".siteNews").count(), 0);
+    assert.equal(
+      await page.locator("[data-agenda] article h3").textContent(),
+      meeting["titre_" + lang],
+    );
+    const file = decodeURIComponent(
+      await page.locator("[download]").first().getAttribute("href"),
+    );
+    assert(
+      file.includes("BEGIN:VEVENT") &&
+        file.includes("SUMMARY:" + meeting["titre_" + lang]),
+    );
+    assert.equal(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth > innerWidth,
+      ),
+      false,
+    );
+    assert.equal(
+      JSON.parse(
+        await page.locator('script[type="application/ld+json"]').textContent(),
+      )["@graph"].at(-1).name,
+      meeting["titre_" + lang],
+    );
+    await page.goto(url + "contact/");
+    assert.equal(
+      await page.locator("[data-club-blocks] h2").textContent(),
+      block["titre_" + lang],
+    );
+    await page.goto(url + "journal/reformer/");
+    await page.waitForLoadState("networkidle");
+    assert.equal(
+      await page.locator('[data-edit="article/reformer/1"]').textContent(),
+      story[lang],
+    );
+    await page.goto(url);
+    assert.equal(
+      await page.locator("[data-next-event] strong").textContent(),
+      meeting["titre_" + lang],
+    );
     assert.deepEqual(errors, []);
     await page.close();
   }
+  await publish({ cible: meeting.cible, retirer: true });
+  assert.equal(
+    (await call("lire", { page: "agenda" })).contenu[meeting.cible],
+    undefined,
+  );
   const restore = await call("restaurer", {
     version: (await call("lire")).version,
     restaurer: first.historique[0].version,
   });
   await call("publier", { brouillon: restore.brouillon });
-  assert.deepEqual((await call("lire")).contenu, first.contenu);
+  assert.deepEqual(
+    (await call("lire", { page: "faq" })).contenu,
+    first.contenu,
+  );
   console.log(
     "Édition · signature, rejeu, isolation, validation, conflit, persistance, restauration, popup mobile, horaires et FAQ FR/EN + JSON-LD vérifiés",
   );

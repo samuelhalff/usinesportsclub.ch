@@ -7,6 +7,7 @@ import { club, address, indexable, path, tel } from "./club";
 import { get, type Page } from "./pages";
 import { qualifications, faq, coaches } from "./guide";
 const names: Record<string, string> = {
+  agenda: "Agenda du club et ateliers | L’Usine Genève",
   "cours/force": "Cours de renforcement musculaire à Genève | L’Usine",
   "cours/cycling": "Cours de cycling à Genève | Bike à L’Usine",
   "cours/danse": "Cours de danse à Genève | L’Usine",
@@ -31,6 +32,7 @@ const names: Record<string, string> = {
   equipe: "Coachs sportifs et professeurs | L’Usine Genève",
 };
 const descriptions: Record<string, string> = {
+  agenda: "Retrouvez les prochains ateliers et sorties de L’Usine à Genève. Consultez les horaires, les lieux de rendez-vous et les détails pratiques.",
   abonnements:
     "Comparez les formules Full Peak et Off Peak selon vos horaires et la durée souhaitée, puis demandez un tarif à la réception de L’Usine à Genève.",
   "le-club":
@@ -352,6 +354,7 @@ export function schema(p?: Page) {
                     "equipe",
                     "coaching",
                     "journal",
+                    "agenda",
                     "partenaires",
                   ].includes(p.slug)
                 ? "CollectionPage"

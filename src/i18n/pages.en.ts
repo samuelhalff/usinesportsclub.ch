@@ -8,6 +8,7 @@ type Copy = [name: string, intro: string, detail?: string];
 
 // The French catalogue owns routes, images, categories and related links.
 const copy: Record<string, Copy> = {
+  agenda: ["Club events", "Find upcoming workshops, outings and get-togethers at L’Usine in Geneva. For regular group classes, see the timetable."],
   ...Object.fromEntries(editorial.map(({ slug, en }) => [slug, en as Copy])),
   abonnements: [
     "Memberships",

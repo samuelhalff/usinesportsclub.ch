@@ -7,6 +7,7 @@ export const english: Record<string, [title: string, description: string]> = {
       [en[0] + " | L’Usine Geneva", en[1]] as [string, string],
     ]),
   ),
+  agenda: ["Club events and workshops | L’Usine Geneva", "Find dates, meeting points and practical details for workshops and outings organised by L’Usine Sports Club in Geneva. Add a date to your calendar."],
   "": [
     "L’Usine Sports Club Geneva | Gym, personal training and spa",
     "Just around the corner from Geneva’s Grand Théâtre, L’Usine is a gym in a former bank. The sauna and steam room sit under the old vaulted ceilings.",

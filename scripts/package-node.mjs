@@ -34,7 +34,15 @@ assert.equal(
   leads,
   official && read("en/contact/index.html").includes('action="/api/contact"'),
 );
-const editor = { texts: {}, faq: [], closed: [], questions: {} };
+const editor = {
+  texts: {},
+  faq: [],
+  closed: [],
+  questions: {},
+  pages: Object.keys(routes)
+    .filter((k) => !["conditions-generales", "mentions-legales"].includes(k))
+    .map((k) => k || "accueil"),
+};
 const questions = [];
 for (const l of ["fr", "en"]) {
   const graph = JSON.parse(
@@ -78,12 +86,14 @@ for (const id of Object.keys(routes)) {
       url,
     );
     for (const [, id, encoded] of read(url + "index.html").matchAll(
-      /<p data-edit="([^"]+)">([^<]+)<\/p>/g,
+      /<p [^>]*data-edit="([^"]+)">([^<]+)<\/p>/g,
     )) {
+      const pageKey = id.split("/").slice(1).join("/");
       if (
-        !/^(faq\/\d+|accueil\/club|intro\/(le-club|coaching|bien-etre|contact|visite|cours|application|equipe|planning|faq))$/.test(
-          id,
-        )
+        !/^faq\/\d+$/.test(id) && !/^article\/[a-z0-9-]+\/\d+$/.test(id) &&
+        !/^(coach|formation)\/[a-z0-9-]+$/.test(id) &&
+        id !== "accueil/club" &&
+        (!/^(intro|detail)\//.test(id) || !editor.pages.includes(pageKey))
       )
         continue;
       const k = id.startsWith("faq/") ? editor.faq[Number(id.slice(4))] : id;
@@ -107,11 +117,13 @@ assert(
   editor.faq.length > 0 &&
     editor.faq.every((k) => editor.texts[k]?.fr && editor.texts[k]?.en),
 );
-for (const pair of Object.values(editor.texts)) assert(pair.fr && pair.en);
+for (const [key, pair] of Object.entries(editor.texts))
+  assert(pair.fr && pair.en, key);
 mkdirSync(dir);
 for (const file of [
   "server.mjs",
   "editor.mjs",
+  "agenda.mjs",
   "prospects.mjs",
   "package.json",
   "package-lock.json",

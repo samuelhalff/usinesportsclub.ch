@@ -212,6 +212,7 @@ export function Hours() {
 export function Foot({ p }: { p?: Page }) {
   return (
     <>
+      {!(["mentions-legales","conditions-generales"].includes(p?.slug??"")) && <div data-club-blocks={p?.slug||"accueil"} suppressHydrationWarning dangerouslySetInnerHTML={{__html:""}}/>}
       <footer>
         <div>
           <a href={path()}>
@@ -420,6 +421,7 @@ export function Home() {
             {t("Planning des cours", "Class timetable")}
           </a>
         </div>
+        <div data-next-event="" suppressHydrationWarning dangerouslySetInnerHTML={{__html:""}} />
         <Planning short />
         <HomePanel k="le-club" />
         <section

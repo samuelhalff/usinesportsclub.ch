@@ -180,8 +180,8 @@ function Extra({ slug }: { slug: string }) {
               <Photo id={"coach-" + pic} alt={name} />
               <div className="bio">
                 <h2>{name}</h2>
-                <p>{role}</p>
-                {qualifications[pic] && <p>{qualifications[pic]}</p>}
+                <p data-edit={"coach/"+pic} suppressHydrationWarning>{role}</p>
+                {qualifications[pic] && <p data-edit={"formation/"+pic} suppressHydrationWarning>{qualifications[pic]}</p>}
                 <p>{langs}</p>
                 <a href={path(link)} className="line">
                   {get(link).name}
@@ -215,6 +215,25 @@ export function Interior({ p }: { p: Page }) {
   const spa = slug === "bien-etre",
     list = slug === "cours",
     parent = slug.includes("/") ? get(slug.split("/")[0]) : null;
+  if (slug === "agenda") return (
+    <>
+      <Nav slug={slug} />
+      <main id="decouvrir" data-page="agenda" className="clubAgenda">
+        <div className="partnerIntro">
+          <div>
+            <small>{t("L’Usine · Genève", "L’Usine · Geneva")}</small>
+            <h1>{name}</h1>
+            <p data-edit="intro/agenda" suppressHydrationWarning>{p.intro}</p>
+            <a className="line" href={path("planning")}>{t("Planning des cours", "Class timetable")}</a>
+          </div>
+          <div className="storyImage"><Photo id="groupe" hero /></div>
+        </div>
+        <section aria-label={t("Prochains événements", "Upcoming events")} data-agenda="" suppressHydrationWarning dangerouslySetInnerHTML={{__html:t("<p>Aucune nouvelle date pour le moment. Pour proposer une sortie ou un atelier, écrivez à la réception.</p>", "<p>There are no upcoming dates at the moment. To suggest an outing or a workshop, contact reception.</p>")}} />
+        <CTA href={path("contact")+"#message"} label={t("Contacter la réception","Contact reception")} />
+      </main>
+      <Foot p={p}/>
+    </>
+  );
   if (slug === "planning")
     return (
       <>
@@ -226,6 +245,7 @@ export function Interior({ p }: { p: Page }) {
               <AppLinks compact />
             </div>
           </div>
+          <a className="line" href={path("agenda")}>{t("Agenda du club","Club events")}</a>
           <div className="weekView">
             <Planning />
             <section
@@ -305,7 +325,7 @@ export function Interior({ p }: { p: Page }) {
               slug="planning"
               text={t("Voir le planning", "View timetable")}
             />
-            <p className="courseLead">
+            <p className="courseLead" data-edit="intro/cours" suppressHydrationWarning>
               {t(
                 "Sur le planning, « Bike » désigne le cycling. Pour le Pilates, vous avez le choix entre un cours collectif sur tapis et une séance sur Reformer, seul ou à deux.",
                 "Look for “Bike” on the timetable for indoor cycling. For Pilates, join a mat class or book a Reformer session on your own or with a friend.",
@@ -344,7 +364,7 @@ export function Interior({ p }: { p: Page }) {
                   </>
                 )}
                 <p data-edit={"intro/"+p.slug} suppressHydrationWarning>{p.intro}</p>
-                {p.detail && <p>{p.detail}</p>}
+                {p.detail && <p data-edit={"detail/"+p.slug} suppressHydrationWarning>{p.detail}</p>}
                 {app && <a className="line" href={club.appPrivacy}>{t("Confidentialité de l’app","App privacy policy")} <Arrow direction="external" size={16}/></a>}
 
                 {visit || reformer ? (
@@ -550,7 +570,7 @@ function ClubTour({ p }: { p: Page }) {
           <br />
           {t("rue Bovy-Lysberg.", "on Rue Bovy-Lysberg.")}
         </h2>
-        <p>{p.detail}</p>
+        <p data-edit={"detail/"+p.slug} suppressHydrationWarning>{p.detail}</p>
       </div>
       <section className="tour" id="espaces">
         {[

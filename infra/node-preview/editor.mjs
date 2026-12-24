@@ -1,3 +1,4 @@
+import { renderAgenda } from "./agenda.mjs";
 import {
   createHash,
   createHmac,
@@ -24,7 +25,9 @@ const plain = (x) =>
   typeof x === "string" &&
   x.trim().length >= 4 &&
   x.length <= 480 &&
-  !/[<>\p{Cc}\p{Cf}]|https?:|www\.|mailto:|\bCHF\b/iu.test(x);
+  !/[<>\p{Cc}\p{Cf}]|https?:|www\.|mailto:|\b(?:CHF|francs?)\b|\d[.]–|\d[.]-/iu.test(
+    x,
+  );
 const validDate = (x) =>
   /^\d{4}-\d\d-\d\d$/.test(x) &&
   Number.isFinite(Date.parse(x)) &&
@@ -40,16 +43,41 @@ const html = (x) =>
   x.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 const safe = (x) => JSON.stringify(x).replaceAll("<", "\\u003c");
 
+const notice = (k) => k === "annonce" || k.startsWith("annonce/");
+const slug = /^[a-z][a-z0-9-]{1,44}$/;
+function fields(k, base) {
+  if (k.startsWith("faq/")) return "faq";
+  if (k.startsWith("article/")) return "journal/" + k.split("/")[1];
+  if (/^(coach|formation)\//.test(k)) return "equipe";
+  if (k === "accueil/club") return "accueil";
+  if (k.startsWith("bloc/")) return k.slice(5, k.lastIndexOf("/"));
+  if (k.startsWith("evenement/")) return "agenda";
+  if (k.startsWith("horaire/")) return "horaires";
+  if (notice(k)) return "annonces";
+  return k.slice(k.indexOf("/") + 1);
+}
 function change(base, current, d, now) {
   const next = structuredClone(current);
-  const { cible: k, fr, en, debut, fin, format } = d;
-  check(typeof k === "string");
+  const { cible: k, debut, fin, format } = d;
+  check(typeof k === "string" && k.length <= 96);
   const hours = k.startsWith("horaire/");
-  check(Object.hasOwn(base.texts, k) || k === "annonce" || hours);
-  if (d.retirer) {
+  const event = k.startsWith("evenement/") && slug.test(k.slice(10));
+  const block =
+    k.startsWith("bloc/") &&
+    base.pages.includes(fields(k, base)) &&
+    slug.test(k.slice(k.lastIndexOf("/") + 1)) &&
+    k.split("/").length >= 3;
+  const announcement =
+    k === "annonce" || (k.startsWith("annonce/") && slug.test(k.slice(8)));
+  if (d.retirer === true) {
     check(Object.hasOwn(next, k));
     delete next[k];
-  } else if (hours) {
+    return next;
+  }
+  check(
+    Object.hasOwn(base.texts, k) || hours || event || block || announcement,
+  );
+  if (hours) {
     const date = k.slice(8);
     check(
       validDate(date) &&
@@ -60,27 +88,78 @@ function change(base, current, d, now) {
         debut < fin,
     );
     next[k] = { debut, fin };
-  } else {
-    check(plain(fr) && plain(en));
-    if (k === "annonce") {
-      check(
-        ["bandeau", "popup"].includes(format) && instant(debut) && instant(fin),
-      );
-      const duration = Date.parse(fin) - Date.parse(debut);
-      check(
-        duration > 0 &&
-          duration <= 31 * 86400000 &&
-          Date.parse(fin) > now &&
-          Math.max(fr.length, en.length) <= 280,
-      );
-      next[k] = { fr, en, format, debut, fin };
-    } else {
-      const old = next[k] ?? base.texts[k];
-      check(old.fr !== fr && old.en !== en);
-      next[k] = { fr, en };
+    return next;
+  }
+  const old = next[k] ?? base.texts[k];
+  const fr = d.fr ?? old?.fr,
+    en = d.en ?? old?.en;
+  check(plain(fr) && plain(en));
+  const value = { fr, en };
+  if (block || event) {
+    for (const field of ["titre_fr", "titre_en"]) {
+      const title = d[field] ?? old?.[field];
+      check(plain(title) && title.length <= 90);
+      value[field] = title;
     }
   }
+  if (event || announcement) {
+    const start = debut ?? old?.debut,
+      end = fin ?? old?.fin;
+    check(
+      instant(start) &&
+        instant(end) &&
+        Date.parse(end) > Date.parse(start) &&
+        Date.parse(end) > now,
+    );
+    Object.assign(value, { debut: start, fin: end });
+    if (event) {
+      const lieu = d.lieu ?? old?.lieu;
+      check(
+        plain(lieu) &&
+          lieu.length <= 120 &&
+          day.format(Date.parse(start)) === day.format(Date.parse(end)),
+      );
+      value.lieu = lieu;
+      value.modified = now;
+    } else {
+      value.format = format ?? old?.format;
+      check(
+        ["bandeau", "popup"].includes(value.format) &&
+          Math.max(fr.length, en.length) <= 280 &&
+          Date.parse(end) - Date.parse(start) <= 31 * 86400000,
+      );
+      value.id =
+        old && Date.parse(old.fin) > now ? (old.id ?? hash(old)) : randomUUID();
+    }
+  }
+  if (k.startsWith("article/")) {
+    check(fr !== old.fr || en !== old.en);
+    value.modified = day.format(now);
+    value.original = hash(base.texts[k]);
+  }
+  next[k] = value;
   return next;
+}
+function validateSet(changes, now) {
+  const announcements = Object.entries(changes)
+    .filter(([k, v]) => notice(k) && Date.parse(v.fin) > now)
+    .sort(([, a], [, b]) => Date.parse(a.debut) - Date.parse(b.debut));
+  for (let i = 1; i < announcements.length; i++)
+    check(
+      Date.parse(announcements[i - 1][1].fin) <=
+        Date.parse(announcements[i][1].debut),
+    );
+  check(announcements.length <= 12);
+}
+function prepare(base, current, d, now) {
+  const list = d.modifications ?? [d];
+  check(
+    Array.isArray(list) &&
+      list.length >= 1 &&
+      list.length <= 6 &&
+      new Set(list.map((x) => x?.cible)).size === list.length,
+  );
+  return list.reduce((out, item) => change(base, out, item, now), current);
 }
 function differences(base, before, after) {
   const lines = [];
@@ -136,7 +215,23 @@ export function editor({ dir, secret, root, base }) {
     for (const [n, t] of seen) if (t < now) seen.delete(n);
     check(!seen.has(nonce), 409);
     seen.set(nonce, time + 90000);
-    const cur = current(),
+    const active = (changes) =>
+      Object.fromEntries(
+        Object.entries(changes).filter(([k, v]) => {
+          if (k.startsWith("horaire/"))
+            return !base.closed.includes(k.slice(8));
+          if (k.startsWith("bloc/"))
+            return base.pages.includes(fields(k, base));
+          if (k.startsWith("article/"))
+            return base.texts[k] && v.original === hash(base.texts[k]);
+          return (
+            notice(k) ||
+            k.startsWith("evenement/") ||
+            Object.hasOwn(base.texts, k)
+          );
+        }),
+      );
+    const cur = { ...current(), changes: active(current().changes) },
       version = hash([cur.version, base]);
     const drafts = state.drafts.filter(
       (x) => x.expire > now && x.version === version,
@@ -146,14 +241,22 @@ export function editor({ dir, secret, root, base }) {
       titre: "Publier sur le site de L’Usine",
       lignes: differences(base, cur.changes, changes),
     });
-    if (action === "lire")
+    if (action === "lire") {
+      const pages = [...base.pages, "annonces", "horaires"];
+      const page = d.page;
+      check(!page || pages.includes(page));
+      const all = { ...base.texts, ...cur.changes };
       return {
+        pages,
+        cles: Object.keys(all).filter((k) => !page || fields(k, base) === page),
         version,
-        questions: base.questions,
-        contenu: { ...base.texts, ...cur.changes },
+        questions: page === "faq" ? base.questions : undefined,
+        contenu: Object.fromEntries(
+          Object.entries(all).filter(([k]) => fields(k, base) === page),
+        ),
         fermetures: base.closed,
         regles:
-          "Textes FR et EN de 4 à 480 caractères sans HTML, lien ni tarif. Annonce limitée à 280 caractères et 31 jours. Horaires ponctuels à Genève hors fermetures. Brouillon valable 24 h.",
+          "Relire avec page pour obtenir le texte. Clés stables en minuscules et tirets. Textes fr et en de 4 à 480 caractères sans HTML, lien ni tarif. Corriger une seule langue si nécessaire. Ajouter bloc/page/slug avec titre_fr, titre_en, fr, en. evenement/slug ajoute aussi lieu et debut/fin ISO avec fuseau, même jour à Genève. annonce/slug avec fr, en, format et dates ISO sans chevauchement. Une annonce et un événement de même clé sont liés. Une question se crée avec bloc/faq/slug. Retirer avec retirer=true. Annonce limitée à 280 caractères et 31 jours. Horaires ponctuels à Genève hors fermetures. Brouillon valable 24 h.",
         historique: state.versions.map(({ version, date }) => ({
           version,
           date,
@@ -163,13 +266,16 @@ export function editor({ dir, secret, root, base }) {
           ...compare(changes),
         })),
       };
+    }
     if (action === "preparer" || action === "restaurer") {
       check(d.version === version, 409);
+      const previous = state.versions.find((v) => v.version === d.restaurer);
       const changes =
         action === "restaurer"
-          ? state.versions.find((v) => v.version === d.restaurer)?.changes
-          : change(base, cur.changes, d, now);
+          ? previous && active(previous.changes)
+          : prepare(base, cur.changes, d, now);
       check(changes);
+      validateSet(changes, now);
       const summary = compare(changes);
       const brouillon = hash([actor, version, changes]);
       const draft = {
@@ -201,7 +307,13 @@ export function editor({ dir, secret, root, base }) {
       date: new Date(now).toISOString(),
       version: hash([draft.brouillon, nonce]),
     };
-    save({ versions: [...state.versions, item].slice(-30), drafts: [] });
+    save({
+      versions: [
+        state.versions[0],
+        ...[...state.versions.slice(1), item].slice(-29),
+      ],
+      drafts: [],
+    });
     return { publie: true, version: hash([item.version, base]) };
   }
   async function handle(req, res) {
@@ -214,7 +326,7 @@ export function editor({ dir, secret, root, base }) {
       let size = 0;
       for await (const c of req) {
         size += c.length;
-        check(size <= 8192, 413);
+        check(size <= 32768, 413);
         chunks.push(c);
       }
       const bytes = Buffer.concat(chunks);
@@ -235,11 +347,11 @@ export function editor({ dir, secret, root, base }) {
   }
   return {
     handle,
-    render: (text, route) => decorate(text, route, current().changes, base),
+    render: (text, route) => renderPublic(text, route, current().changes, base),
   };
 }
 
-function decorate(text, route, changes, base) {
+export function renderPublic(text, route, changes, base) {
   const lang = route.startsWith("/en/") ? "en" : "fr";
   const now = Date.now(),
     today = day.format(now);
@@ -251,22 +363,30 @@ function decorate(text, route, changes, base) {
         !base.closed.includes(k.slice(8)),
     )
     .sort(([a], [b]) => a.localeCompare(b));
-  const a = changes.annonce;
-  if (a && Date.parse(a.fin) > now) {
-    const info = {
-      id: hash(a),
+  text = renderAgenda(text, changes, lang, now, html);
+  const notices = Object.entries(changes)
+    .filter(([k, a]) => notice(k) && Date.parse(a.fin) > now)
+    .map(([k, a]) => ({
+      event:
+        k.startsWith("annonce/") &&
+        Date.parse(changes["evenement/" + k.slice(8)]?.fin) > now
+          ? k.slice(8)
+          : undefined,
+      id: a.id ?? hash(a),
       text: a[lang],
       format: a.format,
       start: Date.parse(a.debut),
       end: Date.parse(a.fin),
-    };
+    }))
+    .sort((a, b) => a.start - b.start);
+  if (notices.length)
     text = text.replace(
       'id="site-news"',
-      'id="site-news" data-news="' +
-        encodeURIComponent(JSON.stringify(info)) +
+      () =>
+        'id="site-news" data-news="' +
+        encodeURIComponent(JSON.stringify(notices)) +
         '"',
     );
-  }
   if (hours.length) {
     const date = new Intl.DateTimeFormat(lang === "fr" ? "fr-CH" : "en-GB", {
       dateStyle: "long",
@@ -293,21 +413,75 @@ function decorate(text, route, changes, base) {
   }
   const id = (k) => (k.startsWith("faq/") ? base.faq[Number(k.slice(4))] : k);
   text = text.replace(
-    /(<p data-edit="([^"]+)">)[^<]*(<\/p>)/g,
+    /(<p [^>]*data-edit="([^"]+)">)[^<]*(<\/p>)/g,
     (all, open, k, end) =>
-      changes[id(k)] ? open + html(changes[id(k)][lang]) + end : all,
+      changes[id(k)] &&
+      (!k.startsWith("article/") || changes[k].original === hash(base.texts[k]))
+        ? open + html(changes[id(k)][lang]) + end
+        : all,
   );
-  if (!hours.length && !route.endsWith("/faq/")) return text;
+  let revised;
+  if (route.includes("/journal/")) {
+    text = text.replace(
+      /<time dateTime="[^"]+" data-revised="([^"]+)">[^<]+<\/time>/i,
+      (whole, key) => {
+        revised = Object.entries(changes)
+          .filter(
+            ([k, v]) =>
+              k.startsWith("article/") &&
+              base.texts[k] &&
+              fields(k, base) === key &&
+              v.original === hash(base.texts[k]),
+          )
+          .map(([, v]) => v.modified)
+          .sort()
+          .at(-1);
+        if (!revised) return whole;
+        const label = new Intl.DateTimeFormat(
+          lang === "fr" ? "fr-CH" : "en-GB",
+          { dateStyle: "long", timeZone: "Europe/Zurich" },
+        ).format(new Date(revised + "T12:00Z"));
+        return (
+          '<time dateTime="' +
+          revised +
+          '" data-revised="' +
+          key +
+          '">' +
+          label +
+          "</time>"
+        );
+      },
+    );
+  }
+  if (!revised && !hours.length && !/\/(faq|equipe|team)\/$/.test(route))
+    return text;
   return text.replace(
     /(<script type="application\/ld\+json">)([^<]+)(<\/script>)/g,
     (_, start, json, end) => {
       const data = JSON.parse(json);
       for (const node of data["@graph"]) {
-        if (node["@type"] === "FAQPage")
+        if (revised && node.dateModified) node.dateModified = revised;
+        if (node["@type"] === "Person") {
+          const key = node["@id"].split("#").at(-1);
+          const role = changes["coach/" + key],
+            certificate = changes["formation/" + key];
+          if (role) node.description = role[lang];
+          if (certificate && node.hasCredential)
+            node.hasCredential.name = certificate[lang];
+        }
+        if (node["@type"] === "FAQPage") {
           node.mainEntity.forEach((q, i) => {
             const answer = changes[base.faq[i]];
             if (answer) q.acceptedAnswer.text = answer[lang];
           });
+          for (const [k, v] of Object.entries(changes))
+            if (k.startsWith("bloc/faq/"))
+              node.mainEntity.push({
+                "@type": "Question",
+                name: v["titre_" + lang],
+                acceptedAnswer: { "@type": "Answer", text: v[lang] },
+              });
+        }
         if (node["@type"] === "HealthClub")
           for (const [k, v] of hours)
             node.specialOpeningHoursSpecification.push({

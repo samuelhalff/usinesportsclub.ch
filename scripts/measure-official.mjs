@@ -66,7 +66,7 @@ for (const id of Object.keys(routes))
     assert(!s.includes('https://www.usinesportsclub.ch/contact"'), path);
   }
 console.log(
-  "84 pages indexables, canonicals, robots, sitemap, vérification Google, hôte secondaire bloqué",
+  Object.keys(routes).length * 2 + " pages indexables, canonicals, robots, sitemap, vérification Google, hôte secondaire bloqué",
 );
 for (const engine of [chromium, webkit]) {
   const browser = await engine.launch();

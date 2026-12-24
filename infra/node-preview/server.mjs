@@ -1,4 +1,4 @@
-import { editor } from "./editor.mjs";
+import { editor, renderPublic } from "./editor.mjs";
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { fileURLToPath } from "node:url";
@@ -14,7 +14,8 @@ if (!Number.isInteger(port) || port < 1 || port > 65535)
   throw Error("PORT invalide");
 const root = fileURLToPath(new URL("./site/", import.meta.url));
 process.env.PUBLIC_DIR = root;
-process.env.PUBLIC_MEMBERSHIP_PRICES = "0";
+process.env.PUBLIC_MEMBERSHIP_PRICES =
+  manifest.official && process.env.PUBLIC_MEMBERSHIP_PRICES !== "0" ? "1" : "0";
 const { isPlanningRoute, planningHandler } = await import("./planning.mjs");
 const publishing =
   manifest.official &&
@@ -24,9 +25,12 @@ const publishing =
     root,
     base: manifest.editor,
   });
-const planning = await planningHandler(
-  publishing ? publishing.render : undefined,
-);
+const decorate =
+  publishing?.render ??
+  (manifest.official && manifest.editor
+    ? (text, route) => renderPublic(text, route, {}, manifest.editor)
+    : undefined);
+const planning = await planningHandler(decorate);
 const pages = new Set(manifest.pages);
 const notFound = readFileSync(root + "404.html");
 const serve = serveStatic(root, {

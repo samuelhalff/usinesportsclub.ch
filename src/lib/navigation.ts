@@ -19,6 +19,7 @@ export const navigation = [
     entry("le-club", t("Les espaces", "Spaces"), "espaces"),
     entry("equipe", t("Les coachs", "Our coaches")),
     entry("partenaires"),
+    entry("agenda"),
     entry("journal"),
   ]),
   section("cours", "cycling", [

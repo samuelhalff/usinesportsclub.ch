@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 
 type Announcement = {
   id: string;
+  event?: string;
   text: string;
   format: "popup" | "bandeau";
   start: number;
@@ -11,21 +12,29 @@ type Announcement = {
 export function SiteNews({ locale }: { locale: string }) {
   const [news, set] = useState<Announcement | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
-  const dismissed = useRef(false);
+  const dismissed = useRef(new Set<string>());
+  const refresh = useRef<() => void>(() => {});
   const label = locale === "fr" ? "Information du club" : "Club notice";
   useEffect(() => {
     const raw = document.getElementById("site-news")?.dataset.news;
     if (!raw) return;
-    const a: Announcement = JSON.parse(decodeURIComponent(raw));
+    const notices: Announcement[] = JSON.parse(decodeURIComponent(raw));
     let timer: number;
     function check() {
       window.clearTimeout(timer);
       const now = Date.now();
-      try {
-        if (localStorage.getItem("usine-news") === a.id)
-          dismissed.current = true;
-      } catch {}
-      if (dismissed.current || now >= a.end) {
+      const a = notices.find((item) => {
+        if (item.end <= now || dismissed.current.has(item.id)) return false;
+        try {
+          return (
+            localStorage.getItem("usine-news-" + item.id) !== "closed" &&
+            localStorage.getItem("usine-news") !== item.id
+          );
+        } catch {
+          return true;
+        }
+      });
+      if (!a) {
         set(null);
         return;
       }
@@ -35,11 +44,14 @@ export function SiteNews({ locale }: { locale: string }) {
         Math.min(86400000, (now < a.start ? a.start : a.end) - now),
       );
     }
+    refresh.current = check;
+    window.addEventListener("storage", check);
     check();
     window.addEventListener("pageshow", check);
     return () => {
       window.clearTimeout(timer);
       window.removeEventListener("pageshow", check);
+      window.removeEventListener("storage", check);
     };
   }, []);
   useEffect(() => {
@@ -47,18 +59,31 @@ export function SiteNews({ locale }: { locale: string }) {
   }, [news]);
   function close() {
     if (!news) return;
-    dismissed.current = true;
+    dismissed.current.add(news.id);
     try {
-      localStorage.setItem("usine-news", news.id);
+      localStorage.setItem("usine-news-" + news.id, "closed");
     } catch {}
     dialog.current?.close();
-    set(null);
+    refresh.current();
   }
   const body = news && (
     <>
       <div>
         <strong>{label}</strong>
         <p>{news.text}</p>
+        {news.event && (
+          <a
+            className="line"
+            href={
+              (locale === "fr" ? "/fr/agenda/" : "/en/events/") +
+              "#" +
+              news.event
+            }
+            onClick={close}
+          >
+            {locale === "fr" ? "Voir l’événement" : "View event"}
+          </a>
+        )}
       </div>
       <button
         type="button"
