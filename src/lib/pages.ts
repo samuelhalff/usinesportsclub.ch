@@ -232,7 +232,7 @@ export const pages: Page[] = [
   page(
     "contact",
     "Accès et horaires",
-    "studio",
+    "comptoir",
     "L’entrée du club se trouve rue Bovy-Lysberg, près des arrêts Cirque et Théâtre.",
     "Vous venez un jour férié ? Appelez la réception pour vérifier les horaires.",
     ["visite", "faq"],
@@ -256,7 +256,7 @@ export const pages: Page[] = [
   page(
     "entreprises",
     "Entreprises",
-    "collectif",
+    "cours",
     "Pour une demi-journée de sport à Genève, nous accueillons jusqu’à 20 personnes au club. Dans vos locaux, nos coachs peuvent encadrer jusqu’à 50 personnes.",
     "Pour préparer votre devis, indiquez la date envisagée, le nombre de participants et le temps dont vous disposez. Précisez si le groupe compte des débutants et si vous souhaitez prolonger la séance par un repas.",
     ["location", "coaching/petit-groupe"],

@@ -83,17 +83,19 @@
 }
 .inquiry .cta {
   border: 0;
-  background: var(--brass);
+  background: var(--ink);
   min-height: 48px;
 }
-.inquiry .cta:hover {
-  background: var(--ink);
+.inquiry .exceptions {
+  color: var(--muted);
+  border-inline-start: 2px solid var(--brass);
+  padding-inline-start: .8em;
 }
 .intro .inquiry .demoNote {
   font-size: 0.82rem;
   line-height: 1.45;
   color: var(--muted);
-  margin: 0.75rem 0;
+  margin: 0.75rem 0 1.5rem;
 }
 .contactReal {
   display: flex;
