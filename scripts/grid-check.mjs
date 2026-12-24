@@ -2,9 +2,12 @@ import { chromium, webkit } from "playwright";
 import { link } from "./paths.mjs";
 import { readdirSync, writeFileSync } from "node:fs";
 const base = process.env.BASE || "http://127.0.0.1:4791";
-const routes = readdirSync("out/fr", { recursive: true })
-  .filter((x) => x.endsWith("index.html"))
-  .map((x) => x.replace(/\/?index.html$/, ""));
+const focused = process.env.SESSION_CHECK === "1";
+const routes = focused
+  ? ["", "planning", "cours/cycling"]
+  : readdirSync("out/fr", { recursive: true })
+      .filter((x) => x.endsWith("index.html"))
+      .map((x) => x.replace(/\/?index.html$/, ""));
 const issues = [];
 const engine = process.env.WEBKIT ? webkit : chromium;
 const browser = await engine.launch();
@@ -17,9 +20,39 @@ try {
           ? "dark"
           : "light",
     });
+    if (focused) {
+      // Local fixture only. No API call, live dates or dependency on a full class list.
+      const now = Date.parse("2027-01-13T08:00:00Z");
+      await page.clock.setFixedTime(new Date(now));
+      await page.route("**/*", (route) => {
+        const url = new URL(route.request().url());
+        if (url.origin !== new URL(base).origin) return route.abort();
+        if (url.pathname.endsWith("/"))
+          return route.fulfill({ path: "out" + url.pathname + "index.html" });
+        if (url.pathname !== "/planning.json") return route.continue();
+        const sessions = ["Bike", "Bike endurance et intervalles"].map(
+          (name, i) => ({
+            name,
+            slug: "cycling",
+            instructor: i ? "Alexandre" : null,
+            start: new Date(now + (i + 1) * 3600000).toISOString(),
+            end: new Date(now + (i + 1) * 3600000 + 2700000).toISOString(),
+          }),
+        );
+        return route.fulfill({
+          headers: { date: new Date(now).toUTCString() },
+          json: { updated: new Date(now).toISOString(), sessions },
+        });
+      });
+    }
     for (const path of routes) {
       await page.goto(base + link(lang, path));
       await page.evaluate(() => document.fonts.ready);
+      if (focused)
+        await page
+          .locator(".schedule li .classInfo")
+          .first()
+          .waitFor({ timeout: 6000 });
       if (path === "planning")
         await page.locator(".schedule").waitFor({ timeout: 6000 });
       for (const width of widths) {
@@ -80,6 +113,39 @@ try {
               );
               if (range(col) > 1) found.push(["column", q, range(col)]);
             }
+          }
+          for (const row of all(".schedule li:has(.classInfo)")) {
+            const item = (q) => box(row.querySelector(q));
+            const top = ["time", ".classInfo", ".sessionDuration"].map(
+              (q) => item(q).top,
+            );
+            if (range(top) > 2) found.push(["session top", range(top)]);
+            if (!row.querySelector(".sessionActions")) continue;
+            const book = item(".bookClass"),
+              trial = item(".tryClass"),
+              info = item(".classInfo");
+            if (book.top >= info.bottom && Math.abs(book.left - info.left) > 2)
+              found.push(["actions indent", book.left - info.left]);
+            if (
+              Math.abs(
+                book.top + book.height / 2 - trial.top - trial.height / 2,
+              ) > 2
+            )
+              found.push(["actions split"]);
+          }
+          for (const a of all(".schedule .bookClass,.schedule .tryClass")) {
+            const text = document.createRange();
+            text.selectNodeContents(a);
+            const rect = text.getBoundingClientRect(),
+              area = box(a);
+            if (
+              rect.height > parseFloat(getComputedStyle(a).lineHeight) * 1.4 ||
+              Math.abs(
+                rect.left + rect.width / 2 - area.left - area.width / 2,
+              ) > 2 ||
+              area.height < 43.9
+            )
+              found.push(["session label", a.className, a.textContent]);
           }
           for (const bio of all(".staff .bio")) {
             const children = all(":scope > *", bio);

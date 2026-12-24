@@ -161,94 +161,6 @@ header summary:focus-visible {
   padding: 0 16px;
   min-height: 46px;
 }
-.schedule li .sessionActions {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  grid-column: 2/-1;
-  justify-content: flex-start;
-}
-.schedule li .sessionActions a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  min-width: 52px;
-  color: var(--brass);
-  font-size: 14px;
-  font-weight: 650;
-  line-height: 1.2;
-  padding: 0;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  grid-column: auto;
-  grid-row: auto;
-}
-.schedule li .sessionActions .bookClass {
-  border: 1px solid var(--control);
-  border-radius: 24px;
-  text-decoration: none;
-  color: var(--ink);
-  padding-inline: 18px;
-}
-.schedule li .sessionActions .tryClass {
-  margin-inline-start: auto;
-  justify-content: flex-end;
-}
-.schedule li .sessionActions .bookClass {
-  text-align: center;
-}
-.schedule.excerpt li:has(.sessionActions) time,
-.schedule.excerpt li:has(.sessionActions) .sessionDuration {
-  grid-row: 1;
-  align-self: start;
-}
-.schedule.excerpt li:has(.sessionActions) .sessionDuration {
-  grid-column: 3;
-}
-.schedule.excerpt li:has(.sessionActions) .classInfo {
-  grid-column: 2;
-  grid-row: 1;
-}
-@media (min-width: 901px) {
-  .schedule.excerpt li:has(.sessionActions) {
-    grid-template-columns: minmax(145px, 18%) minmax(0, 1fr) 72px minmax(
-        255px,
-        auto
-      );
-    column-gap: 20px;
-  }
-  .schedule.excerpt li:has(.sessionActions) time,
-  .schedule.excerpt li:has(.sessionActions) .sessionDuration {
-    align-self: center;
-  }
-  .schedule.excerpt li .sessionActions {
-    grid-column: 4;
-    grid-row: 1;
-  }
-}
-@media (max-width: 374px) {
-  .schedule.excerpt li .sessionActions {
-    grid-column: 1/-1;
-    gap: 8px;
-  }
-}
-.schedule li .sessionActions .bookClass:hover {
-  background: var(--ink);
-  color: var(--paper);
-}
-.schedule li:has(.sessionActions) {
-  row-gap: 5px;
-}
-@media (min-width: 1100px) {
-  .weekView .schedule li:has(.sessionActions) {
-    grid-template-columns: 92px minmax(0, 1fr) auto auto;
-    align-items: center;
-  }
-  .weekView .schedule li .sessionActions {
-    grid-column: 4;
-  }
-}
 @media (max-width: 990px) {
   .weekHeader .booking .appLinks {
     display: grid;
@@ -353,14 +265,6 @@ header summary:focus-visible {
     gap: 10px;
     margin-bottom: 10px;
   }
-  .weekView .schedule li:has(.sessionActions) {
-    padding-block: 10px;
-    row-gap: 3px;
-  }
-  .schedule li .sessionActions .bookClass {
-    padding-inline: 10px;
-    font-size: 13px;
-  }
   .weekView .schedule p.howto {
     margin-block: 8px;
   }
@@ -374,71 +278,6 @@ header summary:focus-visible {
     justify-content: center;
   }
 }
-.dayBooking {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin: 14px 0;
-}
-.dayBooking span {
-  font-size: 14px;
-  line-height: 1.35;
-  max-width: 48ch;
-}
-.dayBooking .bookClass {
-  white-space: nowrap;
-  flex: none;
-  min-height: 44px;
-}
-@media (max-width: 1099px) {
-  .weekView .schedule li:has(.sessionActions) {
-    grid-template-columns: 62px minmax(0, 1fr) 178px;
-    column-gap: 8px;
-    align-items: center;
-  }
-  .weekView .schedule li .sessionActions {
-    grid-row: 1;
-    grid-column: 3;
-  }
-  .weekView .schedule li .sessionDuration {
-    align-self: start;
-    grid-column: 1;
-    grid-row: 2;
-    justify-self: start;
-    font-size: 12px;
-  }
-  .weekView .schedule li:has(.sessionActions) .classInfo,
-  .weekView .schedule li .sessionActions {
-    grid-row: 1/3;
-  }
-  .weekView .schedule li:has(.sessionActions) time {
-    align-self: end;
-  }
-}
-@media (max-width: 600px) {
-  .weekView .schedule li:has(.sessionActions) {
-    grid-template-columns: 62px minmax(0, 1fr) 86px;
-  }
-  .weekView .schedule li .sessionActions {
-    flex-direction: column;
-    gap: 0;
-  }
-  .weekView .schedule li .sessionActions a {
-    width: 100%;
-    justify-content: center;
-  }
-  .dayBooking {
-    gap: 10px;
-    margin-block: 10px;
-  }
-  .dayBooking .bookClass {
-    font-size: 14px;
-    padding-inline: 12px;
-  }
-  .dayBooking span {
-    font-size: 13px;
-  }
-}
 @media (max-width: 400px) {
   header,
   header aside {
@@ -446,20 +285,6 @@ header summary:focus-visible {
   }
   header .cta {
     padding-inline: 6px;
-  }
-}
-@media (max-width: 374px) {
-  .weekView .schedule li:has(.sessionActions) {
-    grid-template-columns: 62px minmax(0, 1fr);
-  }
-  .weekView .schedule li .sessionActions {
-    grid-row: 3;
-    grid-column: 2;
-    flex-direction: row;
-    gap: 12px;
-  }
-  .weekView .schedule li .sessionActions a {
-    width: auto;
   }
 }
 @media (max-width: 345px) {
@@ -568,18 +393,6 @@ main:has(.dayBooking, .initialWeek .plainActions) .weekHeader .memberAccess {
   }
 }
 
-.schedule li a.classInfo:first-of-type {
-  justify-self: stretch;
-  max-width: none;
-  min-width: 0;
-  text-align: start;
-  overflow-wrap: anywhere;
-}
-.classInfo .sessionTitle,
-.classInfo .teacher,
-.classInfo .format {
-  text-align: start;
-}
 .panelLinks {
   display: flex;
   align-items: center;
@@ -711,18 +524,164 @@ header aside > a.cta:not([href^="tel:"]):hover {
   }
 }
 
-@media (max-width:600px) {
-  .weekView .schedule li .classInfo .format,
-  .weekView .schedule li .classInfo .teacher,
-  .weekView .schedule li time .finish,
-  .weekView .schedule li .sessionDuration { font-size:.875rem; line-height:1.45; }
-  .weekView .schedule li .classInfo .sessionTitle { font-size:1.0625rem; line-height:1.3; }
-  .weekView .schedule li time { font-size:1rem; }
+/* Use the same column starts for every session, including short lists.
+   Choose the action row from available space, not from the device model. */
+.schedule ul {
+  container: sessions / inline-size;
 }
-
-.schedule li .sessionActions .bookClass {
-  white-space: normal;
+.schedule li:has(.classInfo) {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr) max-content;
+  gap: 0.6rem 1rem;
+  align-items: start;
+  padding-block: 1rem;
+}
+.schedule.excerpt li:has(.sessionDay) {
+  --session-row: 2;
+}
+.schedule.excerpt li .sessionDay {
+  grid-area: 1 / 1 / auto / -1;
+  font-size: 0.875rem;
+  line-height: 1.3;
+  margin: 0;
+}
+.schedule li:has(.classInfo) time {
+  grid-area: var(--session-row, 1) / 1;
+  line-height: 1.35;
+  max-width: none;
+}
+.schedule li:has(.classInfo) .finish {
+  display: block;
+  text-align: start;
+}
+.schedule li a.classInfo:first-of-type {
+  justify-self: stretch;
+  max-width: none;
+  min-width: 0;
+  text-align: start;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+  grid-area: var(--session-row, 1) / 2;
+  line-height: 1.35;
+  padding: 0;
+}
+.schedule li .sessionDuration {
+  grid-area: var(--session-row, 1) / 3;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  line-height: 1.5;
+  justify-self: end;
+}
+.schedule li .sessionActions {
+  grid-area: auto / 2 / auto / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  align-items: center;
+}
+.schedule li .sessionActions a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  color: var(--brass);
+  font-size: 0.875rem;
+  font-weight: 650;
+  text-align: center;
   line-height: 1.2;
-  text-wrap: balance;
-  padding-block: 5px;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.schedule li .sessionActions .bookClass {
+  border: 1px solid var(--control);
+  border-radius: 2rem;
+  text-decoration: none;
+  color: var(--ink);
+  padding-inline: 1rem;
+}
+@media (hover: hover) and (pointer: fine) {
+  .schedule li .sessionActions .bookClass:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .schedule li a.classInfo:hover .sessionTitle {
+    text-decoration-thickness: 2px;
+  }
+}
+@container sessions (min-width: 41rem) {
+  .schedule li:has(.sessionActions) {
+    grid-template-columns: 5rem minmax(0, 1fr) 4rem max-content;
+  }
+  .schedule li .sessionActions {
+    grid-area: var(--session-row, 1) / 4;
+  }
+  .schedule li:has(.classInfo) {
+    column-gap: 1.5rem;
+  }
+}
+@container sessions (max-width: 40.999rem) {
+  .schedule li:has(.classInfo) {
+    grid-template-columns: 4.1rem minmax(0, 1fr) max-content;
+    column-gap: 0.65rem;
+  }
+
+  .schedule li .classInfo .format,
+  .schedule li .classInfo .teacher,
+  .schedule li:has(.classInfo) time .finish,
+  .schedule li:has(.classInfo) .sessionDuration {
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+  .schedule li .classInfo .sessionTitle {
+    font-size: 1.0625rem;
+  }
+  .schedule li:has(.classInfo) time {
+    font-size: 1rem;
+  }
+  .schedule li .sessionActions {
+    column-gap: 1rem;
+  }
+}
+@container sessions (max-width: 19.5rem) {
+  .schedule li .sessionActions {
+    gap: 0.25rem 0.75rem;
+  }
+  .schedule li .sessionActions .bookClass {
+    padding-inline: 0.75rem;
+  }
+}
+.dayBooking {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 16px 0;
+}
+.dayBooking strong {
+  display: block;
+  line-height: 1.3;
+}
+.dayBooking span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  margin-top: 3px;
+}
+.dayBooking .bookClass {
+  flex: none;
+  min-height: 44px;
+  white-space: nowrap;
+  text-align: center;
+}
+@media (max-width: 600px) {
+  .dayBooking .bookClass {
+    font-size: 0.875rem;
+    padding-inline: 14px;
+  }
+  .dayBooking span {
+    font-size: 0.8125rem;
+  }
 }

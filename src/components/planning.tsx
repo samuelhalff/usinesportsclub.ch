@@ -748,17 +748,18 @@ export function Planning({
       )}
       {!short && visible.length > 0 && (
         <div className="dayBooking">
+          <div>
+            <strong>{date.format(new Date(visible[0].start))}</strong>
+            <span>
+              {t(
+                "Confirmez votre cours après connexion.",
+                "Sign in to confirm your class.",
+              )}
+            </span>
+          </div>
           <a className="cta bookClass" href={bookingDay(visible[0].start)}>
             {t("Espace membre", "Member area")}
           </a>
-          <span>
-            {t("Cours du ", "Classes for ")}
-            {date.format(new Date(visible[0].start))}
-            {t(
-              " · Après connexion, choisissez et confirmez le créneau.",
-              " · Sign in, choose your class and confirm the time.",
-            )}
-          </span>
         </div>
       )}
       {!short && matches.length > 0 && (
@@ -823,12 +824,12 @@ export function Planning({
         )}
         {visible.map((s, i) => (
           <li key={s.start + s.name + i}>
+            {short && (
+              <span className="sessionDay">
+                {date.format(new Date(s.start))}
+              </span>
+            )}
             <time dateTime={s.start}>
-              {short && (
-                <span className="sessionDay">
-                  {date.format(new Date(s.start))}
-                </span>
-              )}
               {hour.format(new Date(s.start))}
               <span className="finish"> – {hour.format(new Date(s.end))}</span>
             </time>
@@ -854,7 +855,7 @@ export function Planning({
                   className="bookClass"
                   href={bookingSelection(s)}
                   aria-label={
-                    t("Espace membre", "Member area") +
+                    t("Réserver", "Book") +
                     " · " +
                     sessionLabel(s) +
                     t(
@@ -863,7 +864,7 @@ export function Planning({
                     )
                   }
                 >
-                  {t("Espace membre", "Member area")}
+                  {t("Réserver", "Book")}
                 </a>
                 <a
                   className="tryClass"
