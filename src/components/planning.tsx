@@ -831,7 +831,10 @@ export function Planning({
             )}
             <time dateTime={s.start}>
               {hour.format(new Date(s.start))}
-              <span className="finish"> – {hour.format(new Date(s.end))}</span>
+              <span className="finish">
+                <span className="visuallyHidden">{t(" à ", " to ")}</span>
+                {hour.format(new Date(s.end))}
+              </span>
             </time>
             <a className="classInfo" href={sessionPath(s)}>
               <span className="sessionTitle">{classTitle(s)}</span>

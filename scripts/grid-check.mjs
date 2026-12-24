@@ -22,7 +22,7 @@ try {
     });
     if (focused) {
       // Local fixture only. No API call, live dates or dependency on a full class list.
-      const now = Date.parse("2027-01-13T08:00:00Z");
+      const now = Date.parse("2026-12-26T08:00:00Z");
       await page.clock.setFixedTime(new Date(now));
       await page.route("**/*", (route) => {
         const url = new URL(route.request().url());
@@ -112,6 +112,20 @@ try {
                 (e) => box(e)[q === ".sessionDuration" ? "right" : "left"],
               );
               if (range(col) > 1) found.push(["column", q, range(col)]);
+            }
+          }
+          for (const week of all(".schedule .week")) {
+            if (week.scrollWidth > week.clientWidth + 1)
+              found.push(["week overflow"]);
+            for (const label of all("button:disabled small", week)) {
+              const range = document.createRange();
+              range.selectNodeContents(label);
+              const text = range.getBoundingClientRect(),
+                parent = box(label.parentElement);
+              if (
+                Math.min(text.left - parent.left, parent.right - text.right) < 3
+              )
+                found.push(["day inset", label.textContent]);
             }
           }
           for (const row of all(".schedule li:has(.classInfo)")) {
