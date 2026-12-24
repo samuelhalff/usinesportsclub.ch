@@ -89,6 +89,7 @@ export function renderAgenda(text, changes, lang, now, html) {
     hourCycle: "h23",
   });
   const month = local(locale, { month: "long", year: "numeric" });
+  const restricted = en ? "Members only" : "Réservé aux membres";
   const [key, first] = events[0];
   if (text.includes("data-next-event="))
     return text.replace(
@@ -102,6 +103,7 @@ export function renderAgenda(text, changes, lang, now, html) {
         date.format(Date.parse(first.debut)) +
         "</span><strong>" +
         html(first[title]) +
+        (first.participation === "membres" ? " · " + restricted : "") +
         "</strong><span>" +
         (en ? "Club events" : "Agenda du club") +
         " →</span></a></div>",
@@ -119,6 +121,8 @@ export function renderAgenda(text, changes, lang, now, html) {
       last = m;
     }
     const summary = e[title];
+    const description =
+      (e.participation === "membres" ? restricted + ". " : "") + e[lang];
     output +=
       '<article id="' +
       id +
@@ -129,24 +133,31 @@ export function renderAgenda(text, changes, lang, now, html) {
       "</time><span>" +
       clock.format(start) +
       " – " +
+      (date.format(start) === date.format(end)
+        ? ""
+        : date.format(end) + " · ") +
       clock.format(end) +
       "</span></div><div><h3>" +
       html(summary) +
-      "</h3><p>" +
+      "</h3>" +
+      (e.participation === "membres"
+        ? "<p><strong>" + restricted + "</strong></p>"
+        : "") +
+      "<p>" +
       html(e[lang]) +
       "</p><p>" +
       html(e.lieu) +
       '</p><a class="line" download="' +
       id +
       '.ics" href="' +
-      calendar(id, e, summary, e[lang]) +
+      calendar(id, e, summary, description) +
       '">' +
       (en ? "Add to calendar" : "Ajouter à mon calendrier") +
       "</a></div></article>";
     items.push({
       "@type": "Event",
       name: summary,
-      description: e[lang],
+      description,
       startDate: e.debut,
       endDate: e.fin,
       url: "https://www.usinesportsclub.ch" + agenda + "#" + id,

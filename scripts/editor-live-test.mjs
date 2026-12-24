@@ -95,7 +95,9 @@ try {
   } while (base.closed.includes(date));
   await publish({ cible: "horaire/" + date, debut: "09:15", fin: "17:15" });
   const meeting = {
-    cible: "evenement/atelier-test",
+    cible: "agenda/atelier-test",
+    diffusion: "site_et_app",
+    participation: "tous",
     titre_fr: "Atelier de mobilité",
     titre_en: "Mobility workshop",
     fr: "Retrouvez les coachs dans le studio.",
@@ -120,8 +122,67 @@ try {
     titre_en: "Any questions?",
   };
   const v = (await call("lire")).version;
+  const sample = await call("preparer", {
+    version: v,
+    modifications: [
+      meeting,
+      { ...news, debut: date + "T08:00:00Z", fin: date + "T10:00:00Z" },
+    ],
+  });
+  const request = { brouillon: sample.brouillon, lang: "fr" };
+  assert.equal((await call("mes_brouillons")).drafts[0].fr, meeting.titre_fr);
+  assert.deepEqual((await call("mes_brouillons", {}, 8)).drafts, []);
+  await call("apercu", request, 8, 409);
+  await call("apercu", { ...request, lang: "xx" }, 7, 422);
+  const previewPage = await browser.newPage({
+    viewport: { width: 340, height: 650 },
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  for (const lang of ["fr", "en"]) {
+    const { html } = await call("apercu", { ...request, lang });
+    assert(!html.includes(" href=") && html.includes("data:font/woff2"));
+    assert(!html.includes("<script") && !html.includes("data:text/calendar"));
+    await previewPage.setContent(
+      '<iframe sandbox="" style="width:320px;height:540px"></iframe>',
+    );
+    await previewPage
+      .locator("iframe")
+      .evaluate((frame, html) => (frame.srcdoc = html), html);
+    const frame = previewPage.frameLocator("iframe");
+    await frame.locator("dialog.siteNews").waitFor({ timeout: 5000 });
+    assert.equal(await frame.locator("dialog p").textContent(), news[lang]);
+    // Exercise the rendered target inside the script-free sandbox, including hit testing.
+    await frame.locator(".dismiss").waitFor({ state: "visible" });
+    const box = await frame.locator(".dismiss").boundingBox();
+    assert(box && box.width >= 43 && box.height >= 43);
+    await previewPage.touchscreen.tap(
+      box.x + box.width / 2,
+      box.y + box.height / 2,
+    );
+    await frame.locator("dialog").waitFor({ state: "hidden", timeout: 5000 });
+    assert(!(await frame.locator("dialog").isVisible()));
+    await frame.locator("input").focus();
+    await previewPage.keyboard.press("Space");
+    await frame.locator("dialog").waitFor({ state: "visible", timeout: 5000 });
+    await previewPage.keyboard.press("Space");
+    await frame.locator("dialog").waitFor({ state: "hidden", timeout: 5000 });
+    assert(!(await frame.locator("dialog").isVisible()));
+    assert.equal(
+      await frame.locator("h3").textContent(),
+      meeting["titre_" + lang],
+    );
+  }
+  await previewPage.close();
+  assert.equal((await call("lire")).version, v);
+  assert.deepEqual((await call("agenda_app", {}, 0)).events, []);
   for (const bad of [
     { ...meeting, fin: meeting.debut },
+    { ...meeting, diffusion: undefined },
+    { ...meeting, diffusion: "membres" },
+    { ...meeting, diffusion: "membres", participation: "membres" },
+    { ...meeting, diffusion: "inconnu" },
+    { ...meeting, cible: "evenement/legacy" },
     { ...block, cible: "bloc/conditions-generales/test" },
     { ...news, fr: "Prix 100 francs" },
     { ...block, cible: "prix/FP" },
@@ -132,7 +193,43 @@ try {
     fr: "Une séance sur la machine.",
     en: "A session on the machine.",
   };
+  const confidential = {
+    ...meeting,
+    cible: "agenda/confidentiel",
+    titre_fr: "Soirée privée",
+    titre_en: "Private party",
+    lieu: "Lieu confidentiel",
+    participation: "membres",
+    diffusion: "membres",
+  };
+  const feed = async () => (await call("agenda_app", {}, 0)).events;
+  await call("agenda_app", {}, 7, 401);
+  const draftOnly = await call("preparer", { ...confidential, version: v });
+  assert.match(draftOnly.lignes[0], /App privée/);
+  assert.deepEqual(await feed(), []);
+  for (const other of [news, block, meeting, { ...news, cible: "annonce" }])
+    await call(
+      "preparer",
+      { version: v, modifications: [confidential, other] },
+      7,
+      422,
+    );
+  await publish(confidential);
   await publish({ modifications: [meeting, news, block, story] });
+  assert.deepEqual((await feed()).map((e) => e.id).sort(), [
+    "atelier-test",
+    "confidentiel",
+  ]);
+  for (const route of ["/fr/agenda/", "/en/events/", "/fr/", "/en/"]) {
+    const raw = app.render(
+      readFileSync(join(root, route, "index.html"), "utf8"),
+      route,
+    );
+    assert.doesNotMatch(
+      decodeURIComponent(raw.replace(/%(?![0-9a-f]{2})/gi, "%25")),
+      /confidentiel|Soirée privée|Private party/i,
+    );
+  }
   assert.equal(
     (await call("lire", { page: "agenda" })).contenu[meeting.cible].fr,
     meeting.fr,
@@ -282,16 +379,96 @@ try {
     assert.deepEqual(errors, []);
     await page.close();
   }
-  await publish({ cible: meeting.cible, retirer: true });
+  await call(
+    "preparer",
+    {
+      version: (await call("lire")).version,
+      cible: meeting.cible,
+      retirer: true,
+    },
+    7,
+    422,
+  );
+  await publish({
+    modifications: [
+      { cible: meeting.cible, retirer: true },
+      { cible: news.cible, retirer: true },
+    ],
+  });
   assert.equal(
     (await call("lire", { page: "agenda" })).contenu[meeting.cible],
     undefined,
+  );
+  await publish({
+    modifications: [
+      { ...meeting, diffusion: "site", participation: "membres" },
+      news,
+    ],
+  });
+  assert.deepEqual(
+    (await feed()).map((e) => e.id),
+    ["confidentiel"],
+  );
+  for (const route of ["/fr/agenda/", "/en/events/"]) {
+    const html = app.render(
+      readFileSync(join(root, route, "index.html"), "utf8"),
+      route,
+    );
+    assert.ok(
+      html.includes(
+        route.startsWith("/fr") ? "Réservé aux membres" : "Members only",
+      ),
+    );
+  }
+  await publish({
+    modifications: [
+      { cible: meeting.cible, diffusion: "membres" },
+      { cible: news.cible, retirer: true },
+    ],
+  });
+  assert.ok(
+    !app
+      .render(
+        readFileSync(join(root, "fr/agenda/index.html"), "utf8"),
+        "/fr/agenda/",
+      )
+      .includes(meeting.titre_fr),
+  );
+  await publish({ cible: confidential.cible, retirer: true });
+  assert.deepEqual(
+    (await feed()).map((e) => e.id),
+    ["atelier-test"],
+  );
+  const late = {
+    ...meeting,
+    cible: "agenda/minuit",
+    debut: "2090-05-16T20:00:00+02:00",
+    fin: "2090-05-17T01:00:00+02:00",
+  };
+  await publish(late);
+  assert.match(
+    app.render(
+      readFileSync(join(root, "fr/agenda/index.html"), "utf8"),
+      "/fr/agenda/",
+    ),
+    /17 mai · 01:00/,
+  );
+  await call(
+    "preparer",
+    {
+      ...late,
+      version: (await call("lire")).version,
+      fin: "2090-05-18T01:00:00+02:00",
+    },
+    7,
+    422,
   );
   const restore = await call("restaurer", {
     version: (await call("lire")).version,
     restaurer: first.historique[0].version,
   });
   await call("publier", { brouillon: restore.brouillon });
+  assert.deepEqual(await feed(), []);
   assert.deepEqual(
     (await call("lire", { page: "faq" })).contenu,
     first.contenu,
