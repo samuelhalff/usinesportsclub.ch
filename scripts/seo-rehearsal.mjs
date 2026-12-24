@@ -3,7 +3,6 @@ import {
   existsSync,
   mkdtempSync,
   readFileSync,
-  writeFileSync,
   symlinkSync,
   rmSync,
 } from "node:fs";
@@ -32,19 +31,13 @@ try {
         !path.startsWith("infra/private") && !path.endsWith("/node_modules"),
     });
   symlinkSync(resolve("node_modules"), join(cwd, "node_modules"), "dir");
-  const config = join(cwd, "src/lib/club.ts");
-  const original = readFileSync(config, "utf8");
-  assert.match(original, /export const formsEnabled = false;/);
-  writeFileSync(
-    config,
-    original.replace(
-      "export const formsEnabled = false;",
-      "export const formsEnabled = true;",
-    ),
-  );
   execFileSync("npm", ["run", "build"], {
     cwd,
-    env: { ...process.env, NEXT_PUBLIC_SITE_MODE: "official" },
+    env: {
+      ...process.env,
+      NEXT_PUBLIC_SITE_MODE: "official",
+      NEXT_PUBLIC_SITE_LEADS: "1",
+    },
     stdio: ["ignore", "ignore", "inherit"],
   });
   const origin = "https://www.usinesportsclub.ch";

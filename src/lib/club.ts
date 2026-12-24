@@ -41,7 +41,9 @@ export const path = (slug = "", lang: "fr" | "en" = locale) =>
   "/" + lang + "/" + (slug ? routeFor(slug, lang) + "/" : "");
 export const current = (slug: string) => club.origin + slug;
 export const indexable = process.env.NEXT_PUBLIC_SITE_MODE === "official";
-export const formsEnabled = false; // Activer uniquement avec la configuration serveur de production.
+export const formsEnabled =
+  process.env.NEXT_PUBLIC_SITE_MODE === "official" &&
+  process.env.NEXT_PUBLIC_SITE_LEADS === "1"; // Activer uniquement avec la configuration serveur de production.
 
 export const address = {
   "@type": "PostalAddress",

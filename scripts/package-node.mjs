@@ -27,6 +27,12 @@ assert(
       )
     : read("robots.txt").trim().endsWith("Disallow: /"),
 );
+const leads =
+  official && read("fr/contact/index.html").includes('action="/api/contact"');
+assert.equal(
+  leads,
+  official && read("en/contact/index.html").includes('action="/api/contact"'),
+);
 const pages = [];
 const redirects = {
   "/": "/fr/",
@@ -53,7 +59,12 @@ for (const [old, target] of Object.entries(legacy)) {
   redirects[old] = link("fr", id) + (anchor ? "#" + anchor : "");
 }
 mkdirSync(dir);
-for (const file of ["server.mjs", "package.json", "package-lock.json"])
+for (const file of [
+  "server.mjs",
+  "prospects.mjs",
+  "package.json",
+  "package-lock.json",
+])
   cpSync("infra/node-preview/" + file, join(dir, file));
 for (const module of ["events", "live", "price-sheet", "prices", "planning"])
   cpSync("infra/" + module + ".mjs", join(dir, module + ".mjs"));
@@ -80,7 +91,7 @@ if (official) {
 }
 writeFileSync(
   join(dir, "manifest.json"),
-  JSON.stringify({ pages, redirects, csp, official }),
+  JSON.stringify({ pages, redirects, csp, official, leads }),
 );
 console.log(
   pages.length,

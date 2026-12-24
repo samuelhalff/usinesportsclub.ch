@@ -2,16 +2,18 @@
 import { production, record } from "@/lib/measurement";
 import { Arrow } from "@/components/ui/arrow";
 import { useEffect, useRef, useState } from "react";
-import { t } from "@/lib/locale";
+import { locale, t } from "@/lib/locale";
 import { write, formsEnabled, tel, club, path } from "@/lib/club";
 import { Button } from "@/components/ui/button";
 
 export function Enquiry({
   summary = "",
   prompt = "",
+  topic = "contact",
 }: {
   summary?: string;
   prompt?: string;
+  topic?: string;
 }) {
   const [checked, setChecked] = useState<{
     context: string;
@@ -21,15 +23,16 @@ export function Enquiry({
   useEffect(() => setReady(true), []);
   const feedback = useRef<HTMLDivElement>(null);
   const [stage, setStage] = useState<
-    "idle" | "sending" | "sent" | "error" | "limited"
+    "idle" | "sending" | "sent" | "conflict" | "invalid" | "error" | "limited"
   >("idle");
   const [showTest, toggleTest] = useState(false);
   const context = summary || prompt;
   const [copy, setCopy] = useState<{ text: string; ok: boolean }>();
+  const requestId = useRef<string | null>(null);
   const started = useRef(false);
   const manual = useRef<HTMLTextAreaElement>(null);
   const current = copy?.text === context ? copy : null;
-  if (production && !formsEnabled)
+  if (production && (!formsEnabled || topic === "candidature"))
     return (
       <div className="actualContact">
         <a
@@ -48,10 +51,12 @@ export function Enquiry({
     );
   return (
     <form
+      action="/api/contact"
       className="enquiry"
       method="post"
       autoComplete={formsEnabled ? "on" : "off"}
       onInput={() => {
+        if (stage === "sent") requestId.current = null;
         if (formsEnabled && !started.current) {
           started.current = true;
           record("enquiry_start");
@@ -86,16 +91,26 @@ export function Enquiry({
               credentials: "omit",
               redirect: "error",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ ...values, summary }),
+              body: JSON.stringify({
+                ...values,
+                summary,
+                topic,
+                locale,
+                id: (requestId.current ??= crypto.randomUUID()),
+              }),
               signal: AbortSignal.timeout(28000),
             });
             record(result.status === 204 ? "generate_lead" : "enquiry_error");
             setStage(
               result.status === 204
                 ? "sent"
-                : result.status === 429
-                  ? "limited"
-                  : "error",
+                : result.status === 409
+                  ? "conflict"
+                  : result.status === 422
+                    ? "invalid"
+                    : result.status === 429
+                      ? "limited"
+                      : "error",
             );
           } catch {
             record("enquiry_error");
@@ -314,6 +329,23 @@ export function Enquiry({
                 "Too many requests right now. Your text is still in the form. Try again in a minute or call ",
               )}
               <a href={tel}>{club.phone}</a>.
+            </p>
+          )}
+          {stage === "conflict" && (
+            <p>
+              {t(
+                "La réception a reçu votre premier message. Pour lui communiquer vos corrections, appelez le ",
+                "Reception received your first message. To update it, call ",
+              )}
+              <a href={tel}>{club.phone}</a>.
+            </p>
+          )}
+          {stage === "invalid" && (
+            <p>
+              {t(
+                "Vérifiez votre adresse e-mail et votre numéro de téléphone.",
+                "Check your email address and phone number.",
+              )}
             </p>
           )}
           {stage === "error" && (

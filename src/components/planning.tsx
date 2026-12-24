@@ -363,7 +363,11 @@ export function Trial() {
                 }}
               />
             </label>
-            <Enquiry key="general" prompt={drafts[topic] ?? ""} />
+            <Enquiry
+              key={topic}
+              topic={topic || "contact"}
+              prompt={drafts[topic] ?? ""}
+            />
           </div>
         ) : (
           <>
@@ -462,7 +466,7 @@ export function Trial() {
               )}
               <div hidden={missing}>
                 <p className="trialSummary">{trialRequest}</p>
-                <Enquiry summary={trialRequest} />
+                <Enquiry topic="essai" summary={trialRequest} />
                 {(!production || formsEnabled) && (
                   <Disclosure
                     className="trialPreview"

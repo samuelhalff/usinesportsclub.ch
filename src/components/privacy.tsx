@@ -43,14 +43,14 @@ export function PrivacyNotice() {
         <>
           <p>
             {t(
-              "Quand vous envoyez le formulaire, la réception reçoit par e-mail votre nom, votre adresse e-mail, votre numéro de téléphone si vous l’avez indiqué, vos choix et votre message. Elle utilise ces informations pour répondre à votre question ou convenir d’un rendez-vous.",
-              "When you submit the form, reception receives your name, email address, optional phone number, selections and message by email. Staff use these details to reply to your enquiry or arrange an appointment.",
+              "Le club enregistre votre demande dans son outil de suivi des contacts (Odoo). La réception y retrouve votre nom, votre adresse e-mail, votre téléphone si vous l’avez indiqué, vos choix et votre message pour vous répondre ou organiser votre visite.",
+              "The club saves your enquiry in its contact management system (Odoo). Reception uses your name, email address, optional phone number, selections and message to reply or arrange your visit.",
             )}
           </p>
           <p>
             {t(
-              "Le site ne tient pas de fichier des demandes. Le relais utilise l’adresse IP pour limiter les envois par minute. Pour éviter les doubles envois, le service d’envoi garde temporairement une empreinte technique de votre demande. La fenêtre de détection est de cinq minutes. Le courriel reste dans la messagerie du club pour le suivi de votre demande.",
-              "The website keeps no enquiry database. The relay uses the IP address to limit submissions per minute. The delivery service temporarily holds a digital fingerprint of your request to detect duplicate submissions within five minutes. The email itself remains in the club’s mailbox so staff can follow up.",
+              "Le site utilise temporairement l’adresse IP de connexion pour limiter les envois. Un identifiant technique permet de reconnaître une demande déjà transmise.",
+              "The site temporarily uses the connection’s IP address to limit submissions. A technical identifier helps the club recognise repeat submissions.",
             )}
           </p>
         </>

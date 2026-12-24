@@ -260,7 +260,13 @@ export function Request({
                   )) + club.phone}
             </a>
           )}
-          <Enquiry key={requestText} summary={requestText} />
+          <Enquiry
+            topic={
+              { visit: "visite", rates: "tarifs", reformer: "reformer" }[kind]
+            }
+            key={requestText}
+            summary={requestText}
+          />
           {(!production || formsEnabled) && (
             <Disclosure
               className="emailFallback"

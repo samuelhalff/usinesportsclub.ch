@@ -65,3 +65,12 @@ VPS Infomaniak dédié à la vitrine, indépendant de l’application. Aucun ach
 3. Le fichier Compose du dossier utilise Nginx sur la boucle locale du VPS. Placer devant lui le proxy TLS de l’hôte selon `infra/edge.example.conf`. Il doit écraser X-Real-IP, seule source admise pour la limite par visiteur. Refuser les noms d’hôte inconnus. Ne pas rendre le port de l’origine public. Ne pas interposer de proxy supplémentaire sans revoir cette chaîne.
 4. Sur la recette isolée, vérifier les deux langues, l’envoi et l’arrivée en boîte, les réponses 429, le bilan du planning, le domaine canonique et les redirections. Vérifier les prix publics avec l’app et la direction avant toute activation. Le repli retire les montants en cas d’ambiguïté ou de catalogue périmé.
 5. Conserver la zone DNS initiale et Joomla. Préparer le retour arrière A et AAAA pour www et l’apex. Préserver les autres sites, les MX et l’app. Aucun lancement automatique.
+
+### Formulaires et CRM
+
+La [PR de l’app nº 267](https://github.com/pbm-law/usine-club-app/pull/267) doit être revue et testée avant activation. Le site ne reçoit aucun droit MCP ni identifiant Odoo. Les liens e-mail directs et les candidatures restent hors de ce circuit.
+
+- Configurer la même valeur aléatoire SITE_LEAD_SECRET (32 octets en hexadécimal) dans les environnements serveur de l’app et du site, jamais dans le build public. Vérifier la source CRM dans l’app et les limites derrière le proxy (4 envois/minute par adresse de connexion, potentiellement partagée, 12 au total).
+- Dans une copie isolée, construire avec NEXT_PUBLIC_SITE_MODE=official et NEXT_PUBLIC_SITE_LEADS=1. Vérifier avec node scripts/prospects-browser.mjs out et node scripts/prospects-test.mjs. Ces tests simulent les réponses sans envoi. Le paquet Node officiel inclut le relais, désactivé si le formulaire est absent. Garder les deux variables publiques identiques pendant la compilation et les contrôles.
+- Sur une base de test, vérifier la réception dans le tableau des prospects, les droits de l’accueil et les reprises. Aucun accusé de réception automatique par courriel. L’identifiant est conservé pendant une nouvelle tentative dans le même formulaire, pas après rechargement. Une demande non confirmée reste dans le navigateur, sans file de renvoi.
+- Pour revenir aux liens directs, reconstruire et republier sans NEXT_PUBLIC_SITE_LEADS avant de désactiver la route dans l’app.

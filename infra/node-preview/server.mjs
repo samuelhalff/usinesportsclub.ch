@@ -5,6 +5,8 @@ import compression from "compression";
 import serveStatic from "serve-static";
 import manifest from "./manifest.json" with { type: "json" };
 
+import { prospects } from "./prospects.mjs";
+const contact = prospects(process.env.SITE_LEAD_SECRET);
 const port = Number(process.env.PORT ?? 3000);
 if (!Number.isInteger(port) || port < 1 || port > 65535)
   throw Error("PORT invalide");
@@ -41,6 +43,8 @@ createServer({ requestTimeout: 15000 }, (req, res) => {
     res
       .writeHead(404, { "Content-Type": "text/html; charset=utf-8" })
       .end(notFound);
+  if (publicHost && manifest.leads && req.url === "/api/contact")
+    return contact(req, res).catch(() => res.destroy());
   if (!["GET", "HEAD"].includes(req.method))
     return res.writeHead(405, { Allow: "GET, HEAD" }).end();
   const [path] = req.url.split("?");
