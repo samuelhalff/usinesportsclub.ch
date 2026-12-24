@@ -335,6 +335,10 @@ export function Interior({ p }: { p: Page }) {
                 "Look for “Bike” on the timetable for indoor cycling. For Pilates, join a mat class or book a Reformer session on your own or with a friend.",
               )}
             </p>
+            <p className="courseLead">
+              <a className="line" href={path("contact") + "#essai"}>{t("Demander un essai", "Request a trial")}</a>
+              {" · "}{t("La réception vous confirme la place et le tarif avant votre venue.", "Reception will confirm availability and the trial fee before you come in.")}
+            </p>
             <h2 className="visuallyHidden">
               {t("Disciplines", "Class types")}
             </h2>

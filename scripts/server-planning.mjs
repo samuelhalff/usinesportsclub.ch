@@ -30,13 +30,15 @@ const graph = JSON.parse(
   )[1],
 )["@graph"];
 assert(graph.length > 0);
+assert.equal(new Set(graph.map(e => e.url)).size, graph.length);
 for (const entry of graph) {
   const href = new URL(entry.url);
   assert.equal(entry["@type"], "Event");
   assert(href.pathname.startsWith("/" + lang + "/") && href.hash, entry.url);
   assert(entry.description && entry.image);
-  const page = readFileSync("out" + href.pathname + "index.html", "utf8");
-  assert(page.includes('id="' + href.hash.slice(1) + '"'), entry.url);
+  assert.equal(href.pathname, link(lang, "planning"));
+  assert.equal(href.searchParams.get("day"), new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Zurich" }).format(new Date(entry.startDate)));
+  assert(pageHTML.includes('id="' + href.hash.slice(1) + '"'), entry.url);
 }
 console.log(
   "Liens vers les formats, images et descriptions validés pour",

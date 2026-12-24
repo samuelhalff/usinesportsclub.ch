@@ -27,3 +27,16 @@ for (const [utc, expected] of [
 console.log(
   "8 cas de réservation validés, changement de jour, hiver, été et limites des filtres de l’app.",
 );
+
+// Each class occurrence has its own public day and fragment, even if the app
+// only offers the same booking filters for two sessions.
+const { classEvent, sessionAnchor } = await import("../infra/events.mjs");
+const occurrences = ["2026-12-23T23:30:00Z", "2026-12-24T10:00:00Z"].map(start => {
+  const session = { start, slug: "cycling", name: "Bike" };
+  const event = classEvent(session, "https://example.org", { planning: "/fr/planning/" }, {});
+  const url = new URL(event.url);
+  assert.equal(url.searchParams.get("day"), "2026-12-24");
+  assert.equal(url.hash, "#" + sessionAnchor(session));
+  return url.href;
+});
+assert.notEqual(...occurrences);

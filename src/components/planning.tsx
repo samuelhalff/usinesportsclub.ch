@@ -13,6 +13,7 @@ import {
   classTitle,
   classEvent,
   sessionId,
+  sessionAnchor,
   bookingDay,
   bookingSelection,
 } from "@infra/events.mjs";
@@ -540,6 +541,15 @@ export function Planning({
   const empty = { discipline: "", coach: "", off: false };
   const [requested, filterBy] = useState(empty);
   const [day, choose] = useState("");
+  const [target, setTarget] = useState("");
+  useEffect(() => {
+    if (!target || !data) return;
+    const row = document.getElementById(target);
+    if (row && row.closest(".schedule")) {
+      row.scrollIntoView({ block: "center" });
+      setTarget("");
+    }
+  }, [target, data, day]);
   useEffect(() => {
     // Once hydrated, each schedule owns its live event graph.
     document.getElementById("week-data")?.remove();
@@ -551,6 +561,7 @@ export function Planning({
       off: ["1", "true"].includes(query.get("off") || ""),
     });
     choose(query.get("day") || "");
+    if (location.hash.startsWith("#session-")) setTarget(location.hash.slice(1));
   }, [short]);
   if (!now)
     return (
@@ -754,13 +765,16 @@ export function Planning({
         </>
       )}
       {!short && visible.length > 0 && (
+        <p className="updated">{t("Pour un essai, la réception vous confirme le tarif et la place disponible.", "For a trial, reception will confirm the fee and availability.")}</p>
+      )}
+      {!short && visible.length > 0 && (
         <div className="dayBooking">
           <div>
             <strong>{date.format(new Date(visible[0].start))}</strong>
             <span>
               {t(
-                "Après connexion, choisissez le cours et confirmez.",
-                "Sign in, choose your class and confirm.",
+                "Dans l’espace membre, retrouvez le cours du jour et confirmez votre place.",
+                "In the member area, select your class for this day and confirm your place.",
               )}
             </span>
           </div>
@@ -782,7 +796,7 @@ export function Planning({
                   club.origin,
                   {
                     path: path(course.slug),
-                    url: sessionPath(s),
+                    planning: path("planning"),
                     description:
                       tips[s.slug]?.find(
                         ([name]) => name === classTitle(s),
@@ -830,7 +844,7 @@ export function Planning({
           </li>
         )}
         {visible.map((s, i) => (
-          <li key={s.start + s.name + i}>
+          <li id={short ? undefined : sessionAnchor(s)} key={s.start + s.name + i}>
             {short && (
               <span className="sessionDay">
                 {date.format(new Date(s.start))}
@@ -865,7 +879,7 @@ export function Planning({
                   className="bookClass"
                   href={bookingSelection(s)}
                   aria-label={
-                    t("Choisir", "Choose") +
+                    t("Créneaux", "View times") +
                     " · " +
                     sessionLabel(s) +
                     t(
@@ -874,7 +888,7 @@ export function Planning({
                     )
                   }
                 >
-                  {t("Choisir", "Choose")}
+                  {t("Créneaux", "View times")}
                 </a>
                 <a
                   className="tryClass"

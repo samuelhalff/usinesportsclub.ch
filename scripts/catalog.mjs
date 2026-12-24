@@ -76,6 +76,10 @@ for (const file of ["public-activities.json", "public-first-names.json"])
 // Only a fully indexable export may produce discovery files. Never invent lastmod.
 const canonicals = new Set();
 const dates = new Map();
+// Editorial revisions in this release only. Never use the build clock.
+for (const id of ["", "planning", "cours", "cours/reformer", "abonnements", "contact", "visite", "faq", "journal"]) {
+  for (const lang of ["fr", "en"]) dates.set(link(lang, id), "2026-12-24");
+}
 for (const { slug, published, revised } of articles) {
   const modified = revised || published;
   if (!modified) continue;
@@ -87,7 +91,18 @@ const origin = "https://www.usinesportsclub.ch";
 for (const id of Object.keys(routes))
   for (const lang of ["fr", "en"]) {
     const url = link(lang, id);
-    const html = readFileSync("out" + url + "index.html", "utf8");
+    const file = "out" + url + "index.html";
+  const html = readFileSync(file, "utf8");
+  // Keep SSR, fonts and JSON-LD available before hydration. Next chunks are
+  // async already. Do not record or replay any pre-hydration interactions.
+  const deferred = html.replace(
+    /<script src="(\/_next\/static\/chunks\/[^"]+)" async=""><\/script>/g,
+    '<script type="application/x-usine" data-chunk="$1"></script>',
+  );
+  const chunks = html.match(/<script src="\/_next\/static\/chunks\/[^"]+"(?! noModule| id="_R_")/g);
+  assert(chunks?.length && chunks.length === deferred.split("data-chunk=").length - 1, "Unrecognized Next.js bundle tags: " + url);
+  const boot = `<script>requestAnimationFrame(()=>requestAnimationFrame(()=>{for(const tag of document.querySelectorAll("script[data-chunk]")){const js=document.createElement("script");js.src=tag.dataset.chunk;document.head.append(js)}}))</script>`;
+  writeFileSync(file, deferred.replace("</body>", boot + "</body>"));
     if (html.includes('name="robots" content="noindex')) continue;
     const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
     assert.equal(canonical, origin + url);
@@ -124,8 +139,9 @@ if (canonicals.size) {
   const graph = JSON.parse(home.match(/<script type="application\/ld\+json">(.+?)<\/script>/)[1]);
   const gym = graph["@graph"].find(node => node["@type"] === "HealthClub");
   const address = gym.address;
+  const days = { Monday:"lundi", Tuesday:"mardi", Wednesday:"mercredi", Thursday:"jeudi", Friday:"vendredi", Saturday:"samedi", Sunday:"dimanche" };
   const pages = ["le-club", "contact", "abonnements", "conditions-generales",
-    "planning", "cours", "cours/reformer", "coaching", "bien-etre", "agenda",
+    "planning", "cours", ...Object.keys(routes).filter(id => id.startsWith("cours/")), "coaching", "bien-etre", "agenda",
     "application", "visite", "faq", "journal"];
   const lines = [
     "# " + gym.alternateName,
@@ -134,11 +150,17 @@ if (canonicals.size) {
     gym.telephone + " · " + gym.email, "",
     "## Horaires du club (Europe/Zurich)", "",
     ...gym.openingHoursSpecification.map(({dayOfWeek, opens, closes}) =>
-      "- " + dayOfWeek.join(", ") + " · " + opens + "–" + closes),
+      "- " + dayOfWeek.map(day => days[day] ?? day).join(", ") + " · " + opens + "–" + closes),
     ...gym.specialOpeningHoursSpecification.filter(h => h.opens === "00:00" && h.closes === "00:00")
       .map(h => "- Fermé · " + h.validFrom + (h.validThrough === h.validFrom ? "" : " – " + h.validThrough)),
     "", "Les demandes d’essai et de visite nécessitent une confirmation de la réception. Les membres réservent dans l’application ou dans l’espace membre.",
   ];
+  const { joiningFee } = await import("../infra/price-sheet.mjs");
+  lines.push("", "## Abonnements et séances",
+    "", "Full Peak donne accès au club pendant les heures d’ouverture. Off Peak est limité à certaines plages. Pour le week-end, la possibilité de réserver un cours ne garantit pas l’accès au club.",
+    "Première inscription : " + joiningFee + " CHF en plus du tarif de la formule. Les prix par durée sont publiés sur la page Abonnements, les séances individuelles et en duo sur Reformer sont facturées séparément.",
+    "Tarifs à jour / Current membership prices: " + origin + link("fr", "abonnements") + " · " + origin + link("en", "abonnements"),
+    "For a trial class, ask reception to confirm availability and cost before attending. Members choose their exact class and confirm in the app.");
   for (const lang of ["fr", "en"]) {
     lines.push("", "## " + (lang === "fr" ? "Français" : "English"), "");
     for (const id of pages) {

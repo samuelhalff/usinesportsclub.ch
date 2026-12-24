@@ -239,6 +239,7 @@ function Plan({ index, rates }: { index: number; rates: Prices | null | undefine
           t("Tarif sur demande à la réception", "Ask reception for the price")
         )}
       </div>
+      <p className="planFee">{t(`Première inscription : +${joiningFee} CHF`, `Joining fee: +CHF ${joiningFee}`)}</p>
       <a
         href={"#tarif-" + index + "-" + term}
         aria-label={

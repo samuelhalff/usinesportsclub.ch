@@ -379,7 +379,8 @@ export function Home() {
         <div className="brand" role="region" aria-labelledby="cover-title">
           <small>{t("Genève", "Geneva")}</small>
           <h1 id="cover-title">
-            <img src="/nom.svg" alt="L’Usine" />
+            <img src="/nom.svg" alt="" />
+            <span className="visuallyHidden">{t("L’Usine, club de sport à Genève", "L’Usine, sports club in Geneva")}</span>
           </h1>
           <p>
             {t(

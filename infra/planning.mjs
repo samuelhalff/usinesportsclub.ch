@@ -3,6 +3,7 @@ import {
   classTitle,
   classEvent,
   sessionId,
+  sessionAnchor,
   bookingSelection,
   bookingLabel,
 } from "./events.mjs";
@@ -88,7 +89,7 @@ export function render(html, feed, now = Date.now(), slug) {
       prev = d;
     }
     table +=
-      '<li><time datetime="' +
+      '<li id="' + sessionAnchor(s) + '"><time datetime="' +
       new Date(s.start).toISOString() +
       '">' +
       hour.format(new Date(s.start)) +
@@ -119,7 +120,7 @@ export function render(html, feed, now = Date.now(), slug) {
       origin,
       {
         ...course,
-        url,
+        planning: site.planning,
         description: course.notes?.[classTitle(s)] ?? course.description,
       },
       club,

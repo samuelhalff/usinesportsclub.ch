@@ -112,7 +112,7 @@ const copy: Record<string, Copy> = {
   ],
   visite: [
     "Visit the club",
-    "Pick a time when you’d normally work out. You’ll get a feel for the club and see how much room you’d have to train.",
+    "Choose the part of the day when you usually train. Reception will get in touch to arrange a time for your visit.",
   ],
   contact: [
     "Getting here & opening hours",

@@ -225,7 +225,7 @@ export const pages: Page[] = [
     "visite",
     "Visiter le club",
     "comptoir",
-    "Proposez l’heure à laquelle vous viendriez vous entraîner. C’est le meilleur moment pour voir si l’ambiance vous plaît et si vous avez assez de place.",
+    "Choisissez le moment où vous vous entraînez d’habitude pour voir le club à cette heure-là. La réception vous proposera un horaire précis.",
     "",
     ["le-club", "faq"],
   ),

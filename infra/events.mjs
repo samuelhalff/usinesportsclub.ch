@@ -12,7 +12,7 @@ export function classEvent(s, origin, course, club) {
     image: course.image,
     startDate: s.start,
     endDate: s.end,
-    url: origin + course.url,
+    url: origin + course.planning + "?day=" + localDay.format(new Date(s.start)) + "#" + sessionAnchor(s),
     location: {
       "@id": id,
       "@type": "HealthClub",
@@ -36,6 +36,7 @@ const localDay = new Intl.DateTimeFormat("sv-SE", {
 export function bookingDay(start) {
   return memberBooking + "?jour=" + localDay.format(new Date(start));
 }
+export const sessionAnchor = s => "session-" + sessionId(s).normalize("NFD").replace(/[^a-zA-Z0-9-]+/g, "-");
 export const sessionId = (s) => [s.slug, Date.parse(s.start), s.name].join("-");
 const bookingDates = ["fr-CH", "en-GB"].map(
   (locale) =>

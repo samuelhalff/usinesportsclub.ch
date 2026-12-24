@@ -233,6 +233,10 @@ export function Request({
   );
   return (
     <div id="demande" className="inquiry">
+      {kind === "rates" && memberships.flatMap((plan, i) =>
+        plan.keys.map(term => <span className="visuallyHidden" aria-hidden="true" key={i + term} id={`tarif-${i}-${term}`} />)
+      )}
+      <noscript><a href={tel}>{t("Appelez la réception", "Call reception")} · {club.phone}</a></noscript>
       {done ? (
         <section className="receipt">
           <small>
@@ -539,8 +543,8 @@ export function Request({
             <Button type="submit">{t("Continuer", "Continue")}</Button>
             <p className="demoNote">
               {t(
-                "Vérifiez votre demande à l’étape suivante avant de contacter le club.",
-                "Review your request before contacting the club.",
+                "À l’étape suivante, vérifiez vos choix et laissez vos coordonnées. La réception vous répondra avant tout engagement.",
+                "Next, review your choices and add your contact details. Reception will reply before you commit.",
               )}
             </p>
           </fieldset>

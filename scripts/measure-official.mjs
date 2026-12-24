@@ -204,11 +204,12 @@ for (const engine of [chromium, webkit]) {
         ),
         1,
       );
-      await page.evaluate(() => {
-        document.cookie =
-          "_ga=TEST; Path=/; Domain=www.usinesportsclub.ch; Secure";
-        document.cookie = "_ga_GNP2DRDTMS=TEST; Path=/; Secure";
-      });
+      // Await both writes in WebKit's network process before taking a snapshot.
+      // Exercise one domain cookie and one host-only cookie as before.
+      await page.context().addCookies([
+        { name: "_ga", value: "TEST", domain: "." + host, path: "/", secure: true },
+        { name: "_ga_GNP2DRDTMS", value: "TEST", url: origin + "/", secure: true },
+      ]);
       assert.deepEqual(
         [
           ...new Set(

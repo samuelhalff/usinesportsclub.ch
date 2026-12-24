@@ -1,7 +1,7 @@
 .plans .planFit {
   border-block: 1px solid var(--rule);
   margin: 1.25rem 0;
-  max-width: 48rem;
+  max-width: none;
   padding: 0.35rem 0;
 }
 .planFit > summary {
@@ -75,9 +75,9 @@
 .annualRates {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: .75rem;
+  gap: 2vw;
   margin-top: 1.25rem;
-  max-width: 48rem;
+  max-width: none;
 }
 .annualRates p {
   grid-column: 1 / -1;
@@ -115,4 +115,6 @@
   margin-top: .5rem;
 }
 .renewal p { max-width: 64ch; margin-block: .75rem; }
-.plans .renewal { margin-top: 1rem; max-width: 48rem; }
+.plans .renewal { margin-top: 1rem; max-width: none; }
+
+.plansGrid .planFee { color: inherit; font-size: .94rem; margin: 0 0 1rem; }

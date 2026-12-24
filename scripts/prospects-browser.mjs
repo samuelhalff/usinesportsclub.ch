@@ -13,6 +13,8 @@ try {
       serviceWorkers: "block",
     });
     page.setDefaultTimeout(5000);
+    let hydrate;
+    const ready = new Promise(resolve => { hydrate = resolve; });
     const messages = [];
     let waitForReply;
     await page.route("**/*", async (r) => {
@@ -32,6 +34,7 @@ try {
         await waitForReply;
         return r.fulfill({ status: messages.length === 1 ? 503 : 204 });
       }
+      if (u.pathname.startsWith("/_next/") && u.pathname.endsWith(".js")) await ready;
       const file = resolve(
         root,
         "." +
@@ -41,8 +44,14 @@ try {
       if (!file.startsWith(root + sep)) return r.abort();
       return r.fulfill({ path: file }).catch(() => r.abort());
     });
-    await page.goto("https://www.usinesportsclub.ch/" + locale + "/contact/");
+    await page.goto("https://www.usinesportsclub.ch/" + locale + "/contact/", { waitUntil: "commit" });
     const form = page.locator("form.enquiry").first();
+    const send = form.locator("button[type=submit]");
+    assert.ok(await send.isDisabled());
+    await send.evaluate(button => button.click());
+    hydrate();
+    await page.waitForFunction(() => document.querySelector("form.enquiry button[type=submit]:enabled"));
+    assert.equal(messages.length, 0, "No replay of an early submit");
     await form.locator("input[name=name]").fill("Exemple");
     await form.locator("input[name=email]").fill("test@example.org");
     await form.locator("textarea[name=note]").fill("Visite de l’équipe");
