@@ -102,6 +102,8 @@ for (const url of ["fr/abonnements", "en/memberships"]) {
     result.match(/id="rate-data">([^<]+)<\/script>/)[1],
   );
   assert.equal(schema.offers.length, 9);
+  assert.deepEqual(schema.offers.map(o => Number(o.name.match(/\d+/)[0])), [12,6,3,1,1,12,6,3,1]);
+  assert(schema.offers.slice(5).every(o => o.description.includes("14:00–17:30")));
   assert(
     schema.offers.every(
       (x) => x.price === "123.45" && x.priceCurrency === "CHF",

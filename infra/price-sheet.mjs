@@ -1,4 +1,4 @@
-import { maxAgeMs, validateRates } from "./prices.mjs";
+import { maxAgeMs, validateRates, terms, offPeakWindows } from "./prices.mjs";
 
 export const joiningFee = 99;
 const money = (cents, en) =>
@@ -6,7 +6,10 @@ const money = (cents, en) =>
 
 // Only validated integers, enum values and our own labels reach the markup.
 export function priceSheet(rates, en, service) {
-  const offers = rates.offers.map(({ family, unit, duration, cents }) => {
+  const order = (o) => terms[o.family].indexOf(o.unit[0] + o.duration);
+  const sorted = [...rates.offers].sort((a,b) => a.family.localeCompare(b.family) || order(a) - order(b));
+  const windows = offPeakWindows.map(pair => pair.join("–")).join(", ");
+  const offers = sorted.map(({ family, unit, duration, cents }) => {
     const plan = family === "FP" ? "Full Peak" : "Off Peak";
     const term =
       duration +
@@ -25,9 +28,13 @@ export function priceSheet(rates, en, service) {
       name: plan + " · " + term,
       price: (cents / 100).toFixed(2),
       priceCurrency: "CHF",
-      description: en
-        ? `Upfront price. With joining fees pay an additional CHF ${joiningFee} on joining.`
-        : `Prix en un paiement. Ajouter ${joiningFee} CHF à la première inscription.`,
+      description: (en
+        ? `Upfront price. A CHF ${joiningFee} joining fee applies to new members. `
+        : `Prix en un paiement. Ajouter ${joiningFee} CHF à la première inscription. `) +
+        (family === "FP"
+          ? (en ? "Access during club opening hours." : "Accès aux heures d’ouverture du club.")
+          : (en ? `Weekdays: ${windows}. Confirm weekend access with reception.`
+                : `En semaine : ${windows}. Accès du week-end à confirmer avec la réception.`)),
       url: service.split("#")[0],
     };
   });

@@ -143,7 +143,7 @@ function Extra({ slug }: { slug: string }) {
               <small>{t("Adresse", "Address")}</small>
               <h2>{t("Venir au club", "Find the club")}</h2>
               <p>
-                {club.street}, {club.city}
+                {club.street.replace("3–5", "3\u2060–\u20605")}, {club.city}
                 <br />
                 {t(
                   "Tram 15 jusqu’à Cirque ou bus 3 jusqu’à Bovy-Lysberg. L’arrêt Théâtre est également tout proche.",

@@ -609,7 +609,7 @@ export function Planning({
   const firstNoon = Date.parse(
     key.format(new Date(data.updated)) + "T12:00:00Z",
   );
-  const days = Array.from({ length: 7 }, (_, i) =>
+  const week = Array.from({ length: 7 }, (_, i) =>
     key.format(new Date(firstNoon + i * 86400000)),
   ).filter((d) => d >= key.format(new Date(now)));
   const closed = (d: string) => club.closed.includes(d);
@@ -648,9 +648,12 @@ export function Planning({
   const matches = sessions.filter((s) => accepts(s, filter));
   const activeDays = new Set(sessions.map(firstDay));
   const selected =
-    days.includes(day) && activeDays.has(day) && !closed(day)
+    activeDays.has(day) && !closed(day)
       ? day
       : firstDay(matches[0]);
+  // A rolling feed can extend past the seven calendar dates. Keep the
+  // linked date visible without widening the seven-button mobile toolbar.
+  const days = week.includes(selected) ? week : [...week.slice(0, 6), selected].sort();
   const visible = short
     ? sessions.slice(0, 3)
     : matches.filter((s) => key.format(new Date(s.start)) === selected);
@@ -773,8 +776,8 @@ export function Planning({
             <strong>{date.format(new Date(visible[0].start))}</strong>
             <span>
               {t(
-                "Dans l’espace membre, retrouvez le cours du jour et confirmez votre place.",
-                "In the member area, select your class for this day and confirm your place.",
+                "« Réserver » ouvre une liste de cours. Choisissez votre séance et confirmez.",
+                "“Book” opens a list of classes. Select your session and confirm.",
               )}
             </span>
           </div>
@@ -879,7 +882,7 @@ export function Planning({
                   className="bookClass"
                   href={bookingSelection(s)}
                   aria-label={
-                    t("Créneaux", "View times") +
+                    t("Réserver", "Book") +
                     " · " +
                     sessionLabel(s) +
                     t(
@@ -888,7 +891,7 @@ export function Planning({
                     )
                   }
                 >
-                  {t("Créneaux", "View times")}
+                  {t("Réserver", "Book")}
                 </a>
                 <a
                   className="tryClass"

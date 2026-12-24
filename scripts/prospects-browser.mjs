@@ -27,6 +27,11 @@ try {
           start: new Date(now + (30 + i) * 3600000).toISOString(),
           end: new Date(now + (31 + i) * 3600000).toISOString(),
         }));
+        sessions.push({
+          ...sessions[0],
+          start: "2026-12-14T07:00:00.000Z",
+          end: "2026-12-14T08:00:00.000Z",
+        });
         return r.fulfill({ headers: { Date: new Date(now).toUTCString() }, json: { updated: new Date(now).toISOString(), sessions } });
       }
       if (u.pathname === "/api/contact") {
@@ -58,6 +63,8 @@ try {
     const submit = form.locator("button[type=submit]");
     await submit.click();
     await form.getByText(/Envoi non confirmé|Delivery unconfirmed/).waitFor();
+    await form.locator("textarea[name=note]").fill("Correction");
+    await form.locator("textarea[name=note]").fill("Visite de l’équipe");
     assert.equal(
       await form.locator("textarea[name=note]").inputValue(),
       "Visite de l’équipe",
@@ -113,6 +120,11 @@ try {
     assert.notEqual(prior.id, messages.at(-1).id);
     assert.match(messages.at(-1).summary, /U Sculpt/);
     console.log(locale, "· motifs de cours, nouvelle séance et confirmation distincte");
+    const planning = locale === "fr" ? "planning" : routes.planning;
+    const anchor = "session-cycling-" + Date.parse("2026-12-14T07:00:00Z") + "-Bike";
+    await page.goto(new URL("/" + locale + "/" + planning + "/?day=2026-12-14#" + anchor, url).href);
+    await page.locator("#" + anchor + " .sessionTitle").waitFor();
+    assert.equal(await page.locator(".week button").count(), 7);
     await page.close();
   }
 } finally {

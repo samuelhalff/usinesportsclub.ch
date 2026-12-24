@@ -430,6 +430,10 @@ export function Home() {
         </div>
         <div data-next-event="" suppressHydrationWarning dangerouslySetInnerHTML={{__html:""}} />
         <Planning short />
+        <p className="courseLead">
+          <a className="line" href={path("contact") + "#essai"}>{t("Demander un essai", "Request a trial")}</a>
+          {" · "}{t("La réception confirme le tarif et les places disponibles.", "Reception confirms fees and availability.")}
+        </p>
         <HomePanel k="le-club" />
         <section
           className="appBand"

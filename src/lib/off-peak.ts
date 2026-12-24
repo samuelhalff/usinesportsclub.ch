@@ -1,9 +1,5 @@
-// Plages par défaut de l’application. Seule l’application décide des droits individuels.
-export const windows = [
-  ["06:30", "12:00"],
-  ["14:00", "17:30"],
-  ["20:30", "22:30"],
-];
+import { offPeakWindows as windows } from "../../infra/prices.mjs";
+export { windows };
 // Calendrier de usine-club-app, apps/web/src/lib/access-rules.ts
 function isGenevaHoliday(day: string) {
   const [y, m, d] = day.split("-").map(Number);
