@@ -86,8 +86,8 @@ export function Enquiry({
         setChecked(null);
         // A timeout may hide a successful creation. Keep its idempotency key
         // through edits, even when the visitor restores the original text.
-        if (same && stage !== "sending")
-          update(stage === "sent" ? undefined : { ...same, stage: "idle" });
+        if (submission?.stage === "sent") update(undefined);
+        else if (same && stage !== "sending") update({ ...same, stage: "idle" });
       }}
       onSubmit={async (event) => {
         event.preventDefault();

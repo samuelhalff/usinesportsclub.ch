@@ -267,7 +267,7 @@ export function Trial({ dedicated = false }: { dedicated?: boolean }) {
     function read() {
       const query = new URLSearchParams(location.search);
       setTrial(
-        dedicated || location.hash === "#essai" || (!location.hash && query.has("seance")),
+        location.hash === "#essai" || (location.hash !== "#message" && (dedicated || query.has("seance"))),
       );
       const slug = query.get("sujet") || "";
       setTopic(Object.hasOwn(drafts, slug) ? slug : "");
@@ -311,7 +311,7 @@ export function Trial({ dedicated = false }: { dedicated?: boolean }) {
               : t("Écrire à la réception", "Contact reception")}
           </h2>
           <p>
-            {dedicated ? t("Cette demande ne réserve pas de place. Vous pouvez aussi nous appeler pour connaître le tarif.", "This request does not reserve a place. You can also call us for the fee.") : trial
+            {dedicated ? t("Vous hésitez entre deux cours ? Appelez-nous pour parler du niveau ou du rythme de la séance.", "Not sure which class to try? Call us to ask about the pace or level of a session.") : trial
               ? t(
                   "La réception vous confirme la possibilité d’un essai et son tarif.",
                   "Reception will confirm availability and the trial fee.",
@@ -343,7 +343,7 @@ export function Trial({ dedicated = false }: { dedicated?: boolean }) {
           </p>
           <a
             className="line switchEnquiry"
-            href={trial ? path("contact") + "#message" : path("essai")}
+            href={trial ? "#message" : "#essai"}
           >
             {trial
               ? t("Poser une autre question", "Ask another question")
@@ -781,7 +781,7 @@ export function Planning({
               )}
             </span>
           </div>
-          <a className="cta bookClass" href={bookingDay(visible[0].start)}>
+          <a className="cta bookClass" target="_blank" rel="noopener" href={bookingDay(visible[0].start)}>
             {t("Espace membre", "Member area")}
           </a>
         </div>

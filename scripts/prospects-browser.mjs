@@ -102,6 +102,14 @@ try {
     await pick("Bike");
     await form.locator('[name="name"]').fill("Exemple");
     await form.locator('[name="email"]').fill("test@example.org");
+    const toggle = page.locator(".switchEnquiry");
+    await form.locator("textarea[name=note]").fill("Préférence du matin");
+    await toggle.click();
+    await page.locator("#message [role=combobox]:not(.trialChoice)").waitFor();
+    await toggle.click();
+    await page.locator(".trialChoice").waitFor();
+    assert.equal(await form.locator("textarea[name=note]").inputValue(), "Préférence du matin");
+    assert.equal(await form.locator('[name="email"]').inputValue(), "test@example.org");
     let reply;
     waitForReply = new Promise(resolve => { reply = resolve; });
     await submit.click();
@@ -119,12 +127,19 @@ try {
     await form.locator(".testResult strong").waitFor();
     assert.notEqual(prior.id, messages.at(-1).id);
     assert.match(messages.at(-1).summary, /U Sculpt/);
+    await pick("Bike");
+    await form.locator('[name="email"]').fill("changed@example.org");
+    await pick("U Sculpt");
+    assert.equal(await form.locator(".testResult strong").count(), 0);
+    assert.ok(await submit.isEnabled());
     console.log(locale, "· motifs de cours, nouvelle séance et confirmation distincte");
     const planning = locale === "fr" ? "planning" : routes.planning;
     const anchor = "session-cycling-" + Date.parse("2026-12-14T07:00:00Z") + "-Bike";
     await page.goto(new URL("/" + locale + "/" + planning + "/?day=2026-12-14#" + anchor, url).href);
     await page.locator("#" + anchor + " .sessionTitle").waitFor();
     assert.equal(await page.locator(".week button").count(), 7);
+    for (const link of await page.locator(".schedule .bookClass").all())
+      assert.equal(await link.getAttribute("target"), "_blank");
     await page.close();
   }
 } finally {
