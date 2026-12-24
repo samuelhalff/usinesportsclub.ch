@@ -136,6 +136,8 @@ try {
   await call("apercu", { ...request, lang: "xx" }, 7, 422);
   const previewPage = await browser.newPage({
     viewport: { width: 340, height: 650 },
+    hasTouch: true,
+    reducedMotion: "reduce",
   });
   for (const lang of ["fr", "en"]) {
     const { html } = await call("apercu", { ...request, lang });
@@ -150,11 +152,21 @@ try {
     const frame = previewPage.frameLocator("iframe");
     await frame.locator("dialog.siteNews").waitFor({ timeout: 5000 });
     assert.equal(await frame.locator("dialog p").textContent(), news[lang]);
-    await frame.locator(".dismiss").click({ timeout: 3000 });
+    // Exercise the rendered target inside the script-free sandbox, including hit testing.
+    await frame.locator(".dismiss").waitFor({ state: "visible" });
+    const box = await frame.locator(".dismiss").boundingBox();
+    assert(box && box.width >= 43 && box.height >= 43);
+    await previewPage.touchscreen.tap(
+      box.x + box.width / 2,
+      box.y + box.height / 2,
+    );
+    await frame.locator("dialog").waitFor({ state: "hidden", timeout: 5000 });
     assert(!(await frame.locator("dialog").isVisible()));
-    await frame.locator("input").press("Space");
-    assert(await frame.locator("dialog").isVisible());
-    await frame.locator("input").press("Space");
+    await frame.locator("input").focus();
+    await previewPage.keyboard.press("Space");
+    await frame.locator("dialog").waitFor({ state: "visible", timeout: 5000 });
+    await previewPage.keyboard.press("Space");
+    await frame.locator("dialog").waitFor({ state: "hidden", timeout: 5000 });
     assert(!(await frame.locator("dialog").isVisible()));
     assert.equal(
       await frame.locator("h3").textContent(),
