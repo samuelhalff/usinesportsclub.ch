@@ -164,7 +164,19 @@ aside.siteNews {position:fixed;z-index:80;bottom:max(1rem,env(safe-area-inset-bo
 .siteNews button {display:grid;place-items:center;flex:none;width:44px;height:44px;color:inherit;background:transparent;border:1px solid var(--rule);border-radius:50%;margin:-.35rem -.35rem 0 auto;cursor:pointer}
 
 .clubAgenda .partnerIntro {margin-bottom:clamp(2rem,6vw,6rem)}
-.clubAgenda .partnerIntro .line {margin-top:1.5rem}
+.clubAgenda .partnerIntro .line {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: .5rem;
+}
+[data-agenda] > p:only-child {
+  border-left: 2px solid var(--brass);
+  padding-left: 1em;
+  max-width: 48ch;
+  font-size: clamp(18px, 1.5vw, 26px);
+  text-wrap: pretty;
+}
 [data-agenda] {margin-bottom:2.5rem;overflow-wrap:anywhere}
 [data-agenda] > h2 {font-size:clamp(1.8rem,3.6vw,4rem);margin:1.6em 0 .55em}
 [data-agenda] article,[data-club-blocks] article {display:grid;grid-template-columns:1fr 2fr;gap:1.3rem;border-top:1px solid var(--rule);padding:clamp(1.5rem,3vw,3rem) 0}

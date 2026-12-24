@@ -83,17 +83,19 @@
 }
 .inquiry .cta {
   border: 0;
-  background: var(--brass);
+  background: var(--ink);
   min-height: 48px;
 }
-.inquiry .cta:hover {
-  background: var(--ink);
+.inquiry .exceptions {
+  color: var(--muted);
+  border-inline-start: 2px solid var(--brass);
+  padding-inline-start: .8em;
 }
 .intro .inquiry .demoNote {
   font-size: 0.82rem;
   line-height: 1.45;
   color: var(--muted);
-  margin: 0.75rem 0;
+  margin: 0.75rem 0 1.5rem;
 }
 .contactReal {
   display: flex;
@@ -188,8 +190,12 @@
   font-size: clamp(64px, 8vw, 144px);
   margin: 0.18em 0;
 }
-.clubCover p {
-  max-width: 32ch;
+.clubLead {
+  margin-top: var(--gutter);
+  padding-left: 1em;
+  border-left: 2px solid var(--brass);
+  max-width: 58ch;
+  text-wrap: pretty;
   font-size: clamp(19px, 1.75vw, 34px);
   line-height: 1.38;
 }
@@ -274,7 +280,7 @@
     padding: 24px;
   }
   .clubCover:before {
-    background: linear-gradient(0deg, #190b13f5, #190b1380 78%, transparent);
+    background: linear-gradient(0deg, #100c09f5, #100c0999 44%, transparent 80%);
   }
   .clubCover {
     margin-top: 1rem;

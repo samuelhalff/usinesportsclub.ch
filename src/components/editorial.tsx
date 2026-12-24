@@ -83,7 +83,7 @@ function Partners({ p }: { p: Page }) {
     <div className="journalPage">
       <div className="partnerIntro">
         <div>
-          <small>{t("Avantages membres", "Member benefits")}</small>
+          <a className="crumb" href={path()}><Arrow direction="back" size={16} /> {t("Accueil", "Home")}</a>
           <h1>{p.name}</h1>
           <p data-edit="intro/partenaires" suppressHydrationWarning>
             {t(

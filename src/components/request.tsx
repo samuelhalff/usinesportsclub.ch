@@ -434,10 +434,6 @@ export function Request({
             )}
             {kind === "visit" && !week && (
               <div className="demoNote">
-                {t(
-                  "Quels jours vous conviennent en général ?",
-                  "Which days usually work for you?",
-                )}
                 {ready ? <Exceptions /> : initialClosures}
               </div>
             )}
@@ -462,7 +458,9 @@ export function Request({
             {kind === "visit" && (
               <fieldset className="choices days" ref={dayGroup}>
                 <legend>
-                  {t("Vos jours · un ou deux choix", "Choose one or two days")}
+                  {week
+                    ? t("Vos jours · un ou deux choix", "Choose one or two days")
+                    : t("Un ou deux jours qui vous conviennent", "One or two days that suit you")}
                 </legend>
                 {missingDay && (
                   <p id="day-error" role="alert">

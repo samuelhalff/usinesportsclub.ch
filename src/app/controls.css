@@ -319,7 +319,7 @@ main
     gap: 7px;
   }
 }
-@media (max-width: 355px) {
+@media (max-width: 374px) {
   .choices.days > div {
     grid-template-columns: repeat(4, 1fr);
   }
@@ -532,3 +532,13 @@ footer .measureChoice p {grid-column:1/-1; color:inherit; margin:0; font:400 .96
 footer .measureChoice a {color:inherit;text-decoration:underline;}
 footer .measureChoice button {background:transparent;border:1px solid #cdb289; border-radius:2rem; min-height:44px; color:inherit; font:inherit;}
 footer .measureChoice button:hover { background:#fff1; }
+
+/* Keep a full row for selected class and coach names on narrow screens. */
+@media (min-width: 375px) and (max-width: 530px) {
+  .planningFilters:not(:has([data-slot="select-trigger"]:not([data-value=""]))) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+  }
+  .planningFilters:not(:has([data-slot="select-trigger"]:not([data-value=""]))) label {
+    grid-column: auto;
+  }
+}

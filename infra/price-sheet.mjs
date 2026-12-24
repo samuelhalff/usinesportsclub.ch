@@ -24,7 +24,19 @@ export function priceSheet(rates, en, service) {
       url: service.split("#")[0],
     };
   });
+  // Both plans include m12 in the validated catalogue, in no guaranteed order.
+  const format = new Intl.NumberFormat(en ? "en-CH" : "fr-CH");
+  const annual = ["FP", "OP"].map((family) => {
+    const rate = rates.offers.find(
+      (o) => o.family === family && o.unit === "month" && o.duration === 12,
+    );
+    const name = family === "FP" ? "Full Peak" : "Off Peak";
+    return `<div>${name}<strong>${format.format(rate.cents / 100)} CHF</strong></div>`;
+  });
   const table =
+    '<div class="annualRates"><p>' +
+    (en ? "12 months · paid upfront" : "12 mois · en un paiement") +
+    "</p>" + annual.join("") + "</div>" +
     '<details class="rateSheet"><summary>' +
     (en ? "Compare all upfront prices" : "Comparer les tarifs en un paiement") +
     "</summary><table><caption>" +
