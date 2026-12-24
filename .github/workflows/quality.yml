@@ -1,31 +1,93 @@
 name: Site FR EN
-on: [push, pull_request]
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      operation:
+        type: choice
+        options: [verify, deploy, rollback]
+        required: true
+        default: verify
+      rollback_id:
+        description: Version active à retirer (rollback uniquement)
+        type: string
 permissions:
   contents: read
+concurrency:
+  group: usine-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   verify:
+    if: inputs.operation != 'rollback'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: 22.23.5
+          node-version: 24
           cache: npm
       - run: npm ci
       - run: npm ci --prefix infra/contact --ignore-scripts
-      - run: npm run typecheck && npm run build && npm test
       - run: npx playwright install --with-deps chromium webkit
+      - run: npm run typecheck && npm run build && npm test
       - run: TEST_CONTACT=1 TEST_NGINX=1 node scripts/seo-rehearsal.mjs
-      - name: Vérifier le serveur public et les événements sans envoyer de données
+      - name: Version officielle, formulaires et édition sans réseau externe
         run: |
-          NEXT_PUBLIC_SITE_MODE=official npm run build
-          node scripts/package-node.mjs "$RUNNER_TEMP/usine-official" --official
-          npm ci --prefix "$RUNNER_TEMP/usine-official" --omit=dev --ignore-scripts
-          PORT=4991 node "$RUNNER_TEMP/usine-official/server.mjs" &
+          NEXT_PUBLIC_SITE_MODE=official NEXT_PUBLIC_SITE_LEADS=1 npm run build
+          pkg="$RUNNER_TEMP/usine-official"
+          node scripts/package-node.mjs "$pkg" --official
+          tar -czf "$RUNNER_TEMP/site.tgz" -C "$pkg" .
+          npm ci --prefix "$pkg" --omit=dev --ignore-scripts
+          node scripts/prospects-browser.mjs "$pkg/site"
+          node scripts/editor-live-test.mjs "$pkg"
+          WEBKIT=1 node scripts/editor-live-test.mjs "$pkg"
+          node scripts/release-test.mjs "$pkg"
+          PORT=4991 node "$pkg/server.mjs" &
           server=$!
           trap 'kill "$server"' EXIT
           curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:4991/fr/ >/dev/null
           node scripts/measure-official.mjs
           BASE=http://127.0.0.1:4991 node scripts/migration-check.mjs
           BASE=http://127.0.0.1:4991 node scripts/geo-check.mjs
+      - uses: actions/upload-artifact@v4
+        if: github.event_name != 'pull_request'
+        with:
+          name: site
+          path: ${{ runner.temp }}/site.tgz
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: error
+  deploy:
+    needs: verify
+    if: >-
+      always() && !cancelled() && github.ref == 'refs/heads/master' &&
+      ((needs.verify.result == 'success' &&
+      ((github.event_name == 'push' && vars.AUTO_DEPLOY == 'true') || inputs.operation == 'deploy')) ||
+      (inputs.operation == 'rollback' && inputs.rollback_id != ''))
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        if: inputs.operation != 'rollback'
+        with:
+          name: site
+      - name: Publication SFTP et vérification HTTPS
+        env:
+          SSH_HOST: ${{ secrets.IK_HOST }}
+          SSH_USER: ${{ secrets.IK_USER }}
+          SSH_KNOWN_HOSTS: ${{ secrets.IK_KNOWN_HOSTS }}
+          SSHPASS: ${{ secrets.IK_PASSWORD }}
+          ROLLBACK_ID: ${{ inputs.operation == 'rollback' && inputs.rollback_id || '' }}
+        run: bash infra/release/publish.sh site.tgz

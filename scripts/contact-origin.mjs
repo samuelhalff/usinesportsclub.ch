@@ -1,3 +1,4 @@
+import routes from "../src/i18n/routes.json" with { type: "json" };
 import assert from "node:assert/strict";
 import { request } from "node:http";
 import { resolve, join } from "node:path";
@@ -153,7 +154,7 @@ export async function testContactOrigin(docker, web, local, cwd) {
       ),
       (m) => new URL(m[1]).pathname,
     );
-    assert.equal(paths.length, 84);
+    assert.equal(paths.length, Object.keys(routes).length * 2);
     const probe = docker(
       "run",
       "--rm",
@@ -182,7 +183,7 @@ export async function testContactOrigin(docker, web, local, cwd) {
       }));
       const burst=[];for(let i=0;i<5;i++)burst.push((await read("/api/contact",true)).code);
       assert.deepEqual(burst,[422,422,422,422,429]);
-      console.log("Proxy frontal et origine isolés, 84 chemins canoniques HTTP 200 sans marqueur de préversion, limitation par adresse vérifiée.");
+      console.log("Proxy frontal et origine isolés, ${paths.length} chemins canoniques HTTP 200 sans marqueur de préversion, limitation par adresse vérifiée.");
     `,
     );
     console.log(probe);

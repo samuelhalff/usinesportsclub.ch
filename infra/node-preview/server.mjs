@@ -45,10 +45,12 @@ const serve = serveStatic(root, {
   },
 });
 const compress = compression();
-createServer({ requestTimeout: 15000 }, (req, res) => {
+const server = createServer({ requestTimeout: 15000 }, (req, res) => {
   const publicHost =
     manifest.official &&
     req.headers.host?.toLowerCase() === "www.usinesportsclub.ch";
+  if (publicHost && process.env.USINE_RELEASE)
+    res.setHeader("X-Usine-Release", process.env.USINE_RELEASE);
   if (!publicHost)
     res.setHeader("X-Robots-Tag", "noindex, nofollow, noarchive");
   res.setHeader("Content-Security-Policy", manifest.csp);
@@ -114,3 +116,6 @@ createServer({ requestTimeout: 15000 }, (req, res) => {
     serve(req, res, fail);
   });
 }).listen(port, "0.0.0.0");
+
+// Finish pending CRM submissions before switching to another release.
+process.once("SIGTERM", () => server.close(() => process.exit(0)));
