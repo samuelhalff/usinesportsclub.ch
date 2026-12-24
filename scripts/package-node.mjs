@@ -122,6 +122,7 @@ for (const [key, pair] of Object.entries(editor.texts))
 mkdirSync(dir);
 for (const file of [
   "server.mjs",
+  ...(official && leads ? ["start-configured.mjs"] : []),
   "editor.mjs",
   "agenda.mjs",
   "prospects.mjs",
