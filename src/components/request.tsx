@@ -1,4 +1,6 @@
 "use client";
+import { production } from "@/lib/measurement";
+import { formsEnabled } from "@/lib/club";
 import { Disclosure } from "@/components/ui/disclosure";
 import { Enquiry } from "./enquiry";
 import { Button } from "@/components/ui/button";
@@ -259,78 +261,80 @@ export function Request({
             </a>
           )}
           <Enquiry key={requestText} summary={requestText} />
-          <Disclosure
-            className="emailFallback"
-            label={t("Écrire au club par e-mail", "Email the club directly")}
-          >
-            <p className="draftNotice">
-              {t(
-                "Ajoutez vos coordonnées dans votre messagerie avant l’envoi. Les champs du formulaire ne sont pas repris.",
-                "Add your details in your email app before sending. Form fields are not included.",
-              )}
-            </p>
-            <a
-              className={urgentVisit ? "line draft" : "cta draft"}
-              href={
-                write(subject + " · " + option) +
-                "&body=" +
-                encodeURIComponent(message)
-              }
+          {(!production || formsEnabled) && (
+            <Disclosure
+              className="emailFallback"
+              label={t("Écrire au club par e-mail", "Email the club directly")}
             >
-              {t("Ouvrir dans ma messagerie", "Open in my email app")}
-            </a>
-            <div className="copyPair">
-              <Button
-                variant="text"
-                type="button"
-                className="copySummary copyDraft"
-                onClick={async () => {
-                  try {
-                    await navigator.clipboard.writeText(message);
-                    markCopied("draft");
-                    copyStatus(
-                      t(
-                        "Demande copiée. Collez-la dans un e-mail à la réception.",
-                        "Request copied. Paste it into an email to reception.",
-                      ),
-                    );
-                  } catch {
-                    markCopied(null);
-                    copyStatus(
-                      t(
-                        "Sélectionnez ce texte pour le copier.",
-                        "Select the text to copy it.",
-                      ),
-                    );
-                  }
-                }}
+              <p className="draftNotice">
+                {t(
+                  "Ajoutez vos coordonnées dans votre messagerie avant l’envoi. Les champs du formulaire ne sont pas repris.",
+                  "Add your details in your email app before sending. Form fields are not included.",
+                )}
+              </p>
+              <a
+                className={urgentVisit ? "line draft" : "cta draft"}
+                href={
+                  write(subject + " · " + option) +
+                  "&body=" +
+                  encodeURIComponent(message)
+                }
               >
-                {copiedItem === "draft"
-                  ? t("Demande copiée", "Request copied")
-                  : t("Copier ma demande", "Copy my request")}
-              </Button>
-              <Button
-                variant="text"
-                type="button"
-                className="copySummary"
-                onClick={async () => {
-                  try {
-                    await navigator.clipboard.writeText(club.email);
-                    markCopied("address");
-                    copyStatus(t("Adresse copiée.", "Email address copied."));
-                  } catch {
-                    markCopied(null);
-                    copyStatus(club.email);
-                  }
-                }}
-              >
-                {copiedItem === "address"
-                  ? t("Adresse copiée", "Address copied")
-                  : t("Copier l’adresse", "Copy email address")}
-              </Button>
-            </div>
-            {copied && <p role="status">{copied}</p>}
-          </Disclosure>
+                {t("Ouvrir dans ma messagerie", "Open in my email app")}
+              </a>
+              <div className="copyPair">
+                <Button
+                  variant="text"
+                  type="button"
+                  className="copySummary copyDraft"
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(message);
+                      markCopied("draft");
+                      copyStatus(
+                        t(
+                          "Demande copiée. Collez-la dans un e-mail à la réception.",
+                          "Request copied. Paste it into an email to reception.",
+                        ),
+                      );
+                    } catch {
+                      markCopied(null);
+                      copyStatus(
+                        t(
+                          "Sélectionnez ce texte pour le copier.",
+                          "Select the text to copy it.",
+                        ),
+                      );
+                    }
+                  }}
+                >
+                  {copiedItem === "draft"
+                    ? t("Demande copiée", "Request copied")
+                    : t("Copier ma demande", "Copy my request")}
+                </Button>
+                <Button
+                  variant="text"
+                  type="button"
+                  className="copySummary"
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(club.email);
+                      markCopied("address");
+                      copyStatus(t("Adresse copiée.", "Email address copied."));
+                    } catch {
+                      markCopied(null);
+                      copyStatus(club.email);
+                    }
+                  }}
+                >
+                  {copiedItem === "address"
+                    ? t("Adresse copiée", "Address copied")
+                    : t("Copier l’adresse", "Copy email address")}
+                </Button>
+              </div>
+              {copied && <p role="status">{copied}</p>}
+            </Disclosure>
+          )}
           <div className="actions">
             {!urgentVisit && (
               <a className="line" href={tel}>

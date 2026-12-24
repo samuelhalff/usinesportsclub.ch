@@ -1,4 +1,5 @@
-import { club, indexable, tel, write } from "@/lib/club";
+import { posthog } from "@/lib/measurement";
+import { club, formsEnabled, indexable, tel, write } from "@/lib/club";
 import { t } from "@/lib/locale";
 
 export function PrivacyNotice() {
@@ -38,7 +39,7 @@ export function PrivacyNotice() {
       <h2 id="contact">
         {t("Quand vous contactez la réception", "When you contact reception")}
       </h2>
-      {indexable ? (
+      {formsEnabled ? (
         <>
           <p>
             {t(
@@ -53,7 +54,7 @@ export function PrivacyNotice() {
             )}
           </p>
         </>
-      ) : (
+      ) : indexable ? null : (
         <p>
           {t(
             "Vous consultez une version d’essai. Les champs de démonstration restent dans votre navigateur. Utilisez des coordonnées fictives. Le lien vers le formulaire officiel ouvre le site actuel du club sans lui transmettre votre saisie. Sa propre notice s’y applique.",
@@ -94,6 +95,28 @@ export function PrivacyNotice() {
           )}
         </a>
       </p>
+      {indexable && (
+        <>
+          <h2 id="analytics">{t("Mesure d’audience", "Analytics")}</h2>
+          <p>
+            {t(
+              "Avec votre accord, Google Analytics utilise des cookies pour compter les visites, leur provenance et les clics vers la réception ou l’application. Google reçoit des informations techniques, dont votre adresse IP. Nous n’envoyons ni le contenu de vos messages ni les détails de réservation. Vous pouvez retirer votre accord avec « Mesure d’audience » en bas de page. Le navigateur conserve votre choix pendant six mois.",
+              "With your permission, Google Analytics uses cookies to count visits, traffic sources and clicks to reception or the app. Google receives technical information including your IP address. We do not send message contents or booking details. You can withdraw consent under Analytics settings in the footer. Your browser stores your choice for six months.",
+            )}{" "}
+            <a href="https://policies.google.com/privacy">
+              {t("Confidentialité chez Google", "Google privacy policy")}
+            </a>
+          </p>
+          {posthog && (
+            <p>
+              {t(
+                "PostHog reçoit les mêmes événements avec un identifiant de session, sans enregistrement vidéo de la navigation.",
+                "PostHog receives the same events with a session identifier and no session recording.",
+              )}
+            </p>
+          )}
+        </>
+      )}
       <h2>{t("Navigation et hébergement", "Browsing and hosting")}</h2>
       <p>
         {t(
@@ -104,8 +127,15 @@ export function PrivacyNotice() {
       {indexable ? (
         <p>
           {t(
-            "L’hébergeur et le prestataire de messagerie traitent les données nécessaires au fonctionnement du site et à la transmission des demandes.",
-            "The hosting and email providers process the data needed to run the website and deliver enquiries.",
+            "Infomaniak, qui héberge le site en Suisse, et le prestataire de messagerie traitent les données nécessaires au fonctionnement du site et à la transmission des demandes.",
+            "Infomaniak, our Swiss host, and the email provider process the data needed to run the website and deliver enquiries.",
+          )}
+        </p>
+      ) : process.env.NEXT_PUBLIC_PREVIEW_HOST === "infomaniak" ? (
+        <p>
+          {t(
+            "Infomaniak héberge cette version d’essai en Suisse et traite les données techniques nécessaires à l’affichage et à la sécurité du site.",
+            "Infomaniak hosts this preview in Switzerland and processes the technical data needed to serve and secure the site.",
           )}
         </p>
       ) : (

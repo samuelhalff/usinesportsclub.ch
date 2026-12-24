@@ -1,3 +1,5 @@
+import { Measurement } from "./measurement";
+import { production } from "@/lib/measurement";
 import { clubArea } from "@/lib/facility";
 import { Arrow } from "@/components/ui/arrow";
 import { Button } from "@/components/ui/button";
@@ -257,6 +259,7 @@ export function Foot({ p }: { p?: Page }) {
         </nav>
         <div className="footLegal">
           <a href={club.insta}>Instagram</a>
+          {production && <Measurement />}
           {legal.map((l) => (
             <a key={l.href} href={l.href}>
               {l.label}

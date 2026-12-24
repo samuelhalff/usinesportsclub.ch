@@ -3,6 +3,10 @@ import { writeFileSync } from "node:fs";
 import legacy from "../src/editorial/legacy.json" with { type: "json" };
 import { link } from "./paths.mjs";
 const base = process.env.BASE || "https://usine.ark-fid.ch";
+const checkRobots =
+  base === "https://www.usinesportsclub.ch"
+    ? assert.doesNotMatch
+    : assert.match;
 const routes = { "/": "", ...legacy };
 const lines = [
   "Joomla,Destination,Statut HTTP,Cible HTTP,Ancre,Variantes vérifiées",
@@ -26,7 +30,7 @@ async function check([old, target]) {
     const query = "?utm_source=controle&v=2";
     const r = await fetch(base + variant + query, { redirect: "manual" });
     assert.equal(r.status, 301, variant);
-    assert.match(r.headers.get("x-robots-tag") || "", /noindex/i);
+    checkRobots(r.headers.get("x-robots-tag") || "", /noindex/i);
     const url = new URL(r.headers.get("location"), base);
     assert.equal(
       url.href,
@@ -38,7 +42,7 @@ async function check([old, target]) {
         dest,
         fetch(url, { redirect: "manual" }).then(async (page) => {
           assert.equal(page.status, 200, dest);
-          assert.match(page.headers.get("x-robots-tag") || "", /noindex/i);
+          checkRobots(page.headers.get("x-robots-tag") || "", /noindex/i);
           return page.text();
         }),
       );

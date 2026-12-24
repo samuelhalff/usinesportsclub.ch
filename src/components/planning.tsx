@@ -1,6 +1,8 @@
 "use client";
 import { Arrow } from "@/components/ui/arrow";
 import { Enquiry } from "./enquiry";
+import { production } from "@/lib/measurement";
+import { formsEnabled } from "@/lib/club";
 import { Disclosure } from "@/components/ui/disclosure";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
@@ -461,49 +463,51 @@ export function Trial() {
               <div hidden={missing}>
                 <p className="trialSummary">{trialRequest}</p>
                 <Enquiry summary={trialRequest} />
-                <Disclosure
-                  className="trialPreview"
-                  label={t(
-                    "Écrire au club par e-mail",
-                    "Email the club directly",
-                  )}
-                >
-                  <a
-                    className={urgent ? "line trialEmail" : "cta trialEmail"}
-                    href={
-                      write(t("Demande d’essai", "Trial class enquiry")) +
-                      "&body=" +
-                      encodeURIComponent(message)
-                    }
+                {(!production || formsEnabled) && (
+                  <Disclosure
+                    className="trialPreview"
+                    label={t(
+                      "Écrire au club par e-mail",
+                      "Email the club directly",
+                    )}
                   >
-                    {t("Ouvrir ma messagerie", "Open email app")}
-                  </a>
-                  <p>{club.email}</p>
-
-                  <Button
-                    variant="plain"
-                    type="button"
-                    className="line"
-                    onClick={async () => {
-                      try {
-                        await navigator.clipboard.writeText(message);
-                        notify(true);
-                      } catch {
-                        const el = document.querySelector(".trialSummary");
-                        if (el) {
-                          const r = document.createRange();
-                          r.selectNodeContents(el);
-                          window.getSelection()?.removeAllRanges();
-                          window.getSelection()?.addRange(r);
-                        }
+                    <a
+                      className={urgent ? "line trialEmail" : "cta trialEmail"}
+                      href={
+                        write(t("Demande d’essai", "Trial class enquiry")) +
+                        "&body=" +
+                        encodeURIComponent(message)
                       }
-                    }}
-                  >
-                    {copied
-                      ? t("Message copié", "Message copied")
-                      : t("Copier le message", "Copy message")}
-                  </Button>
-                </Disclosure>
+                    >
+                      {t("Ouvrir ma messagerie", "Open email app")}
+                    </a>
+                    <p>{club.email}</p>
+
+                    <Button
+                      variant="plain"
+                      type="button"
+                      className="line"
+                      onClick={async () => {
+                        try {
+                          await navigator.clipboard.writeText(message);
+                          notify(true);
+                        } catch {
+                          const el = document.querySelector(".trialSummary");
+                          if (el) {
+                            const r = document.createRange();
+                            r.selectNodeContents(el);
+                            window.getSelection()?.removeAllRanges();
+                            window.getSelection()?.addRange(r);
+                          }
+                        }
+                      }}
+                    >
+                      {copied
+                        ? t("Message copié", "Message copied")
+                        : t("Copier le message", "Copy message")}
+                    </Button>
+                  </Disclosure>
+                )}
               </div>
             </div>
           </>

@@ -5,9 +5,9 @@ import compression from "compression";
 import serveStatic from "serve-static";
 import manifest from "./manifest.json" with { type: "json" };
 
-const port = Number(process.env.PORT);
+const port = Number(process.env.PORT ?? 3000);
 if (!Number.isInteger(port) || port < 1 || port > 65535)
-  throw Error("PORT requis");
+  throw Error("PORT invalide");
 const root = fileURLToPath(new URL("./site/", import.meta.url));
 process.env.PUBLIC_DIR = root;
 process.env.PUBLIC_MEMBERSHIP_PRICES = "0";
@@ -19,10 +19,20 @@ const serve = serveStatic(root, {
   redirect: false,
   cacheControl: false,
   dotfiles: "deny",
+  setHeaders(res, file) {
+    if (file.startsWith(root + "_next/static/"))
+      res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+    else if (/\.(?:jpg|webp|avif|woff2|svg|mp4|webm)$/.test(file))
+      res.setHeader("Cache-Control", "public, max-age=86400");
+  },
 });
 const compress = compression();
 createServer({ requestTimeout: 15000 }, (req, res) => {
-  res.setHeader("X-Robots-Tag", "noindex, nofollow, noarchive");
+  const publicHost =
+    manifest.official &&
+    req.headers.host?.toLowerCase() === "www.usinesportsclub.ch";
+  if (!publicHost)
+    res.setHeader("X-Robots-Tag", "noindex, nofollow, noarchive");
   res.setHeader("Content-Security-Policy", manifest.csp);
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("Referrer-Policy", "no-referrer");
@@ -34,6 +44,11 @@ createServer({ requestTimeout: 15000 }, (req, res) => {
   if (!["GET", "HEAD"].includes(req.method))
     return res.writeHead(405, { Allow: "GET, HEAD" }).end();
   const [path] = req.url.split("?");
+  if (path === "/robots.txt" && !publicHost) {
+    res.setHeader("Content-Type", "text/plain");
+    return res.end("User-agent: *\nDisallow: /\n");
+  }
+  if (path === "/sitemap.xml" && publicHost) return serve(req, res, fail);
   const query = req.url.slice(path.length);
   if (!/^\/(?!\/)/.test(path) || path.includes("\\")) return fail();
   const redirect = (url, q = query) => {
@@ -44,6 +59,9 @@ createServer({ requestTimeout: 15000 }, (req, res) => {
   };
   if (/^\/component\/users\/login\/?$/i.test(path))
     return redirect("/fr/application/", "");
+  if (/^\/images\/planning\/planning[^/]*\.pdf$/i.test(path))
+    return redirect("/fr/planning/");
+  if (path === "/index.php") return redirect("/fr/", "");
   if (pages.has(path + "/")) return redirect(path + "/");
   const old = path
     .toLowerCase()

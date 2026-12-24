@@ -25,6 +25,12 @@ export default function Shell({
   return (
     <html lang={locale + "-CH"} suppressHydrationWarning>
       <head>
+        {process.env.NEXT_PUBLIC_SITE_MODE === "official" && (
+          <meta
+            name="google-site-verification"
+            content="BDr5dUtV4lQnITRvoK3kdM5EqqKYe0zdF7hB1lai6eI"
+          />
+        )}
         <link
           rel="preload"
           href="/m.woff2"

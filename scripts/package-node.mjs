@@ -18,9 +18,14 @@ assert(
   "Choose a new directory outside out/",
 );
 const read = (file) => readFileSync("out/" + file, "utf8");
+const official = process.argv[3] === "--official";
+assert.equal(existsSync("out/sitemap.xml"), official);
 assert(
-  !existsSync("out/sitemap.xml") &&
-    read("robots.txt").trim().endsWith("Disallow: /"),
+  official
+    ? read("robots.txt").includes(
+        "Sitemap: https://www.usinesportsclub.ch/sitemap.xml",
+      )
+    : read("robots.txt").trim().endsWith("Disallow: /"),
 );
 const pages = [];
 const redirects = {
@@ -31,7 +36,12 @@ for (const id of Object.keys(routes)) {
   for (const lang of ["fr", "en"]) {
     const url = link(lang, id);
     assert(
-      read(url + "index.html").includes('name="robots" content="noindex'),
+      official
+        ? read(url + "index.html").includes(
+            'rel="canonical" href="https://www.usinesportsclub.ch' + url + '"',
+          ) &&
+            !read(url + "index.html").includes('name="robots" content="noindex')
+        : read(url + "index.html").includes('name="robots" content="noindex'),
       url,
     );
     pages.push(url);
@@ -54,11 +64,25 @@ cpSync("out", data, {
     !lstatSync(src).isSymbolicLink() &&
     !/^out\/(planning\.json|tarifs\.json|redirects\.conf|\.env.*)$/.test(src),
 });
-const csp = readFileSync("infra/preview.conf", "utf8").match(
+let csp = readFileSync("infra/preview.conf", "utf8").match(
   /Content-Security-Policy "([^"]+)"/,
 )[1];
+if (official) {
+  csp =
+    csp.replace(
+      "script-src 'self'",
+      "script-src 'self' https://www.googletagmanager.com",
+    ) +
+    "; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com" +
+    (process.env.NEXT_PUBLIC_USINE_POSTHOG_KEY
+      ? " https://eu.i.posthog.com"
+      : "");
+}
 writeFileSync(
   join(dir, "manifest.json"),
-  JSON.stringify({ pages, redirects, csp }),
+  JSON.stringify({ pages, redirects, csp, official }),
 );
-console.log(pages.length, "pages, préversion uniquement");
+console.log(
+  pages.length,
+  official ? "pages, domaine officiel" : "pages, préversion uniquement",
+);

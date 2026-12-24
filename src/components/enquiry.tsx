@@ -1,8 +1,9 @@
 "use client";
+import { production, record } from "@/lib/measurement";
 import { Arrow } from "@/components/ui/arrow";
 import { useEffect, useRef, useState } from "react";
 import { t } from "@/lib/locale";
-import { indexable, tel, club, path } from "@/lib/club";
+import { write, formsEnabled, tel, club, path } from "@/lib/club";
 import { Button } from "@/components/ui/button";
 
 export function Enquiry({
@@ -25,14 +26,36 @@ export function Enquiry({
   const [showTest, toggleTest] = useState(false);
   const context = summary || prompt;
   const [copy, setCopy] = useState<{ text: string; ok: boolean }>();
+  const started = useRef(false);
   const manual = useRef<HTMLTextAreaElement>(null);
   const current = copy?.text === context ? copy : null;
+  if (production && !formsEnabled)
+    return (
+      <div className="actualContact">
+        <a
+          className="cta"
+          href={
+            write(t("Demande au club", "Club enquiry")) +
+            (context ? "&body=" + encodeURIComponent(context) : "")
+          }
+        >
+          {t("Écrire à la réception", "Email reception")}
+        </a>
+        <a className="line" href={tel}>
+          {t("Appeler le club", "Call the club")} · {club.phone}
+        </a>
+      </div>
+    );
   return (
     <form
       className="enquiry"
       method="post"
-      autoComplete={indexable ? "on" : "off"}
+      autoComplete={formsEnabled ? "on" : "off"}
       onInput={() => {
+        if (formsEnabled && !started.current) {
+          started.current = true;
+          record("enquiry_start");
+        }
         setChecked(null);
         setStage("idle");
       }}
@@ -54,7 +77,7 @@ export function Enquiry({
           if (field.dataset.field) values[field.dataset.field] = value;
         }
         const { name, email, phone, note } = values;
-        if (indexable) {
+        if (formsEnabled) {
           if (stage === "sending" || stage === "sent") return;
           setStage("sending");
           try {
@@ -66,6 +89,7 @@ export function Enquiry({
               body: JSON.stringify({ ...values, summary }),
               signal: AbortSignal.timeout(28000),
             });
+            record(result.status === 204 ? "generate_lead" : "enquiry_error");
             setStage(
               result.status === 204
                 ? "sent"
@@ -74,6 +98,7 @@ export function Enquiry({
                   : "error",
             );
           } catch {
+            record("enquiry_error");
             setStage("error");
           }
           requestAnimationFrame(() => feedback.current?.focus());
@@ -99,7 +124,7 @@ export function Enquiry({
           el.setCustomValidity("");
       }}
     >
-      {!indexable && (
+      {!formsEnabled && (
         <>
           <div className="actualContact">
             {context ? (
@@ -165,7 +190,7 @@ export function Enquiry({
           </div>
         </>
       )}
-      {!indexable && (
+      {!formsEnabled && (
         <button
           type="button"
           className="line previewToggle"
@@ -177,8 +202,8 @@ export function Enquiry({
             : t("Tester le futur formulaire", "Preview the new form")}
         </button>
       )}
-      <div className="enquiryFields" hidden={!indexable && !showTest}>
-        {!indexable && (
+      <div className="enquiryFields" hidden={!formsEnabled && !showTest}>
+        {!formsEnabled && (
           <p className="testNotice">
             {t(
               "Utilisez des coordonnées fictives. Ne saisissez aucune donnée médicale. Rien ne sera envoyé.",
@@ -186,7 +211,7 @@ export function Enquiry({
             )}
           </p>
         )}
-        {indexable && (
+        {formsEnabled && (
           <label className="enquiryGuard" aria-hidden="true">
             Website
             <input
@@ -205,7 +230,7 @@ export function Enquiry({
             readOnly={stage === "sending"}
             required
             name="name"
-            autoComplete={indexable ? "name" : "off"}
+            autoComplete={formsEnabled ? "name" : "off"}
             data-field="name"
             type="text"
             maxLength={100}
@@ -217,7 +242,7 @@ export function Enquiry({
             required
             readOnly={stage === "sending"}
             name="email"
-            autoComplete={indexable ? "email" : "off"}
+            autoComplete={formsEnabled ? "email" : "off"}
             data-field="email"
             type="email"
             autoCapitalize="none"
@@ -230,7 +255,7 @@ export function Enquiry({
           <input
             readOnly={stage === "sending"}
             name="phone"
-            autoComplete={indexable ? "tel" : "off"}
+            autoComplete={formsEnabled ? "tel" : "off"}
             data-field="phone"
             type="tel"
             maxLength={32}
@@ -243,7 +268,7 @@ export function Enquiry({
           <textarea
             readOnly={stage === "sending"}
             name="note"
-            autoComplete={indexable ? "off" : "off"}
+            autoComplete={formsEnabled ? "off" : "off"}
             data-field="note"
             key={prompt}
             rows={prompt ? 5 : 3}
@@ -252,7 +277,7 @@ export function Enquiry({
             defaultValue={prompt}
           />
         </label>
-        {indexable && (
+        {formsEnabled && (
           <p className="testNotice">
             {t(
               "La réception utilise vos coordonnées pour vous répondre. Ne communiquez aucune donnée médicale dans ce formulaire. ",
@@ -267,7 +292,7 @@ export function Enquiry({
           disabled={!ready || stage === "sending" || stage === "sent"}
           type="submit"
         >
-          {indexable
+          {formsEnabled
             ? stage === "sending"
               ? t("Envoi en cours…", "Sending…")
               : t("Envoyer ma demande", "Send request")

@@ -40,7 +40,8 @@ export const write = (topic: string) =>
 export const path = (slug = "", lang: "fr" | "en" = locale) =>
   "/" + lang + "/" + (slug ? routeFor(slug, lang) + "/" : "");
 export const current = (slug: string) => club.origin + slug;
-export const indexable = false; // Activer uniquement avec la configuration serveur de production.
+export const indexable = process.env.NEXT_PUBLIC_SITE_MODE === "official";
+export const formsEnabled = false; // Activer uniquement avec la configuration serveur de production.
 
 export const address = {
   "@type": "PostalAddress",

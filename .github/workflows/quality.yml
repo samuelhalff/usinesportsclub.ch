@@ -17,3 +17,15 @@ jobs:
       - run: npm run typecheck && npm run build && npm test
       - run: npx playwright install --with-deps chromium webkit
       - run: TEST_CONTACT=1 TEST_NGINX=1 node scripts/seo-rehearsal.mjs
+      - name: Vérifier le serveur public et les événements sans envoyer de données
+        run: |
+          NEXT_PUBLIC_SITE_MODE=official npm run build
+          node scripts/package-node.mjs "$RUNNER_TEMP/usine-official" --official
+          npm ci --prefix "$RUNNER_TEMP/usine-official" --omit=dev --ignore-scripts
+          PORT=4991 node "$RUNNER_TEMP/usine-official/server.mjs" &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:4991/fr/ >/dev/null
+          node scripts/measure-official.mjs
+          BASE=http://127.0.0.1:4991 node scripts/migration-check.mjs
+          BASE=http://127.0.0.1:4991 node scripts/geo-check.mjs

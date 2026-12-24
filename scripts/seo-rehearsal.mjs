@@ -34,16 +34,17 @@ try {
   symlinkSync(resolve("node_modules"), join(cwd, "node_modules"), "dir");
   const config = join(cwd, "src/lib/club.ts");
   const original = readFileSync(config, "utf8");
-  assert.match(original, /export const indexable = false;/);
+  assert.match(original, /export const formsEnabled = false;/);
   writeFileSync(
     config,
     original.replace(
-      "export const indexable = false;",
-      "export const indexable = true;",
+      "export const formsEnabled = false;",
+      "export const formsEnabled = true;",
     ),
   );
   execFileSync("npm", ["run", "build"], {
     cwd,
+    env: { ...process.env, NEXT_PUBLIC_SITE_MODE: "official" },
     stdio: ["ignore", "ignore", "inherit"],
   });
   const origin = "https://www.usinesportsclub.ch";
