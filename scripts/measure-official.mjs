@@ -30,7 +30,7 @@ assert.equal(profile.status, 200);
 assert.match(profile.headers["content-type"], /text\/plain/);
 assert.equal((await get("/llms.txt", "test.invalid")).status, 404);
 for (const locale of ["fr", "en"]) {
-  for (const id of ["abonnements", "planning", "contact"]) {
+  for (const id of ["abonnements", "planning", "contact", "essai"]) {
     assert(profile.body.toString().includes(origin + link(locale, id)));
   }
 }
@@ -49,6 +49,9 @@ for (const id of Object.keys(routes))
     assert.equal(r.status, 200, path);
     assert(!r.headers["x-robots-tag"]);
     assert(!s.includes("noindex"), path);
+    assert(!s.includes('href="' + link(locale, "contact") + '#essai"'), "Legacy trial link on " + path);
+    if (id === "" || id === "cours" || id === "planning")
+      assert(s.includes('href="' + link(locale, "essai") + '"'), "Missing trial page link on " + path);
     assert(s.includes('rel="canonical" href="' + origin + path + '"'), path);
     for (const [lang, target] of [
       ["fr-CH", "fr"],

@@ -78,7 +78,10 @@ for (const file of ["public-activities.json", "public-first-names.json"])
 const canonicals = new Set();
 const dates = new Map();
 // Editorial revisions in this release only. Never use the build clock.
-for (const id of ["", "planning", "cours", "cours/reformer", "abonnements", "contact", "essai", "visite", "faq", "journal"]) {
+for (const id of ["", "planning", "cours", "cours/reformer", "abonnements", "contact", "essai", "visite", "faq", "journal",
+  // Revised copy, agenda launch, legal links and partner pages in the Dec 24 history.
+  "agenda", "cours/cycling", "cours/boxe", "cours/danse", "coaching", "coaching/individuel",
+  "bien-etre", "location", "partenaires", "conditions-generales", "mentions-legales"]) {
   for (const lang of ["fr", "en"]) dates.set(link(lang, id), "2026-12-24");
 }
 for (const { slug, published, revised } of articles) {

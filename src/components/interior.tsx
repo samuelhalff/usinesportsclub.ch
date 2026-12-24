@@ -225,7 +225,7 @@ export function Interior({ p }: { p: Page }) {
         <Trial dedicated />
         <section className="trialDetails">
           <h2>{t("Avant de venir", "Before you visit")}</h2>
-          <p>{t("Votre demande ne vaut pas réservation. Attendez la confirmation de la réception avant de vous déplacer. Si le cours commence dans moins de 24 heures, appelez directement le club.", "Your request is not a booking. Wait for confirmation from reception before travelling. If the class starts within 24 hours, call the club directly.")}</p>
+          <p>{t("Votre demande ne vaut pas réservation. Attendez la confirmation de la réception avant de vous déplacer.", "Your request is not a booking. Wait for confirmation from reception before travelling.")}</p>
           <p>{t("Pour le Pilates sur machine, les séances se font seul ou à deux, sur rendez-vous.", "Reformer Pilates is available by appointment, one-to-one or in pairs.")}{" "}<a className="line" href={path("cours/reformer")}>{t("Le studio Reformer", "Reformer studio")}</a></p>
           <a className="line" href={path("contact")}>{club.street}, {club.city}</a>
         </section>
@@ -470,6 +470,7 @@ export function Interior({ p }: { p: Page }) {
                   <Photo
                     id="reformer"
                     hero
+                    priority={false}
                     alt={t(
                       "Studio de Pilates Reformer",
                       "Reformer Pilates studio",

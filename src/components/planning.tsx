@@ -311,7 +311,7 @@ export function Trial({ dedicated = false }: { dedicated?: boolean }) {
               : t("Écrire à la réception", "Contact reception")}
           </h2>
           <p>
-            {dedicated ? t("Vous hésitez entre deux cours ? Appelez-nous pour parler du niveau ou du rythme de la séance.", "Not sure which class to try? Call us to ask about the pace or level of a session.") : trial
+            {dedicated ? t("Le cours commence dans moins de 24 heures ? Appelez la réception pour vérifier les places disponibles.", "Does the class start within 24 hours? Call reception to check availability.") : trial
               ? t(
                   "La réception vous confirme la possibilité d’un essai et son tarif.",
                   "Reception will confirm availability and the trial fee.",
@@ -380,6 +380,9 @@ export function Trial({ dedicated = false }: { dedicated?: boolean }) {
         ) : (
           <>
             <div>
+              {dedicated && (
+                <p><a className="line" href={path("planning")}>{t("Voir les cours et les horaires", "See classes and times")}</a></p>
+              )}
               {interrupted && (
                 <p role="status" className="ageNote">
                   {refreshWarning}
