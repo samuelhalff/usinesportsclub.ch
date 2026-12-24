@@ -100,7 +100,7 @@ export const courses = [
     "Pilates Reformer",
     "Force",
     "Sur le chariot du Reformer, un ressort peut vous aider à revenir ou rendre la poussée plus exigeante. Ruth règle la résistance avec vous au fil des exercices.",
-    "Les séances se font sur rendez-vous, en solo ou à deux.",
+    "Les séances en solo ou en duo sont en supplément. La réception vous indique le prix et les créneaux avant toute réservation.",
     "pilates",
   ),
 ];
@@ -233,7 +233,7 @@ export const pages: Page[] = [
     "contact",
     "Accès et horaires",
     "comptoir",
-    "L’entrée du club se trouve rue Bovy-Lysberg, près des arrêts Cirque et Théâtre.",
+    "L’entrée du club se trouve rue Bovy-Lysberg 3–5, à Genève, près des arrêts Cirque et Théâtre.",
     "Vous venez un jour férié ? Appelez la réception pour vérifier les horaires.",
     ["visite", "faq"],
   ),

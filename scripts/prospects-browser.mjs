@@ -1,5 +1,6 @@
 // Run against an isolated official export with NEXT_PUBLIC_SITE_LEADS=1.
 // All network requests are intercepted. No CRM, analytics or production calls.
+import routes from "../src/i18n/routes.json" with { type: "json" };
 import { chromium } from "playwright";
 import { resolve, sep } from "node:path";
 import assert from "node:assert/strict";
@@ -16,6 +17,15 @@ try {
     await page.route("**/*", async (r) => {
       const u = new URL(r.request().url());
       if (u.origin !== "https://www.usinesportsclub.ch") return r.abort();
+      if (u.pathname === "/planning.json") {
+        const now = Date.parse("2026-12-07T08:00:00Z");
+        const sessions = ["Bike", "U Sculpt"].map((name, i) => ({
+          name, slug: i ? "force" : "cycling", instructor: null,
+          start: new Date(now + (30 + i) * 3600000).toISOString(),
+          end: new Date(now + (31 + i) * 3600000).toISOString(),
+        }));
+        return r.fulfill({ headers: { Date: new Date(now).toUTCString() }, json: { updated: new Date(now).toISOString(), sessions } });
+      }
       if (u.pathname === "/api/contact") {
         messages.push(r.request().postDataJSON());
         return r.fulfill({ status: messages.length === 1 ? 503 : 204 });
@@ -54,6 +64,38 @@ try {
       locale,
       "· reprise, identifiant stable, confirmation et blocage du double clic",
     );
+    const url = "https://www.usinesportsclub.ch/" + locale + "/contact/";
+    for (const topic of ["faq", ...Object.keys(routes).filter(x => x.startsWith("cours/"))]) {
+      await page.goto(url + "?sujet=" + encodeURIComponent(topic) + "#message");
+      await page.locator('#message [data-value="' + topic + '"]').waitFor();
+      await form.locator('[name="name"]').fill("Exemple");
+      await form.locator('[name="email"]').fill("test@example.org");
+      await submit.click();
+      await form.locator(".testResult strong").waitFor();
+      assert.equal(messages.at(-1).topic, topic);
+    }
+    await page.clock.setFixedTime(new Date("2026-12-07T08:00:00Z"));
+    await page.goto(url + "#essai");
+    const select = page.locator("#essai [role=combobox]");
+    const pick = async name => {
+      await select.click();
+      await page.getByRole("option").filter({ hasText: name }).first().click();
+    };
+    await pick("Bike");
+    await form.locator('[name="name"]').fill("Exemple");
+    await form.locator('[name="email"]').fill("test@example.org");
+    await submit.click();
+    await form.locator(".testResult strong").waitFor();
+    const prior = messages.at(-1);
+    assert.match(prior.summary, /Bike/);
+    await pick("U Sculpt");
+    assert.equal(await form.locator(".testResult strong").count(), 0);
+    assert.equal(await form.locator('[name="email"]').inputValue(), "test@example.org");
+    await submit.click();
+    await form.locator(".testResult strong").waitFor();
+    assert.notEqual(prior.id, messages.at(-1).id);
+    assert.match(messages.at(-1).summary, /U Sculpt/);
+    console.log(locale, "· motifs de cours, nouvelle séance et confirmation distincte");
     await page.close();
   }
 } finally {

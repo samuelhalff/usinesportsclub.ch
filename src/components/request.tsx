@@ -2,7 +2,7 @@
 import { production } from "@/lib/measurement";
 import { formsEnabled } from "@/lib/club";
 import { Disclosure } from "@/components/ui/disclosure";
-import { Enquiry } from "./enquiry";
+import { Enquiry, useEnquiryDraft } from "./enquiry";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { Exceptions } from "./exceptions";
@@ -55,6 +55,7 @@ export function Request({
   kind?: Kind;
   initialClosures?: ReactNode;
 }) {
+  const draft = useEnquiryDraft();
   const [ready, enable] = useState(false);
   const [choice, select] = useState(-1);
   const [missingDay, showError] = useState(false);
@@ -264,6 +265,7 @@ export function Request({
             topic={
               { visit: "visite", rates: "tarifs", reformer: "reformer" }[kind]
             }
+            draft={draft}
             key={requestText}
             summary={requestText}
           />
@@ -364,6 +366,7 @@ export function Request({
               className=""
               onClick={() => {
                 edit.current = true;
+                draft.current = { fields: {}, notes: {} };
                 select(-1);
                 setWeek("");
                 setRemoved([]);

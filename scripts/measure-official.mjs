@@ -25,6 +25,15 @@ function get(path, domain = host) {
       .on("error", fail);
   });
 }
+const profile = await get("/llms.txt");
+assert.equal(profile.status, 200);
+assert.match(profile.headers["content-type"], /text\/plain/);
+assert.equal((await get("/llms.txt", "test.invalid")).status, 404);
+for (const locale of ["fr", "en"]) {
+  for (const id of ["abonnements", "planning", "contact"]) {
+    assert(profile.body.toString().includes(origin + link(locale, id)));
+  }
+}
 const sitemap = (await get("/sitemap.xml")).body.toString();
 assert.match((await get("/robots.txt")).body.toString(), /Allow: \/\nSitemap:/);
 assert.equal((await get("/sitemap.xml", "test.invalid")).status, 404);
@@ -116,6 +125,15 @@ for (const engine of [chromium, webkit]) {
       await page.reload();
       await page.locator(".measureSettings").waitFor();
       assert.deepEqual(external, []);
+      if (engine === chromium) {
+        await page.addScriptTag({ content: readFileSync("node_modules/axe-core/axe.min.js", "utf8") });
+        const violations = await page.evaluate(async () =>
+          (await axe.run({
+            runOnly: { type: "rule", values: ["color-contrast", "label-content-name-mismatch", "region"] },
+          })).violations.map(({ id, nodes }) => [id, nodes.map((n) => n.target)]),
+        );
+        assert.deepEqual(violations, [], locale);
+      }
       await page.locator(".measureSettings").click();
       await buttons.last().click();
       await page.waitForFunction(() => !!window.dataLayer);

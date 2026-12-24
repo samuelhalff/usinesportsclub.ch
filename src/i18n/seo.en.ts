@@ -14,7 +14,7 @@ export const english: Record<string, [title: string, description: string]> = {
   ],
   abonnements: [
     "Gym memberships and options | L’Usine Geneva",
-    "Compare access hours and membership lengths for Full Peak and Off Peak at L’Usine in Geneva, then ask reception for prices and optional extras.",
+    "Compare Full Peak and Off Peak prices at L’Usine in Geneva. Choose a membership length, check access hours and see what’s included.",
   ],
   "le-club": [
     "Inside L’Usine | A four-storey gym in central Geneva",

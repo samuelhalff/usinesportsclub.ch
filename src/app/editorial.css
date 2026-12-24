@@ -19,6 +19,15 @@
     serif;
   letter-spacing: -0.07em;
 }
+.journalLead {
+  max-width: 54ch;
+  margin: 0 0 var(--gutter);
+  font-size: clamp(17px, 1.4vw, 24px);
+  text-wrap: pretty;
+}
+.journalTitle:has(+ .journalLead) {
+  margin-bottom: 1rem;
+}
 .journalTitle > span {
   font-size: clamp(15px, 1.55vw, 30px);
   color: var(--muted);

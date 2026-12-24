@@ -8,6 +8,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import routes from "../src/i18n/routes.json" with { type: "json" };
 import { link } from "./paths.mjs";
 const catalog = {};
+import articles from "../src/editorial/catalog.json" with { type: "json" };
 import legacy from "../src/editorial/legacy.json" with { type: "json" };
 const rewrites = Object.entries(legacy).flatMap(([old, target]) => {
   const [id, anchor] = target.split("#");
@@ -74,6 +75,14 @@ for (const file of ["public-activities.json", "public-first-names.json"])
 
 // Only a fully indexable export may produce discovery files. Never invent lastmod.
 const canonicals = new Set();
+const dates = new Map();
+for (const { slug, published, revised } of articles) {
+  const modified = revised || published;
+  if (!modified) continue;
+  assert.equal(new Date(modified).toISOString().slice(0, 10), modified);
+  if (published) assert(modified >= published);
+  for (const lang of ["fr", "en"]) dates.set(link(lang, slug), modified);
+}
 const origin = "https://www.usinesportsclub.ch";
 for (const id of Object.keys(routes))
   for (const lang of ["fr", "en"]) {
@@ -94,7 +103,9 @@ if (canonicals.size) {
         url,
         /^https:\/\/www\.usinesportsclub\.ch\/(fr|en)\/[a-z0-9/-]*$/,
       );
-      return "<url><loc>" + url + "</loc></url>";
+      const date = dates.get(new URL(url).pathname);
+      const lastmod = date ? "<lastmod>" + date + "</lastmod>" : "";
+      return "<url><loc>" + url + "</loc>" + lastmod + "</url>";
     }),
     "</urlset>",
   ].join("\n");
@@ -104,4 +115,38 @@ if (canonicals.size) {
     join(isolated, "robots.txt"),
     "User-agent: *\nAllow: /\nSitemap: " + origin + "/sitemap.xml\n",
   );
+}
+
+// Read the same published club facts as crawlers. Changing prices, classes and
+// events belong on their live pages and must not be copied into a static file.
+if (canonicals.size) {
+  const home = readFileSync("out/fr/index.html", "utf8");
+  const graph = JSON.parse(home.match(/<script type="application\/ld\+json">(.+?)<\/script>/)[1]);
+  const gym = graph["@graph"].find(node => node["@type"] === "HealthClub");
+  const address = gym.address;
+  const pages = ["le-club", "contact", "abonnements", "conditions-generales",
+    "planning", "cours", "cours/reformer", "coaching", "bien-etre", "agenda",
+    "application", "visite", "faq", "journal"];
+  const lines = [
+    "# " + gym.alternateName,
+    "", "> " + gym.description, "",
+    [address.streetAddress, address.postalCode + " " + address.addressLocality, address.addressCountry].join(", "),
+    gym.telephone + " · " + gym.email, "",
+    "## Horaires du club (Europe/Zurich)", "",
+    ...gym.openingHoursSpecification.map(({dayOfWeek, opens, closes}) =>
+      "- " + dayOfWeek.join(", ") + " · " + opens + "–" + closes),
+    ...gym.specialOpeningHoursSpecification.filter(h => h.opens === "00:00" && h.closes === "00:00")
+      .map(h => "- Fermé · " + h.validFrom + (h.validThrough === h.validFrom ? "" : " – " + h.validThrough)),
+    "", "Les demandes d’essai et de visite nécessitent une confirmation de la réception. Les membres réservent dans l’application ou dans l’espace membre.",
+  ];
+  for (const lang of ["fr", "en"]) {
+    lines.push("", "## " + (lang === "fr" ? "Français" : "English"), "");
+    for (const id of pages) {
+      const path = link(lang, id);
+      assert(canonicals.has(origin + path));
+      const title = readFileSync("out" + path + "index.html", "utf8").match(/<title>(.*?)<\/title>/)[1];
+      lines.push("- [" + title.replaceAll("&amp;", "&") + "](" + origin + path + ")");
+    }
+  }
+  writeFileSync("out/llms.txt", lines.join("\n") + "\n");
 }

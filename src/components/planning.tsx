@@ -1,6 +1,6 @@
 "use client";
 import { Arrow } from "@/components/ui/arrow";
-import { Enquiry } from "./enquiry";
+import { Enquiry, useEnquiryDraft } from "./enquiry";
 import { production } from "@/lib/measurement";
 import { formsEnabled } from "@/lib/club";
 import { Disclosure } from "@/components/ui/disclosure";
@@ -19,7 +19,7 @@ import {
 import { withinTypicalHours } from "@/lib/off-peak";
 import { en, t } from "@/lib/locale";
 import { formats, tips, tipId } from "@/lib/guide";
-import { get } from "@/lib/pages";
+import { get, courses } from "@/lib/pages";
 import { useEffect, useState } from "react";
 import { club, address, path, tel, write } from "@/lib/club";
 type Session = {
@@ -178,6 +178,11 @@ const sessionLabel = (s: Session) =>
   t(" à ", " at ") +
   hour.format(new Date(s.start));
 const drafts: Record<string, string> = {
+  ...Object.fromEntries(courses.map(({ slug, name }) => [
+    slug,
+    t(`J’ai une question sur le cours « ${name} ».`, `I have a question about ${name}.`),
+  ])),
+  faq: t("J’ai une question sur le club.", "I have a question about the club."),
   candidature: t(
     "J’aimerais rejoindre l’équipe de L’Usine. À qui puis-je adresser ma candidature ?",
     "I’d like to join the team at L’Usine. Who should I send my application to?",
@@ -244,6 +249,7 @@ const drafts: Record<string, string> = {
   ),
 };
 export function Trial() {
+  const draft = useEnquiryDraft();
   const [trial, setTrial] = useState(false);
   const [topic, setTopic] = useState("");
   const reasons = [
@@ -364,6 +370,7 @@ export function Trial() {
               />
             </label>
             <Enquiry
+              draft={draft}
               key={topic}
               topic={topic || "contact"}
               prompt={drafts[topic] ?? ""}
@@ -466,7 +473,7 @@ export function Trial() {
               )}
               <div hidden={missing}>
                 <p className="trialSummary">{trialRequest}</p>
-                <Enquiry topic="essai" summary={trialRequest} />
+                <Enquiry key={choice} draft={draft} topic="essai" summary={trialRequest} />
                 {(!production || formsEnabled) && (
                   <Disclosure
                     className="trialPreview"
@@ -534,9 +541,9 @@ export function Planning({
   const [requested, filterBy] = useState(empty);
   const [day, choose] = useState("");
   useEffect(() => {
-    if (short) return;
-    // The filtered graph takes over from the server-rendered week.
+    // Once hydrated, each schedule owns its live event graph.
     document.getElementById("week-data")?.remove();
+    if (short) return;
     const query = new URLSearchParams(location.search);
     filterBy({
       discipline: query.get("discipline") || "",
@@ -752,8 +759,8 @@ export function Planning({
             <strong>{date.format(new Date(visible[0].start))}</strong>
             <span>
               {t(
-                "Confirmez votre cours après connexion.",
-                "Sign in to confirm your class.",
+                "Après connexion, choisissez le cours et confirmez.",
+                "Sign in, choose your class and confirm.",
               )}
             </span>
           </div>
@@ -762,13 +769,13 @@ export function Planning({
           </a>
         </div>
       )}
-      {!short && matches.length > 0 && (
+      {(short ? visible : matches).length > 0 && (
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             __html: JSON.stringify({
               "@context": "https://schema.org",
-              "@graph": matches.map((s) => {
+              "@graph": (short ? visible : matches).map((s) => {
                 const course = get("cours/" + s.slug);
                 return classEvent(
                   s,
@@ -858,7 +865,7 @@ export function Planning({
                   className="bookClass"
                   href={bookingSelection(s)}
                   aria-label={
-                    t("Réserver", "Book") +
+                    t("Choisir", "Choose") +
                     " · " +
                     sessionLabel(s) +
                     t(
@@ -867,7 +874,7 @@ export function Planning({
                     )
                   }
                 >
-                  {t("Réserver", "Book")}
+                  {t("Choisir", "Choose")}
                 </a>
                 <a
                   className="tryClass"

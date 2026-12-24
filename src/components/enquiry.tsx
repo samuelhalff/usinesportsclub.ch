@@ -6,11 +6,21 @@ import { locale, t } from "@/lib/locale";
 import { write, formsEnabled, tel, club, path } from "@/lib/club";
 import { Button } from "@/components/ui/button";
 
+// In-memory only. Keep contact details across edits, and keep each
+// message with its own topic. No persistence across page navigations.
+export function useEnquiryDraft() {
+  return useRef<{ fields: Record<string, string>; notes: Record<string, string> }>({
+    fields: {}, notes: {},
+  });
+}
+
 export function Enquiry({
+  draft,
   summary = "",
   prompt = "",
   topic = "contact",
 }: {
+  draft?: ReturnType<typeof useEnquiryDraft>;
   summary?: string;
   prompt?: string;
   topic?: string;
@@ -55,7 +65,13 @@ export function Enquiry({
       className="enquiry"
       method="post"
       autoComplete={formsEnabled ? "on" : "off"}
-      onInput={() => {
+      onInput={(event) => {
+        const field = event.target;
+        if (draft && (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement)) {
+          if (field.name === "note") draft.current.notes[topic] = field.value;
+          if (["name", "email", "phone"].includes(field.name))
+            draft.current.fields[field.name] = field.value;
+        }
         if (stage === "sent") requestId.current = null;
         if (formsEnabled && !started.current) {
           started.current = true;
@@ -100,6 +116,7 @@ export function Enquiry({
               }),
               signal: AbortSignal.timeout(28000),
             });
+            if (result.status === 204 && draft) delete draft.current.notes[topic];
             record(result.status === 204 ? "generate_lead" : "enquiry_error");
             setStage(
               result.status === 204
@@ -245,6 +262,7 @@ export function Enquiry({
             readOnly={stage === "sending"}
             required
             name="name"
+            defaultValue={draft?.current.fields.name}
             autoComplete={formsEnabled ? "name" : "off"}
             data-field="name"
             type="text"
@@ -257,6 +275,7 @@ export function Enquiry({
             required
             readOnly={stage === "sending"}
             name="email"
+            defaultValue={draft?.current.fields.email}
             autoComplete={formsEnabled ? "email" : "off"}
             data-field="email"
             type="email"
@@ -270,6 +289,7 @@ export function Enquiry({
           <input
             readOnly={stage === "sending"}
             name="phone"
+            defaultValue={draft?.current.fields.phone}
             autoComplete={formsEnabled ? "tel" : "off"}
             data-field="phone"
             type="tel"
@@ -289,7 +309,7 @@ export function Enquiry({
             rows={prompt ? 5 : 3}
             required={!summary}
             maxLength={1500}
-            defaultValue={prompt}
+            defaultValue={draft?.current.notes[topic] ?? prompt}
           />
         </label>
         {formsEnabled && (
@@ -320,6 +340,16 @@ export function Enquiry({
                 "Votre demande a été transmise à la réception.",
                 "Your request has been sent to reception.",
               )}
+              {" "}
+              {["visite", "reformer", "essai"].includes(topic)
+                ? t(
+                    "Attendez la confirmation du club avant de vous déplacer. Aucun créneau n’est encore réservé.",
+                    "Please wait for the club to confirm before coming in. No time slot has been booked yet.",
+                  )
+                : t(
+                    "La réception vous répondra aux coordonnées indiquées.",
+                    "Reception will reply using the contact details you provided.",
+                  )}
             </strong>
           )}
           {stage === "limited" && (
@@ -334,8 +364,8 @@ export function Enquiry({
           {stage === "conflict" && (
             <p>
               {t(
-                "La réception a reçu votre premier message. Pour lui communiquer vos corrections, appelez le ",
-                "Reception received your first message. To update it, call ",
+                "Votre modification n’a pas été envoyée. Pour vérifier votre demande avec la réception, appelez le ",
+                "Your changes were not sent. To check your request with reception, call ",
               )}
               <a href={tel}>{club.phone}</a>.
             </p>
@@ -343,8 +373,8 @@ export function Enquiry({
           {stage === "invalid" && (
             <p>
               {t(
-                "Vérifiez votre adresse e-mail et votre numéro de téléphone.",
-                "Check your email address and phone number.",
+                "Vérifiez le nom, l’adresse e-mail, le téléphone et le message. Si le problème persiste, appelez la réception.",
+                "Check your name, email, phone number and message. If the problem persists, call reception.",
               )}
             </p>
           )}

@@ -52,7 +52,7 @@ for (const lang of ["fr", "en"])
       "planning/index.html": "Planning des cours collectifs | L’Usine Genève",
       "coaching/index.html": "Coaching sportif à Genève | L’Usine",
       "bien-etre/index.html": "Sauna, hammam et soins à Genève | L’Usine",
-      "visite/index.html": "Demander une visite de L’Usine à Genève | Contact",
+      "visite/index.html": "Visiter le club de sport | L’Usine Genève",
     };
     if (!en && locked[f]) assert.equal(title, locked[f], f);
     assert.equal((html.match(/<header[ >]/g) || []).length, 1, f);

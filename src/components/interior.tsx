@@ -138,7 +138,6 @@ function Extra({ slug }: { slug: string }) {
     case "contact":
       return (
         <>
-          {slug === "contact" && <Trial />}
           <section className="practical">
             <div>
               <small>{t("Adresse", "Address")}</small>
@@ -170,6 +169,7 @@ function Extra({ slug }: { slug: string }) {
               </a>
             </div>
           </section>
+          {slug === "contact" && <Trial />}
         </>
       );
     case "equipe":
@@ -242,6 +242,9 @@ export function Interior({ p }: { p: Page }) {
         <main id="decouvrir" data-page={slug}>
           <div className="weekHeader">
             <h1>{t("Planning", "Timetable")}</h1>
+            <a className="line agendaLink" href={path("agenda")}>
+              {t("Agenda du club", "Club events")}
+            </a>
             <div className="booking" id="reserver">
               <AppLinks compact />
             </div>
@@ -291,7 +294,6 @@ export function Interior({ p }: { p: Page }) {
             </section>
           </div>
           <AppLinks compact storesOnly />
-          <a className="line" href={path("agenda")}>{t("Agenda du club","Club events")}</a>
           <ActionRow
             title={t("Votre premier cours ?", "Your first class?")}
             slug="contact"
@@ -337,7 +339,7 @@ export function Interior({ p }: { p: Page }) {
               {t("Disciplines", "Class types")}
             </h2>
             <Filters categories={courses.map((c) => c.category!)}>
-              <Cards items={courses} />
+              <Cards items={courses} aboveFold />
             </Filters>
             <ActionRow
               title={t("Envie d’essayer un cours ?", "Want to try a class?")}
@@ -498,6 +500,12 @@ export function Interior({ p }: { p: Page }) {
                 ))}
               </section>
             )}
+            {reformer && (
+              <div className="panelLinks">
+                <a className="line" href={ask}>{t("Poser une question sur le Reformer", "Ask about Reformer Pilates")}</a>
+                <a className="line" href={path("journal/reformer")}>{t("Reformer et course à pied", "Reformer Pilates and running")}</a>
+              </div>
+            )}
             <div className="extra">
               <Extra slug={slug} />
             </div>
@@ -523,15 +531,13 @@ export function Interior({ p }: { p: Page }) {
         )}
       </main>
       <Foot p={p} />
-      {p.category && (
+      {p.category && !reformer && (
         <div
           className="quick"
           aria-label={t("Accès rapides", "Quick links")}
           role="navigation"
         >
-          {reformer ? (
-            <a href="#rendez-vous">{t("Rendez-vous", "Enquire")}</a>
-          ) : slug === "cours/boxe" ? (
+          {slug === "cours/boxe" ? (
             <a href={tel}>{t("Appeler", "Call")}</a>
           ) : (
             <a href={path("planning") + "?discipline=" + p.pic}>
@@ -695,8 +701,8 @@ function Memberships() {
         </div>
         <p className="fine">
           {t(
-            "Le samedi de 09:00 à 20:00 et le dimanche de 09:00 à 18:00, les deux formules donnent accès au club. En semaine, un cours doit tenir entièrement dans une plage Off Peak. Une séance de 17:00 à 18:00 dépasse la limite de 17:30. Les plages Off Peak sont indicatives et à confirmer à la réception.",
-            "Both memberships include Saturdays from 09:00 to 20:00 and Sundays from 09:00 to 18:00. On weekdays, classes must fit entirely within Off Peak hours. For example, a 17:00–18:00 class runs past the 17:30 cut-off. Please confirm Off Peak times with reception.",
+            "En semaine, un cours doit tenir entièrement dans une plage Off Peak. Une séance de 17:00 à 18:00 dépasse la limite de 17:30. Le week-end, l’application propose aussi des cours en dehors de ces plages. Les conditions générales ne précisent pas cette exception. Vérifiez votre accès à la réception avant de choisir Off Peak.",
+            "On weekdays, classes must fit entirely within Off Peak hours. A 17:00–18:00 class runs past the 17:30 cut-off. The app also offers weekend classes outside these hours. The terms do not specify this exception. Check your access with reception before choosing Off Peak.",
           )}
         </p>
       </section>
@@ -737,8 +743,8 @@ function Memberships() {
           <h2>{t("Votre offre", "Your quote")}</h2>
           <p>
             {t(
-              "Pour connaître le tarif, choisissez la formule et la durée qui vous intéressent.",
-              "Choose a membership and duration to request a quote.",
+              "Choisissez une formule et une durée. La réception vous confirmera le montant à régler et les possibilités de paiement.",
+              "Choose a membership and duration. Reception will confirm the amount due and the payment options.",
             )}
           </p>
           <p>

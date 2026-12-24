@@ -58,7 +58,7 @@ const copy: Record<string, Copy> = {
   "cours/reformer": [
     "Reformer Pilates",
     "On the Reformer, a spring can help bring the carriage back or make it harder to push away. Ruth adjusts the resistance with you as you move through each exercise.",
-    "Book a private session for one or two people.",
+    "Private sessions for one or two cost extra. Reception will confirm the price and available times before you book.",
   ],
   planning: [
     "Timetable",
@@ -116,7 +116,7 @@ const copy: Record<string, Copy> = {
   ],
   contact: [
     "Getting here & opening hours",
-    "The entrance is on Rue Bovy-Lysberg in Geneva, near the Cirque and Théâtre stops.",
+    "The entrance is at 3–5 Rue Bovy-Lysberg in Geneva, near the Cirque and Théâtre stops.",
     "Visiting on a public holiday? Give reception a call to check opening hours.",
   ],
   application: [

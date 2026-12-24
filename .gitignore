@@ -10,3 +10,5 @@ public/planning.json
 public/planning.tmp
 infra/private/
 src/generated/
+
+public/photos/*-840.webp

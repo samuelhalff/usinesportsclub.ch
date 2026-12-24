@@ -19,7 +19,7 @@ const names: Record<string, string> = {
   "coaching/running": "Coaching course à pied et trail à Genève | L’Usine",
   abonnements: "Abonnements fitness à Genève | L’Usine",
   application: "Application L’Usine Genève | Planning et réservations",
-  visite: "Demander une visite de L’Usine à Genève | Contact",
+  visite: "Visiter le club de sport | L’Usine Genève",
   "le-club": "Salle de sport à Genève | Les espaces de L’Usine",
   contact: "Accès et horaires | L’Usine Genève",
   faq: "Questions fréquentes | L’Usine Genève",
@@ -34,7 +34,7 @@ const names: Record<string, string> = {
 const descriptions: Record<string, string> = {
   agenda: "Retrouvez les prochains ateliers et sorties de L’Usine à Genève. Consultez les horaires, les lieux de rendez-vous et les détails pratiques.",
   abonnements:
-    "Comparez les formules Full Peak et Off Peak selon vos horaires et la durée souhaitée, puis demandez un tarif à la réception de L’Usine à Genève.",
+    "Comparez les tarifs et horaires Full Peak et Off Peak à L’Usine Genève. Choisissez la durée et vérifiez ce que comprend chaque abonnement.",
   "le-club":
     `L’Usine à Genève, ${clubArea("fr")} sur quatre étages rue Bovy-Lysberg. Découvrez le plateau de musculation, le studio de cycling, le sauna et le hammam.`,
   cours:

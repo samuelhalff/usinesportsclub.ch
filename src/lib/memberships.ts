@@ -43,7 +43,7 @@ export const memberships = [
       labels.slice(0, -1).join(", ") +
       t(" et ", " and ") +
       labels.at(-1) +
-      weekends,
+      t(". Le week-end, vérifiez votre accès dans l’application.", ". At weekends, check access in the app."),
     ...options("OP"),
   },
 ];

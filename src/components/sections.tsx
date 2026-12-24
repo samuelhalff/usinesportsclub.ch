@@ -1,3 +1,4 @@
+import photoSets from "@/generated/photos.json";
 import { Measurement } from "./measurement";
 import { production } from "@/lib/measurement";
 import { clubArea } from "@/lib/facility";
@@ -19,26 +20,28 @@ export function Photo({
   id,
   alt = "",
   hero = false,
+  priority = hero,
 }: {
   id: string;
   alt?: string;
   hero?: boolean;
+  priority?: boolean;
 }) {
   return (
     <img
       className="photo"
       src={"/photos/" + id + "-1280.webp"}
-      srcSet={`/photos/${id}-480.webp 480w, /photos/${id}-1280.webp 1280w`}
+      srcSet={photoSets[id as keyof typeof photoSets]}
       sizes={
         hero && id === "boxe"
           ? "max(100vw, 100vh)"
           : hero
-            ? "(max-width:700px) 112vw, 72vw"
+            ? "(max-width:700px) 92vw, 72vw"
             : "(max-width:700px) 90vw, 32vw"
       }
       alt={alt}
-      loading={hero ? "eager" : "lazy"}
-      fetchPriority={hero ? "high" : "auto"}
+      loading={priority ? "eager" : "lazy"}
+      fetchPriority={priority ? "high" : "auto"}
     />
   );
 }
@@ -120,13 +123,15 @@ const courseCaptions: Record<string, string> = {
 export function Cards({
   items,
   arrows = false,
+  aboveFold = false,
 }: {
   items: Page[];
   arrows?: boolean;
+  aboveFold?: boolean;
 }) {
   return (
     <div className="cards">
-      {items.map((p) => (
+      {items.map((p, index) => (
         <a
           data-page={p.slug}
           data-cat={p.category}
@@ -134,6 +139,7 @@ export function Cards({
           href={path(p.slug)}
         >
           <Photo
+            priority={aboveFold && index === 0}
             id={
               p.slug === "cours/force"
                 ? "cours"
@@ -365,14 +371,14 @@ function HomePanel({ k }: { k: "le-club" | "coaching" | "bien-etre" }) {
 export function Home() {
   return (
     <>
-      <div className="hero homeCover">
+      <div className="hero homeCover" role="region" aria-labelledby="cover-title">
         <Photo id="boxe" hero />
         <Film />
         <div className="light" />
         <Nav />
         <div className="brand">
           <small>{t("Genève", "Geneva")}</small>
-          <h1>
+          <h1 id="cover-title">
             <img src="/nom.svg" alt="L’Usine" />
           </h1>
           <p>
@@ -455,13 +461,13 @@ export function Home() {
 export function Spa() {
   return (
     <>
-      <div className="hero spa">
+      <div className="hero spa" role="region" aria-labelledby="cover-title">
         <Photo id="sauna" hero />
         <div className="light" />
         <Nav slug="bien-etre" />
         <div className="brand">
           <small>{t("Bien-être · Genève", "Wellness · Geneva")}</small>
-          <h1>
+          <h1 id="cover-title">
             {t("Sauna et", "Sauna and")}
             <br />
             hammam

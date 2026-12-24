@@ -18,11 +18,9 @@ export function prospects(secret, send = fetch) {
       clients.clear();
       count = 0;
     }
-    // No trust in caller-controlled forwarding headers.
-    const client = req.socket.remoteAddress;
-    const hits = clients.get(client) || 0;
-    if (hits >= 4 || count >= 12) return end(429);
-    clients.set(client, hits + 1);
+    // One upstream proxy can serve many visitors. Bound the entire relay
+    // before reading the body. Never rely on client-supplied IP headers.
+    if (count >= 12) return end(429);
     count++;
     const chunks = [];
     let size = 0;
@@ -37,6 +35,12 @@ export function prospects(secret, send = fetch) {
     } catch {
       return end(400);
     }
+    // Separate callers behind the same proxy without storing their email.
+    const email = typeof data?.email === "string" ? data.email.trim().toLowerCase() : "";
+    const client = createHmac("sha256", secret).update("quota:" + email).digest("hex");
+    const hits = clients.get(client) || 0;
+    if (hits >= 4) return end(429);
+    clients.set(client, hits + 1);
     if (data?.website !== "" || data.topic === "candidature") return end(422);
     delete data.website;
     const body = JSON.stringify(data);
