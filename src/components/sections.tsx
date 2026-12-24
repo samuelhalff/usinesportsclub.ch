@@ -336,8 +336,8 @@ function HomePanel({ k }: { k: "le-club" | "coaching" | "bien-etre" }) {
         <p>
           {k === "le-club"
             ? t(
-                `L’Usine est un club de sport à Genève. Rue Bovy-Lysberg, une ancienne banque abrite ${clubArea("fr")} dédiés au sport et au bien-être sur quatre étages.`,
-                `L’Usine is a gym in Geneva. A former bank on Rue Bovy-Lysberg now houses ${clubArea("en")} of training and spa facilities across four floors.`,
+                `Rue Bovy-Lysberg, une ancienne banque abrite les ${clubArea("fr")} de L’Usine. La salle de sport, les studios et le spa se partagent quatre étages. Ici, on tient à ce que chacun ait de la place et puisse s’entraîner tranquillement.`,
+                `Our gym in Geneva was once a bank. The gym floor, studios and spa share ${clubArea("en")} over four floors on Rue Bovy-Lysberg. We like to give you room to train at your own pace.`,
               )
             : p.intro}
         </p>
@@ -372,13 +372,13 @@ export function Home() {
           </h1>
           <p>
             {t(
-              "Cours collectifs, coaching et spa.",
-              "Classes, personal training and a spa.",
+              "Un club de sport à taille humaine,",
+              "A boutique gym,",
             )}
             <br />
             {t(
-              "À deux pas du Grand Théâtre.",
-              "A short walk from the Grand Théâtre.",
+              "à deux pas du Grand Théâtre.",
+              "steps from the Grand Théâtre.",
             )}
           </p>
         </div>

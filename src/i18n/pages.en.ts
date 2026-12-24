@@ -22,7 +22,7 @@ const copy: Record<string, Copy> = {
   "cours/cycling": [
     "Cycling",
     "We keep the lights low in the cycling studio. Your coach sets the pace and you adjust the resistance on your bike.",
-    "Look for “Bike” on the timetable. Open the class in the members’ area to choose your bike.",
+    "Our spin class is called Bike on the timetable. You can choose your bike when you book in the members’ area.",
   ],
   "cours/yoga": [
     "Yoga & stretch",
@@ -66,8 +66,8 @@ const copy: Record<string, Copy> = {
   ],
   coaching: [
     "Personal training",
-    "Work one-to-one with a coach, train with a small group or get ready for a race.",
-    "Already running twice a week? Tell us what you’d like to work on in the gym. If you’re starting from scratch, we can begin with an InBody assessment.",
+    "Book a single session to work on your technique, or train with a coach over several weeks as you prepare for a race.",
+    "Already following a training plan? Bring it along to your first session and talk through what you’d like to keep or change.",
   ],
   "coaching/individuel": [
     "One-to-one training",
@@ -92,12 +92,12 @@ const copy: Record<string, Copy> = {
   equipe: [
     "Our coaches",
     "Maxime helps runners prepare for trail races. If you’re here for Reformer Pilates, you’ll meet Ruth in the studio.",
-    "Looking for personal training in English near Cirque? Gaël and Sébastien both give one-to-one sessions in English. Filter by language and activity to meet the rest of the team.",
+    "Gaël and Sébastien also offer personal training in English. Sessions take place at the club, a short walk from the Cirque tram stop.",
   ],
   "bien-etre": [
     "Wellness",
-    "You’ll find the sauna and hammam under the vaulted ceiling of the spa. You’re welcome to come just for the spa.",
-    "The spa opens from 07:30 to 22:00 on weekdays, 09:00 to 20:00 on Saturdays and 09:00 to 18:00 on Sundays. Stop by reception for a single visit or to pick up a bath towel.",
+    "You can come in just for the sauna and steam room. Stop by reception for a single visit and pick up a bath towel there.",
+    "The spa is open from 07:30 to 22:00 on weekdays. At weekends we open at 09:00 and close at 20:00 on Saturday and 18:00 on Sunday.",
   ],
   "bien-etre/kobido": [
     "Kobido",
@@ -111,7 +111,7 @@ const copy: Record<string, Copy> = {
   ],
   visite: [
     "Visit the club",
-    "Choose what you’d like to see and a time that suits you.",
+    "Pick a time when you’d normally work out. You’ll get a feel for the club and see how much room you’d have to train.",
   ],
   contact: [
     "Getting here & opening hours",

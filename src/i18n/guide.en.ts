@@ -15,7 +15,7 @@ export const faq = [
   ],
   [
     "How can I visit the club?",
-    "Call 022 319 60 30 or fill out the form on the Visit page. Tell us when you’re free and which spaces you’d like to see. Wait for reception to confirm your visit.",
+    "Call 022 319 60 30 or suggest a time on the Visit page. Reception will confirm your appointment.",
     "visite",
   ],
   [
@@ -68,6 +68,16 @@ export const faq = [
     "How do I get to L’Usine by public transport?",
     "Take tram 15 to Cirque or bus 3 to Bovy-Lysberg. The entrance is at 3–5 Rue Bovy-Lysberg in Geneva, a short walk from the Grand Théâtre.",
     "contact",
+  ],
+  [
+    "When is the gym quietest?",
+    "It depends on the day and which classes are on. Tell reception when you’re free and the team can suggest a quieter time. If you’re comparing gyms in Geneva, come by when you’d normally work out to see how busy it gets.",
+    "visite",
+  ],
+  [
+    "Can I work out without a personal trainer?",
+    "Yes. You can follow your own programme in the weights room at L’Usine. Personal training is optional and you book it when you want it.",
+    "le-club",
   ],
 ];
 

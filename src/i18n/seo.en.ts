@@ -9,7 +9,7 @@ export const english: Record<string, [title: string, description: string]> = {
   ),
   "": [
     "L’Usine Sports Club Geneva | Gym, personal training and spa",
-    "Train in a former private bank on Rue Bovy-Lysberg in Geneva. Discover Pilates, yoga, indoor cycling, private boxing sessions and the spa at L’Usine.",
+    "Just around the corner from Geneva’s Grand Théâtre, L’Usine is a gym in a former bank. The sauna and steam room sit under the old vaulted ceilings.",
   ],
   abonnements: [
     "Gym memberships and options | L’Usine Geneva",
@@ -25,7 +25,7 @@ export const english: Record<string, [title: string, description: string]> = {
   ],
   "cours/cycling": [
     "Indoor cycling classes in Geneva | Bike at L’Usine",
-    "Get ready for your first indoor cycling class at L’Usine in Geneva. Learn how to set up your bike and check the timetable for upcoming Bike sessions.",
+    "Look for Bike on the timetable at L’Usine in Geneva. In this indoor cycling class, the coach sets the pace and you control the resistance.",
   ],
   "cours/pilates": [
     "Mat Pilates classes in Geneva | L’Usine",
@@ -52,8 +52,8 @@ export const english: Record<string, [title: string, description: string]> = {
     "Build endurance at L’Usine in Geneva. Compare treadmill running, circuit training and martial arts-inspired cardio, then find your next group class.",
   ],
   "cours/boxe": [
-    "Boxing coaching in Geneva | L’Usine",
-    "Prepare for your first private boxing session at L’Usine in Geneva. Work on footwork, balance and guard with a coach or ask about group classes.",
+    "Private boxing lessons in Geneva | L’Usine",
+    "In a private boxing lesson at L’Usine in Geneva, your coach works with you on footwork and guard. Ask reception about joining a group class.",
   ],
   coaching: [
     "Personal training in Geneva | L’Usine",
@@ -77,11 +77,11 @@ export const english: Record<string, [title: string, description: string]> = {
   ],
   equipe: [
     "Meet our coaches and instructors | L’Usine Geneva",
-    "Find English-speaking personal trainers near Cirque in Geneva. Choose your coach at L’Usine by language and speciality, from strength training to Pilates.",
+    "Looking for a personal trainer in Geneva who speaks English? Meet the coaches at L’Usine and filter the team by language or speciality.",
   ],
   "bien-etre": [
     "Sauna, hammam and spa treatments in Geneva | L’Usine",
-    "Check sauna and hammam opening hours at L’Usine in Geneva, find out how to book a single spa visit and explore Kobido and cupping treatments.",
+    "At L’Usine in Geneva, the sauna and steam room stay open until 10 pm on weekdays. Ask at reception if you’d like to come in just for the spa.",
   ],
   "bien-etre/kobido": [
     "Kobido Japanese facial massage in Geneva | L’Usine",

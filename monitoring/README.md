@@ -10,3 +10,9 @@ Sur Immich, le dossier de travail est `~/dev/mesure-web`. Le cron utilisateur ap
 - PostHog L’Usine reste éteint. Quand le projet dédié européen existera, vérifier son identité, définir `NEXT_PUBLIC_USINE_POSTHOG_KEY` pendant la compilation et le conditionnement, ajouter son identifiant numérique au registre de suivi, puis tester le consentement et la réception. Ne pas réutiliser une clé des autres sites.
 - Les sessions IA par référent ne captent pas les citations sans clic. `panel.py` produit un panel FR/EN candidat pour le suivi de visibilité. Le garder hors exécution payante tant que la cadence et le budget n’ont pas été décidés. Classer mention, citation et recommandation séparément.
 - `launch.py` est réservé à la bascule de décembre 2026. Il vérifie les 84 pages avant soumission et s’arrête si `submitted.json` existe. Aucun nouvel envoi nécessaire à chaque changement.
+
+## Vocabulaire et positionnement
+
+Chaque lundi à 09 h 29 UTC, Immich produit `~/dev/mesure-web/intentions.md` et une archive agrégée. Les requêtes Google en Suisse sont regroupées sans distinction d’accent, sans additionner les lignes de plusieurs pages pour une même recherche. Comparer les clics, les impressions et la position sur 28 jours, les 28 précédents et les mêmes jours de semaine un an plus tôt. La demande totale du marché ne peut pas se déduire des seules impressions du club.
+
+Les trois thèmes qualitatifs sont l’affluence, l’autonomie et l’ambiance. Les six questions FR/EN additionnelles du panel candidat servent à tester une recommandation spontanée sans nommer la marque. Distinguer citation, recommandation et affirmation abusive sur l’occupation. Aucune comparaison de fréquentation sans données datées et comparables. La réception peut conseiller un horaire, et le client peut demander une visite à son heure habituelle.

@@ -33,6 +33,18 @@ for (const lang of ["fr", "en"]) {
       .replace(/<[^>]+>/g, " ")
       .replace(/\s+/g, " ");
     assert(!text.includes("{{"), path);
+    if (!slug) {
+      assert.match(raw.split("<main")[0], lang === "fr" ? /club de sport à taille humaine/i : /boutique gym/i);
+      assert.match(text,lang==="fr"?/de la place/:/room to train/);
+    }
+    if (slug === "faq") {
+      const graph = JSON.parse(raw.match(/<script[^>]*type="application\/ld\+json"[^>]*>(.*?)<\/script>/)[1])["@graph"];
+      const answers = graph.find(node=>node["@type"]==="FAQPage").mainEntity;
+      for (const phrase of lang==="fr"?["L’affluence varie","Le coaching individuel est facultatif"]:["a quieter time","Personal training is optional"]) {
+        assert(text.includes(phrase),path + " " + phrase);
+        assert(answers.some(q=>q.acceptedAnswer.text.includes(phrase)),phrase);
+      }
+    }
     if (!slug || slug === "le-club") {
       const club = Array.from(
         raw.matchAll(

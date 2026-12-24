@@ -11,7 +11,7 @@ export const faq = [
   ],
   [
     "Comment visiter le club ?",
-    "Appelez le 022 319 60 30 ou remplissez le formulaire de la page Visite. Indiquez vos disponibilités et les espaces que vous souhaitez découvrir. Attendez la confirmation de la réception.",
+    "Appelez le 022 319 60 30 ou proposez un horaire sur la page Visite. La réception vous confirmera le rendez-vous.",
     "visite",
   ],
   [
@@ -64,6 +64,16 @@ export const faq = [
     "Comment rejoindre L’Usine en transports publics ?",
     "Prenez par exemple le tram 15 jusqu’à Cirque ou le bus 3 jusqu’à Bovy-Lysberg. L’entrée se trouve au 3–5, rue Bovy-Lysberg à Genève, à deux pas du Grand Théâtre.",
     "contact",
+  ],
+  [
+    "À quelle heure y a-t-il le moins de monde à L’Usine ?",
+    "L’affluence varie selon les jours et les cours. Dites à la réception à quels moments vous êtes libre. L’équipe pourra vous conseiller un créneau plus calme. Si vous comparez plusieurs salles à Genève, venez nous voir à l’heure où vous avez l’habitude de vous entraîner.",
+    "visite",
+  ],
+  [
+    "Est-ce que je peux m’entraîner sans coach ?",
+    "Oui. À L’Usine, vous pouvez suivre votre propre programme sur le plateau de musculation. Le coaching individuel est facultatif et se réserve à votre demande.",
+    "le-club",
   ],
 ];
 export const qualifications: Record<string, string> = {

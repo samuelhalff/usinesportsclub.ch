@@ -558,8 +558,8 @@ function ClubTour({ p }: { p: Page }) {
             "plateau",
             t("Sur le plateau", "The gym floor"),
             t(
-              "Vous trouverez les barres et les haltères sur le plateau de musculation. Pour préparer un programme avec un coach, le premier rendez-vous comprend un bilan.",
-              "You’ll find the barbells and dumbbells in the free weights area. If you’d like a training plan, your coach will start with an assessment.",
+              "Sur le plateau de musculation, vous suivez votre programme à votre rythme. Si vous souhaitez une séance avec un coach, il suffit de la demander à la réception.",
+              "You can follow your own routine in the weights room. If you’d like to work with a personal trainer, just ask at reception.",
             ),
             "coaching",
             t("Choisir un coach", "Choose a coach"),
@@ -588,8 +588,8 @@ function ClubTour({ p }: { p: Page }) {
             "accueil",
             t("Au comptoir", "At the bar"),
             t(
-              "Un jus frais au bar, une salade entre deux rendez-vous. Pour retrouver quelqu’un, donnez-lui rendez-vous à côté de la réception.",
-              "A fresh juice after training, a salad between meetings. Meeting a friend? The bar is next to reception.",
+              "Après le cours, on s’attarde parfois au comptoir pour discuter autour d’un jus frais. Le bar se trouve juste à côté de la réception et sert aussi des salades.",
+              "After class, you can stay for a chat over a fresh juice at the bar next to reception. The bar also serves salads.",
             ),
             "contact",
             t("Venir au club", "Find the club"),

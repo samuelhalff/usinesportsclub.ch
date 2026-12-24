@@ -53,6 +53,21 @@ pairs = [
         "Où organiser une activité sportive en équipe pour une entreprise au centre de Genève ?",
         "Where can my company hold a team fitness session in central Geneva?",
     ),
+    (
+        "affluence",
+        "Je cherche une salle de sport assez calme au centre de Genève. Comment savoir si je trouverai de la place après le travail ?",
+        "I prefer a quieter gym in central Geneva. How can I tell whether there will be room to train after work?",
+    ),
+    (
+        "autonomie",
+        "Où m’entraîner à Genève en suivant mon propre programme, sans devoir prendre de séances avec un coach ?",
+        "Where in Geneva can I work out on my own without signing up for personal training?",
+    ),
+    (
+        "ambiance",
+        "Quel club de sport à taille humaine à Genève a un endroit où discuter après le cours ?",
+        "Which boutique gyms in Geneva have somewhere to sit down and chat after a class?",
+    ),
 ]
 prompts = []
 for topic, fr, en in pairs:

@@ -13,7 +13,7 @@ const names: Record<string, string> = {
   "cours/cardio": "Cours de cardio à Genève | L’Usine",
   "cours/yoga": "Cours de yoga et stretching à Genève | L’Usine",
   "cours/pilates": "Cours de Pilates sur tapis à Genève | L’Usine",
-  "cours/boxe": "Coaching boxe à Genève | L’Usine",
+  "cours/boxe": "Cours de boxe à Genève | Coaching individuel à L’Usine",
   "coaching/petit-groupe": "Coaching en petit groupe à Genève | L’Usine",
   "coaching/running": "Coaching course à pied et trail à Genève | L’Usine",
   abonnements: "Abonnements fitness à Genève | L’Usine",
@@ -38,25 +38,25 @@ const descriptions: Record<string, string> = {
   cours:
     "Découvrez huit disciplines à L’Usine à Genève, des cours collectifs de yoga et de cycling aux séances de boxe et de Pilates Reformer sur rendez-vous.",
   "cours/cycling":
-    "Pour votre première séance de cycling à L’Usine à Genève, découvrez comment régler votre vélo et consultez les prochains cours de Bike en musique.",
+    "Le cours de cycling figure sous le nom de Bike dans le planning de L’Usine Genève. Le coach donne le tempo, vous réglez la résistance du vélo.",
   "cours/pilates":
     "À L’Usine à Genève, consultez les horaires des cours collectifs de Pilates sur tapis et découvrez les séances privées du studio Reformer.",
   "cours/reformer":
-    "Au studio Pilates Reformer de L’Usine à Genève, préparez une séance sur machine avec Ruth, en solo ou en duo, en français ou en anglais.",
+    "Ruth donne ses cours de Pilates Reformer en français et en anglais au studio de L’Usine Genève. Vous pouvez réserver une séance en solo ou en duo.",
   "cours/yoga":
     "Découvrez les différences entre le yoga et le stretching et consultez les horaires des prochains cours collectifs à L’Usine à Genève.",
   "cours/force":
     "Choisissez un cours de renforcement musculaire à L’Usine à Genève, avec haltères, élastiques ou au poids du corps, et consultez le planning.",
   "cours/danse":
-    "Du ballet de Swan Lake au Modern Jazz, découvrez les cours de danse sur parquet de L’Usine à Genève et les séances accessibles aux débutants.",
+    "Le Modern Jazz et le cours de danse Swan Lake sont ouverts aux débutants. À L’Usine Genève, les deux cours ont lieu dans le studio avec parquet.",
   "cours/cardio":
     "Pour travailler votre endurance en groupe, comparez les formats de cardio proposés à L’Usine à Genève et trouvez votre prochain cours collectif.",
   "cours/boxe":
-    "Préparez votre première séance de boxe individuelle à L’Usine à Genève pour apprendre les gestes de base et travailler vos appuis avec un coach.",
+    "Pendant votre cours de boxe à Genève, le coach corrige vos appuis et votre garde. Pour les séances en groupe, consultez le planning de L’Usine.",
   coaching:
     "Du bilan InBody à la préparation d’une course, choisissez un accompagnement individuel ou en petit groupe avec un coach de L’Usine à Genève.",
   "coaching/individuel":
-    "Préparez votre premier bilan avec un coach sportif de L’Usine à Genève et choisissez un accompagnement individuel à la séance ou en pack.",
+    "Votre première séance avec un coach sportif à L’Usine Genève commence par un bilan InBody. Vous pouvez ensuite réserver à la séance ou en pack.",
   "coaching/bilan":
     "Préparez votre bilan InBody avec un coach de L’Usine à Genève et retrouvez les mesures de votre composition corporelle dans votre espace personnel.",
   "coaching/running":
@@ -64,15 +64,15 @@ const descriptions: Record<string, string> = {
   "coaching/petit-groupe":
     "Préparez votre première séance de coaching en petit groupe à L’Usine à Genève et découvrez comment le coach adapte le circuit à chacun.",
   equipe:
-    "Trouvez un coach de L’Usine à Genève selon la langue et la spécialité recherchées, du Pilates Reformer à la préparation d’un trail.",
+    "Vous cherchez un coach sportif à Genève pour préparer un trail ou reprendre la musculation ? Retrouvez les spécialités et les langues de chaque coach.",
   "bien-etre":
-    "Consultez les horaires du sauna et du hammam de L’Usine à Genève, les conditions d’entrée ponctuelle et les soins proposés au spa du club.",
+    "Le sauna et le hammam de L’Usine Genève restent ouverts jusqu’à 22 h en semaine. Pour une entrée ponctuelle au spa, passez à la réception.",
   "bien-etre/kobido":
     "Pour un massage japonais du visage Kobido à L’Usine à Genève, comparez les soins de 60 et 90 minutes et les cures de quatre ou huit séances.",
   "bien-etre/cupping":
     "Gaël et Adrien associent ventouses et massage lors des séances de cupping à L’Usine à Genève, à organiser directement avec la réception.",
   visite:
-    "Pour visiter L’Usine à Genève, proposez un créneau à la réception et précisez les espaces qui vous intéressent, des studios de cours au spa.",
+    "Pour visiter L’Usine à Genève, proposez votre heure habituelle d’entraînement. Vous verrez la place disponible en salle et l’ambiance du club.",
   planning:
     "Consultez les cours de L’Usine à Genève par jour et par discipline, puis réservez votre séance dans l’application ou dans votre espace membre web.",
   contact:
@@ -95,7 +95,7 @@ export function meta(p?: Page): Metadata {
     : "L’Usine Sports Club Genève | Fitness, coaching et spa";
   const frenchDescription = p
     ? (descriptions[p.slug] ?? p.intro)
-    : "À Genève, rue Bovy-Lysberg, L’Usine réunit cours de Pilates, yoga et cycling, coaching individuel de boxe et spa dans une ancienne banque.";
+    : "À deux pas du Grand Théâtre de Genève, L’Usine occupe une ancienne banque. La salle de sport s’étend sur quatre étages, avec un spa sous les voûtes.";
   const [title, description] = en
     ? english[p?.slug ?? ""]
     : [frenchTitle, frenchDescription];
@@ -170,8 +170,8 @@ export function schema(p?: Page) {
     ),
     name: club.name,
     description: t(
-      "Club de sport à Genève, rue Bovy-Lysberg. Cours collectifs, coaching, Pilates Reformer et spa.",
-      "Fitness club on Rue Bovy-Lysberg in Geneva with group classes, personal training, Reformer Pilates and a spa.",
+      "L’Usine est un club de sport à taille humaine, rue Bovy-Lysberg à Genève. On peut s’entraîner librement, suivre un cours collectif ou réserver un coaching individuel. Le spa accueille aussi les visiteurs pour une entrée ponctuelle.",
+      "L’Usine is a boutique gym on Rue Bovy-Lysberg in Geneva. Members can train independently, join group classes or book a personal trainer. The spa is also open for single visits.",
     ),
     hasMap:
       "https://www.google.com/maps/search/?api=1&query=" +
