@@ -258,6 +258,7 @@ export function Trial({ dedicated = false }: { dedicated?: boolean }) {
     ["visite", t("Première visite", "First visit")],
     ["tarifs", t("Tarifs", "Membership fees")],
     ["coaching/individuel", t("Coaching individuel", "Personal training")],
+    ["coaching/petit-groupe", t("Coaching en petit groupe", "Small group training")],
     ["entreprises", t("Événement d’entreprise", "Team event")],
     ["location", t("Location de salle", "Venue hire")],
     ["partenariat", t("Partenariat", "Partnership")],

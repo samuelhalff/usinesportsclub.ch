@@ -83,7 +83,10 @@ try {
       "· reprise, identifiant stable, confirmation et blocage du double clic",
     );
     const url = "https://www.usinesportsclub.ch/" + locale + "/contact/";
-    for (const topic of ["faq", "coaching/individuel", ...Object.keys(routes).filter(x => x.startsWith("cours/"))]) {
+    const coaching = ["coaching/individuel", "coaching/petit-groupe"];
+    await page.goto(new URL("/" + locale + "/" + (locale === "fr" ? "coaching" : routes.coaching) + "/", url).href);
+    assert.deepEqual(await page.locator(".intro .actions a").evaluateAll(links => links.map(a => new URL(a.href).searchParams.get("sujet"))), coaching);
+    for (const topic of ["faq", ...coaching, ...Object.keys(routes).filter(x => x.startsWith("cours/"))]) {
       await page.goto(url + "?sujet=" + encodeURIComponent(topic) + "#message");
       await page.locator('#message [data-value="' + topic + '"]').waitFor();
       await form.locator('[name="name"]').fill("Exemple");

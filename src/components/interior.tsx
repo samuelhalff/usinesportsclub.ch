@@ -426,19 +426,23 @@ export function Interior({ p }: { p: Page }) {
                         href={slug === "coaching" ? path("contact") + "?sujet=coaching%2Findividuel#message" : ask}
                         label={
                           slug === "coaching"
-                            ? t("Parler à un coach", "Ask about training")
+                            ? t("Coaching individuel", "Personal training")
                             : (actionLabels[slug] ??
                               t("Écrire à la réception", "Contact reception"))
                         }
                       />
                     )}
                     <a
-                      href={p.category && slug !== "cours/boxe" ? ask : tel}
+                      href={slug === "coaching"
+                        ? path("contact") + "?sujet=coaching%2Fpetit-groupe#message"
+                        : p.category && slug !== "cours/boxe" ? ask : tel}
                       className="line"
                     >
-                      {p.category && slug !== "cours/boxe"
-                        ? t("Poser une question", "Ask a question")
-                        : club.phone}
+                      {slug === "coaching"
+                        ? t("En petit groupe", "Small group training")
+                        : p.category && slug !== "cours/boxe"
+                          ? t("Poser une question", "Ask a question")
+                          : club.phone}
                     </a>
                   </div>
                 )}

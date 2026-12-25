@@ -12,6 +12,8 @@ for (const engine of [chromium, webkit]) {
       });
       p.setDefaultTimeout(5000);
       await p.goto(base + link(lang, "abonnements"));
+      // Wait for the interactive plans before typing into the server-rendered time field.
+      await p.locator(".initialRates").waitFor({ state: "detached" });
       const fit = p.locator(".planFit");
       await fit.locator("summary").click();
       const time = fit.locator("input");
