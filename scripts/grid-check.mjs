@@ -4,7 +4,7 @@ import { readdirSync, writeFileSync } from "node:fs";
 const base = process.env.BASE || "http://127.0.0.1:4791";
 const focused = process.env.SESSION_CHECK === "1";
 const routes = focused
-  ? ["", "planning", "cours/cycling"]
+  ? ["", "planning", "cours", "cours/cycling"]
   : readdirSync("out/fr", { recursive: true })
       .filter((x) => x.endsWith("index.html"))
       .map((x) => x.replace(/\/?index.html$/, ""));
@@ -48,7 +48,7 @@ try {
     for (const path of routes) {
       await page.goto(base + link(lang, path));
       await page.evaluate(() => document.fonts.ready);
-      if (focused)
+      if (focused && path !== "cours")
         await page
           .locator(".schedule li .classInfo")
           .first()
@@ -57,13 +57,28 @@ try {
         await page.locator(".schedule").waitFor({ timeout: 6000 });
       for (const width of widths) {
         await page.setViewportSize({ width, height: 850 });
-        const result = await page.evaluate(() => {
+        const result = await page.evaluate((expectInvite) => {
           const found = [];
           const box = (n) => n.getBoundingClientRect();
           const all = (q, n = document) =>
             Array.from(n.querySelectorAll(q)).filter((n) => box(n).width > 0);
           const range = (values) =>
             Math.round(Math.max(...values) - Math.min(...values));
+          const invites = all(".trialInvite");
+          if (expectInvite && invites.length !== 1) found.push(["missing trial invitation"]);
+          for (const invite of invites) {
+            const button = box(invite.querySelector("a"));
+            const help = box(invite.querySelector("p"));
+            const before = box(invite.previousElementSibling);
+            if (button.top - before.bottom < 20 || button.height < 44)
+              found.push(["trial inset", button.top - before.bottom, button.height]);
+            const stacked = help.top >= button.bottom;
+            if (stacked ? help.top - button.bottom < 10 || Math.abs(help.left - button.left) > 1
+                        : help.left - button.right < 16)
+              found.push(["trial label spacing"]);
+            if (Math.max(help.right, button.right) > innerWidth)
+              found.push(["trial overflow"]);
+          }
           for (const g of all(
             ".panelLinks,.actions,.actionRow,.storeLinks,.mobileStores,.weekHeader,.planningFilters,.sessionActions,.appLinks,.directory,.bottom,header aside",
           )) {
@@ -190,7 +205,7 @@ try {
               ]);
           }
           return found;
-        });
+        }, path === "" || path === "cours");
         for (const r of result) issues.push([lang, path, width, ...r]);
       }
     }

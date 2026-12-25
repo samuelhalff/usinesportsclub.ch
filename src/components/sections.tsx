@@ -60,6 +60,15 @@ export function ArtPhoto({
     </div>
   );
 }
+export function TrialInvite() {
+  return (
+    <div className="trialInvite">
+      <CTA href={path("essai")} label={t("Demander un essai", "Request a trial")} arrow />
+      <p>{t("La réception confirme le tarif et les places disponibles.", "Reception confirms fees and availability.")}</p>
+    </div>
+  );
+}
+
 export function CTA({
   href,
   label,
@@ -430,10 +439,7 @@ export function Home() {
         </div>
         <div data-next-event="" suppressHydrationWarning dangerouslySetInnerHTML={{__html:""}} />
         <Planning short />
-        <p className="courseLead">
-          <a className="line" href={path("essai")}>{t("Demander un essai", "Request a trial")}</a>
-          {" · "}{t("La réception confirme le tarif et les places disponibles.", "Reception confirms fees and availability.")}
-        </p>
+        <TrialInvite />
         <HomePanel k="le-club" />
         <section
           className="appBand"
