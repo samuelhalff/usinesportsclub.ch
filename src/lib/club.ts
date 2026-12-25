@@ -31,7 +31,8 @@ export const club = {
     [t("Dimanche", "Sunday"), "09:00", "18:00", "Sunday"],
   ],
 };
-export const tel = "tel:+41" + club.phone.slice(1).replaceAll(" ", "");
+export const internationalPhone = "+41 " + club.phone.slice(1);
+export const tel = "tel:" + internationalPhone.replaceAll(" ", "");
 export const write = (topic: string) =>
   "mailto:" +
   club.email +

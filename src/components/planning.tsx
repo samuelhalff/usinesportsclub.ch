@@ -11,6 +11,7 @@ import { Select } from "@/components/ui/select";
 import {
   feedLifetimeMs,
   classTitle,
+  courseHref,
   classEvent,
   sessionId,
   sessionAnchor,
@@ -165,12 +166,10 @@ function updateQuery(values: Record<string, string>) {
 }
 // Stable across languages, even when a coach changes or UTC offsets are formatted differently.
 
-function sessionPath(s: Session) {
+function sessionPath(s: Session, current?: string) {
   const title = classTitle(s);
-  return (
-    path("cours/" + s.slug) +
-    (tips[s.slug]?.some(([name]) => name === title) ? "#" + tipId(title) : "")
-  );
+  const anchor = tips[s.slug]?.some(([name]) => name === title) ? tipId(title) : "";
+  return courseHref(path("cours/" + s.slug), s.slug, current, anchor);
 }
 const sessionLabel = (s: Session) =>
   classTitle(s) +
@@ -865,7 +864,7 @@ export function Planning({
                 {hour.format(new Date(s.end))}
               </span>
             </time>
-            <a className="classInfo" href={sessionPath(s)}>
+            <a className="classInfo" href={sessionPath(s, slug)}>
               <span className="sessionTitle">{classTitle(s)}</span>
 
               <span className="format">
@@ -948,7 +947,7 @@ export function Planning({
             )
             .slice(0, 3)
             .map((s, i) => (
-              <a key={i} href={sessionPath(s)}>
+              <a key={i} href={sessionPath(s, slug)}>
                 <span>{hour.format(new Date(s.start))}</span>
                 {classTitle(s)}
                 <span>{s.instructor}</span>

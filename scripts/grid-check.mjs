@@ -1,10 +1,12 @@
+import assert from "node:assert/strict";
 import { chromium, webkit } from "playwright";
 import { link } from "./paths.mjs";
-import { readdirSync, writeFileSync } from "node:fs";
+import { render } from "../infra/planning.mjs";
+import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 const base = process.env.BASE || "http://127.0.0.1:4791";
 const focused = process.env.SESSION_CHECK === "1";
 const routes = focused
-  ? ["", "planning", "cours/cycling"]
+  ? ["", "planning", "cours", "cours/cycling", "abonnements"]
   : readdirSync("out/fr", { recursive: true })
       .filter((x) => x.endsWith("index.html"))
       .map((x) => x.replace(/\/?index.html$/, ""));
@@ -23,6 +25,21 @@ try {
     if (focused) {
       // Local fixture only. No API call, live dates or dependency on a full class list.
       const now = Date.parse("2026-12-26T08:00:00Z");
+      const sessions = ["Bike", "Bike endurance et intervalles"].map(
+        (name, i) => ({
+          name,
+          slug: "cycling",
+          instructor: i ? "Alexandre" : null,
+          start: new Date(now + (i + 1) * 3600000).toISOString(),
+          end: new Date(now + (i + 1) * 3600000 + 2700000).toISOString(),
+        }),
+      );
+      const feed = { updated: new Date(now).toISOString(), sessions };
+      for (const [slug, source] of [["home", ""], [undefined, "planning"], ["cycling", "cours/cycling"]]) {
+        const html = readFileSync("out" + link(lang, source) + "index.html", "utf8");
+        const href = link(lang, "cours/cycling") + (slug === "cycling" ? "#bike" : "");
+        assert(render(html, feed, now, slug).includes('href="' + href + '">Bike</a>'));
+      }
       await page.clock.setFixedTime(new Date(now));
       await page.route("**/*", (route) => {
         const url = new URL(route.request().url());
@@ -30,25 +47,17 @@ try {
         if (url.pathname.endsWith("/"))
           return route.fulfill({ path: "out" + url.pathname + "index.html" });
         if (url.pathname !== "/planning.json") return route.continue();
-        const sessions = ["Bike", "Bike endurance et intervalles"].map(
-          (name, i) => ({
-            name,
-            slug: "cycling",
-            instructor: i ? "Alexandre" : null,
-            start: new Date(now + (i + 1) * 3600000).toISOString(),
-            end: new Date(now + (i + 1) * 3600000 + 2700000).toISOString(),
-          }),
-        );
         return route.fulfill({
           headers: { date: new Date(now).toUTCString() },
-          json: { updated: new Date(now).toISOString(), sessions },
+          json: feed,
         });
       });
     }
     for (const path of routes) {
       await page.goto(base + link(lang, path));
       await page.evaluate(() => document.fonts.ready);
-      if (focused)
+      if (path === "abonnements") await page.locator(".planFit summary").click();
+      if (focused && !["cours", "abonnements"].includes(path))
         await page
           .locator(".schedule li .classInfo")
           .first()
@@ -57,13 +66,39 @@ try {
         await page.locator(".schedule").waitFor({ timeout: 6000 });
       for (const width of widths) {
         await page.setViewportSize({ width, height: 850 });
-        const result = await page.evaluate(() => {
+        const result = await page.evaluate((expectInvite) => {
           const found = [];
           const box = (n) => n.getBoundingClientRect();
           const all = (q, n = document) =>
             Array.from(n.querySelectorAll(q)).filter((n) => box(n).width > 0);
           const range = (values) =>
             Math.round(Math.max(...values) - Math.min(...values));
+          for (const fit of all(".fitInputs")) {
+            const time = fit.querySelector('input[type="time"]');
+            const arrival = box(time);
+            const duration = box(fit.querySelector(":scope > :last-child [role=combobox]"));
+            const sameRow = Math.abs(arrival.top - duration.top) <= 1;
+            const gap = sameRow ? duration.left - arrival.right : duration.top - arrival.bottom;
+            if (gap < 10 || arrival.right > box(time.parentElement).right + 1 ||
+                Math.abs(arrival.height - duration.height) > 1 ||
+                getComputedStyle(time).textAlign !== "left")
+              found.push(["Off Peak controls", gap, arrival.height, duration.height]);
+          }
+          const invites = all(".trialInvite");
+          if (expectInvite && invites.length !== 1) found.push(["missing trial invitation"]);
+          for (const invite of invites) {
+            const button = box(invite.querySelector("a"));
+            const help = box(invite.querySelector("p"));
+            const before = box(invite.previousElementSibling);
+            if (button.top - before.bottom < 20 || button.height < 44)
+              found.push(["trial inset", button.top - before.bottom, button.height]);
+            const stacked = help.top >= button.bottom;
+            if (stacked ? help.top - button.bottom < 10 || Math.abs(help.left - button.left) > 1
+                        : help.left - button.right < 16)
+              found.push(["trial label spacing"]);
+            if (Math.max(help.right, button.right) > innerWidth)
+              found.push(["trial overflow"]);
+          }
           for (const g of all(
             ".panelLinks,.actions,.actionRow,.storeLinks,.mobileStores,.weekHeader,.planningFilters,.sessionActions,.appLinks,.directory,.bottom,header aside",
           )) {
@@ -190,8 +225,32 @@ try {
               ]);
           }
           return found;
-        });
+        }, path === "" || path === "cours");
         for (const r of result) issues.push([lang, path, width, ...r]);
+      }
+    }
+    if (focused) {
+      const discipline = base + link(lang, "cours/cycling");
+      for (const width of [390, 1440]) {
+        await page.setViewportSize({ width, height: 800 });
+        for (const source of ["", "planning"]) {
+          await page.goto(base + link(lang, source));
+          const bike = page.locator(".classInfo").first();
+          await bike.scrollIntoViewIfNeeded();
+          await bike.click();
+          await page.waitForURL(discipline, { timeout: 5000 });
+          await page.locator(".schedule .classInfo").first().waitFor();
+          await page.evaluate(() => document.fonts.ready);
+          assert.equal(await page.evaluate(() => scrollY), 0, lang + " " + source);
+          // A second click within the discipline should still reach the exact format.
+          await page.locator(".classInfo").first().click();
+          await page.waitForURL(discipline + "#bike", { timeout: 5000 });
+          await page.locator("#bike").waitFor();
+          assert(await page.evaluate(() => {
+            const title = document.querySelector("#bike h2").getBoundingClientRect();
+            return title.top >= 0 && title.bottom <= innerHeight;
+          }));
+        }
       }
     }
     await page.close();

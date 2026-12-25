@@ -13,7 +13,7 @@ import { Theme } from "./theme";
 import { navigation, practical, legal } from "@/lib/navigation";
 import { DesktopMenu, Menu } from "./menu";
 import { Planning } from "./planning";
-import { club, path, tel, write } from "@/lib/club";
+import { club, internationalPhone, path, tel, write } from "@/lib/club";
 import { get, courses, type Page } from "@/lib/pages";
 import { schema } from "@/lib/seo";
 export function Photo({
@@ -60,6 +60,15 @@ export function ArtPhoto({
     </div>
   );
 }
+export function TrialInvite() {
+  return (
+    <div className="trialInvite">
+      <CTA href={path("essai")} label={t("Demander un essai", "Request a trial")} arrow />
+      <p>{t("La réception confirme le tarif et les places disponibles.", "Reception confirms fees and availability.")}</p>
+    </div>
+  );
+}
+
 export function CTA({
   href,
   label,
@@ -229,7 +238,7 @@ export function Foot({ p }: { p?: Page }) {
             <br />
             {club.city}
           </p>
-          <a href={tel}>{club.phone}</a>
+          <a href={tel}>{internationalPhone}</a>
           <a href={write("Contact")}>{club.email}</a>
         </div>
         <div>
@@ -421,7 +430,7 @@ export function Home() {
         <div className="today">
           <div>
             <b>{t("Au club", "At the club")}</b>
-            <Exceptions />
+            <Exceptions showHorizon={false} />
           </div>
           <Hours />
           <a className="line" href={path("planning")}>
@@ -430,10 +439,7 @@ export function Home() {
         </div>
         <div data-next-event="" suppressHydrationWarning dangerouslySetInnerHTML={{__html:""}} />
         <Planning short />
-        <p className="courseLead">
-          <a className="line" href={path("essai")}>{t("Demander un essai", "Request a trial")}</a>
-          {" · "}{t("La réception confirme le tarif et les places disponibles.", "Reception confirms fees and availability.")}
-        </p>
+        <TrialInvite />
         <HomePanel k="le-club" />
         <section
           className="appBand"
