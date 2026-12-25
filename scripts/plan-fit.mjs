@@ -44,7 +44,7 @@ for (const engine of [chromium, webkit]) {
       await p.locator('#plan-OP a[href^="#tarif-"]').click();
       const receipt = p.locator("#demande .receipt");
       await receipt.waitFor();
-      const contrast = await receipt.locator(".actualForm").evaluate((el) => {
+      const contrast = await receipt.locator(".actualForm, form.enquiry button[type=submit]").evaluate((el) => {
         const luma = (rgb) =>
           rgb
             .match(/\d+/g)

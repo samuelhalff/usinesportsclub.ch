@@ -67,8 +67,8 @@ const copy: Record<string, Copy> = {
   ],
   coaching: [
     "Personal training",
-    "Book a single session to work on your technique, or train with a coach over several weeks as you prepare for a race.",
-    "For a quote, tell reception whether you want to train one-to-one or in a small group. If you already have a training plan, bring it to your first session.",
+    "Your first one-to-one session starts with a conversation and an InBody assessment. Bring your training plan if you have one. Your coach will help you decide which exercises to keep and where to fit them into your week.",
+    "Prefer to train together? In a small group, everyone follows the same circuit with weights adjusted for each person. For a quote, tell reception how many of you are coming and when you’d like to train.",
   ],
   "coaching/individuel": [
     "One-to-one training",

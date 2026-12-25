@@ -477,6 +477,7 @@ export function Trial({ dedicated = false }: { dedicated?: boolean }) {
               )}
               <div hidden={missing}>
                 <p className="trialSummary">{trialRequest}</p>
+                <p className="fine">{t("Votre demande ne vaut pas réservation. Attendez que la réception confirme votre place et le tarif avant de venir.", "Your request is not a booking. Wait for reception to confirm your place and the fee before you come.")}</p>
                 <Enquiry key={choice} draft={draft} topic="essai" summary={trialRequest} />
                 {(!production || formsEnabled) && (
                   <Disclosure
@@ -779,8 +780,8 @@ export function Planning({
             <strong>{date.format(new Date(visible[0].start))}</strong>
             <span>
               {t(
-                "Vérifiez le cours et l’heure dans l’espace membre avant de confirmer.",
-                "Check the class and time in the member area before confirming.",
+                "La réservation se termine dans l’espace membre.",
+                "Finish booking in the member area.",
               )}
             </span>
           </div>

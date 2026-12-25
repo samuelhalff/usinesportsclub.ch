@@ -178,7 +178,7 @@ function PlanFit() {
                   `Only Full Peak covers the whole visit from ${start} to ${end}.`,
                 )}{" "}
             {day !== "0" ? (
-              <a href={path("contact") + "?sujet=tarifs#message"}>{t("Vérifier mon accès", "Check my access")} <Arrow size={15} /></a>
+              <a href="#plan-OP">{t("Voir les conditions Off Peak", "See Off Peak terms")} <Arrow size={15} /></a>
             ) : <a href={"#plan-" + plan}>
               {t("Voir", "View")}{" "}
               {memberships.find((item) => item.family === plan)?.title}{" "}
@@ -245,14 +245,14 @@ function Plan({ index, rates }: { index: number; rates: Prices | null | undefine
       <a
         href={"#tarif-" + index + "-" + term}
         aria-label={
-          t("Demander une offre", "Request a quote") +
+          t("Vérifier le montant total", "Check total cost") +
           " · " +
           plan.title +
           " · " +
           plan.lengths[plan.keys.indexOf(term)]
         }
       >
-        {t("Demander une offre", "Request a quote")} <Arrow />
+        {t("Vérifier le montant total", "Check total cost")} <Arrow />
       </a>
     </article>
   );

@@ -83,7 +83,7 @@ try {
       "· reprise, identifiant stable, confirmation et blocage du double clic",
     );
     const url = "https://www.usinesportsclub.ch/" + locale + "/contact/";
-    for (const topic of ["faq", ...Object.keys(routes).filter(x => x.startsWith("cours/"))]) {
+    for (const topic of ["faq", "coaching/individuel", ...Object.keys(routes).filter(x => x.startsWith("cours/"))]) {
       await page.goto(url + "?sujet=" + encodeURIComponent(topic) + "#message");
       await page.locator('#message [data-value="' + topic + '"]').waitFor();
       await form.locator('[name="name"]').fill("Exemple");
@@ -100,6 +100,10 @@ try {
       await page.getByRole("option").filter({ hasText: name }).first().click();
     };
     await pick("Bike");
+    const notice = page.locator("#essai .trialSummary + .fine");
+    await notice.waitFor();
+    assert.match(await notice.innerText(), /ne vaut pas réservation|not a booking/);
+    assert(await notice.evaluate(el => el.nextElementSibling?.matches("form.enquiry") || el.nextElementSibling?.querySelector("form.enquiry") != null));
     await form.locator('[name="name"]').fill("Exemple");
     await form.locator('[name="email"]').fill("test@example.org");
     const toggle = page.locator(".switchEnquiry");

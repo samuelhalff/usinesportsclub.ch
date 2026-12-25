@@ -122,8 +122,8 @@ export function Request({
         `Could you send me the ${option} prices for all available durations?`,
       );
     return t(
-      `Pourriez-vous m’indiquer le tarif de la formule ${option} ${term === flexible ? "sans engagement" : "pour " + term} ?`,
-      `How much does the ${option} membership cost ${term === flexible ? "with no minimum term" : "for " + term}?`,
+      `Pourriez-vous me confirmer le montant total, frais compris, et les possibilités de paiement pour la formule ${option} ${term === flexible ? "sans engagement" : "pour " + term} ?`,
+      `Could you confirm the total including fees and the payment options for ${option} ${term === flexible ? "with no minimum term" : "for " + term}?`,
     );
   })();
   const requestText = en

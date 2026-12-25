@@ -159,11 +159,12 @@ if (canonicals.size) {
       .map(h => "- Fermé · " + h.validFrom + (h.validThrough === h.validFrom ? "" : " – " + h.validThrough)),
     "", "Les demandes d’essai et de visite nécessitent une confirmation de la réception. Les membres réservent dans l’application ou dans l’espace membre.",
   ];
-  const { weekendAccess } = await import("../infra/prices.mjs");
+  const { weekendAccess, offPeakWindows } = await import("../infra/prices.mjs");
   const { joiningFee } = await import("../infra/price-sheet.mjs");
+  const windows = offPeakWindows.map(pair => pair.join("–")).join(", ");
   lines.push("", "## Abonnements et séances",
-    "", "Full Peak donne accès au club pendant les heures d’ouverture. Off Peak est limité à certaines plages en semaine. " + weekendAccess(false) + " Une réservation ne garantit pas l’accès au club.",
-    weekendAccess(true) + " Booking a class does not itself grant access.",
+    "", "Full Peak donne accès au club pendant les heures d’ouverture. Off Peak en semaine : " + windows + ". " + weekendAccess(false) + " Une réservation ne garantit pas l’accès au club.",
+    "Off Peak on weekdays: " + windows + ". " + weekendAccess(true) + " Booking a class does not itself grant access.",
     "Première inscription : " + joiningFee + " CHF en plus du tarif de la formule. Les prix par durée sont publiés sur la page Abonnements, les séances individuelles et en duo sur Reformer sont facturées séparément.",
     "Tarifs à jour / Current membership prices: " + origin + link("fr", "abonnements") + " · " + origin + link("en", "abonnements"),
     "For a trial class, ask reception to confirm availability and cost before attending. Members choose their exact class and confirm in the app.");

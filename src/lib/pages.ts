@@ -147,8 +147,8 @@ export const pages: Page[] = [
     "coaching",
     "Coaching",
     "coach",
-    "Vous pouvez réserver une séance pour revoir un mouvement avec un coach ou vous faire accompagner sur plusieurs semaines, par exemple pour préparer une course.",
-    "Pour connaître le tarif, précisez à la réception si vous souhaitez une séance individuelle ou en petit groupe. Si vous suivez déjà un programme, apportez-le au premier rendez-vous.",
+    "En coaching individuel, le premier rendez-vous commence par un entretien et un bilan InBody. Apportez votre programme si vous en avez un. Le coach regarde avec vous quels exercices garder et comment les répartir dans la semaine.",
+    "Vous préférez venir à plusieurs ? En petit groupe, chacun suit le même circuit avec des charges adaptées. Pour connaître le tarif, précisez à la réception combien vous serez et à quel moment vous aimeriez venir.",
     [
       "coaching/individuel",
       "coaching/petit-groupe",

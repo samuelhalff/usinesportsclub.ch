@@ -225,7 +225,6 @@ export function Interior({ p }: { p: Page }) {
         <Trial dedicated />
         <section className="trialDetails">
           <h2>{t("Avant de venir", "Before you visit")}</h2>
-          <p>{t("Votre demande ne vaut pas réservation. Attendez la confirmation de la réception avant de vous déplacer.", "Your request is not a booking. Wait for confirmation from reception before travelling.")}</p>
           <p>{t("Pour le Pilates sur machine, les séances se font seul ou à deux, sur rendez-vous.", "Reformer Pilates is available by appointment, one-to-one or in pairs.")}{" "}<a className="line" href={path("cours/reformer")}>{t("Le studio Reformer", "Reformer studio")}</a></p>
           <a className="line" href={path("contact")}>{club.street}, {club.city}</a>
         </section>
@@ -424,10 +423,10 @@ export function Interior({ p }: { p: Page }) {
                       />
                     ) : (
                       <CTA
-                        href={slug === "coaching" ? path("equipe") : ask}
+                        href={slug === "coaching" ? path("contact") + "?sujet=coaching%2Findividuel#message" : ask}
                         label={
                           slug === "coaching"
-                            ? t("Trouver mon coach", "Find a coach")
+                            ? t("Parler à un coach", "Ask about training")
                             : (actionLabels[slug] ??
                               t("Écrire à la réception", "Contact reception"))
                         }
@@ -722,8 +721,8 @@ function Memberships() {
         </div>
         <p className="fine">
           {t(
-            "En semaine, un cours doit tenir entièrement dans une plage Off Peak. Une séance de 17:00 à 18:00 dépasse la limite de 17:30. Le week-end, l’application propose aussi des cours en dehors de ces plages. Les conditions générales ne précisent pas cette exception. Vérifiez votre accès à la réception avant de choisir Off Peak.",
-            "On weekdays, classes must fit entirely within Off Peak hours. A 17:00–18:00 class runs past the 17:30 cut-off. The app also offers weekend classes outside these hours. The terms do not specify this exception. Check your access with reception before choosing Off Peak.",
+            "Une séance de 17:00 à 18:00 dépasse la limite de 17:30 en semaine. Le week-end, l’application permet de réserver des cours. Pour entrer au club, ce sont les horaires de votre contrat qui comptent.",
+            "A weekday class from 17:00 to 18:00 runs past the 17:30 cut-off. You can book weekend classes in the app. Your contract determines when you can enter the club.",
           )}
         </p>
       </section>
@@ -761,7 +760,7 @@ function Memberships() {
       </section>
       <section className="rateEnquiry">
         <div>
-          <h2>{t("Votre offre", "Your quote")}</h2>
+          <h2>{t("Frais et modalités de paiement", "Fees and payment options")}</h2>
           <p>
             {t(
               "Choisissez une formule et une durée. La réception vous confirmera le montant à régler et les possibilités de paiement.",
