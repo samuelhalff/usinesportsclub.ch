@@ -69,6 +69,8 @@ for (const engine of [chromium, webkit]) {
             date.format(new Date(start)),
           );
           assert.equal(Number(url.searchParams.get("duree")), duration);
+          assert.equal(url.searchParams.get("debut"), String(Date.parse(start)));
+          assert.ok(url.searchParams.get("activite"));
           assert(memberHeight >= 44);
           checked++;
         }

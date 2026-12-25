@@ -779,8 +779,8 @@ export function Planning({
             <strong>{date.format(new Date(visible[0].start))}</strong>
             <span>
               {t(
-                "Le planning reste ouvert. Dans le nouvel onglet, sélectionnez votre cours et confirmez.",
-                "This timetable stays open. Select your class in the new tab and confirm.",
+                "Vérifiez le cours et l’heure dans l’espace membre avant de confirmer.",
+                "Check the class and time in the member area before confirming.",
               )}
             </span>
           </div>
@@ -896,8 +896,8 @@ export function Planning({
                     " · " +
                     sessionLabel(s) +
                     t(
-                      " · choisir le créneau dans l’espace membre, nouvel onglet",
-                      " · choose the time in the member area, new tab",
+                      " · vérifier le créneau dans l’espace membre, nouvel onglet",
+                      " · check the time in the member area, new tab",
                     )
                   }
                 >

@@ -68,7 +68,7 @@ const copy: Record<string, Copy> = {
   coaching: [
     "Personal training",
     "Book a single session to work on your technique, or train with a coach over several weeks as you prepare for a race.",
-    "Already following a training plan? Bring it to your first session.",
+    "For a quote, tell reception whether you want to train one-to-one or in a small group. If you already have a training plan, bring it to your first session.",
   ],
   "coaching/individuel": [
     "One-to-one training",

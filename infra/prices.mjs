@@ -1,4 +1,8 @@
 // Plages par défaut de l’application. Seule l’application décide des droits individuels.
+// The club brochure sets the defaults. An individual contract can differ.
+export const weekendAccess = en => en
+  ? "The club brochure lists all opening hours at weekends and on Geneva public holidays. Check your contract with reception."
+  : "La plaquette du club prévoit l’accès aux heures d’ouverture le week-end et les jours fériés genevois. Vérifiez votre contrat avec la réception.";
 export const offPeakWindows = [
   ["06:30", "12:00"],
   ["14:00", "17:30"],

@@ -165,8 +165,8 @@ function PlanFit() {
           <>
             {day !== "0"
               ? t(
-                  "Le week-end, l’application laisse ce créneau ouvert. Vérifiez votre accès Off Peak avec la réception.",
-                  "The app allows this weekend slot. Confirm your Off Peak access with reception.",
+                  "Cet horaire est prévu par la plaquette Off Peak. Avant de choisir votre formule, vérifiez les conditions du week-end avec la réception.",
+                  "This time is listed in the Off Peak brochure. Confirm weekend access with reception before joining.",
                 )
               : offPeak
               ? t(
@@ -177,11 +177,13 @@ function PlanFit() {
                   `De ${start} à ${end}, seule la formule Full Peak couvre toute la séance.`,
                   `Only Full Peak covers the whole visit from ${start} to ${end}.`,
                 )}{" "}
-            <a href={"#plan-" + plan}>
+            {day !== "0" ? (
+              <a href={path("contact") + "?sujet=tarifs#message"}>{t("Vérifier mon accès", "Check my access")} <Arrow size={15} /></a>
+            ) : <a href={"#plan-" + plan}>
               {t("Voir", "View")}{" "}
               {memberships.find((item) => item.family === plan)?.title}{" "}
               <Arrow size={15} />
-            </a>
+            </a>}
           </>
         )}
       </div>

@@ -1,4 +1,4 @@
-import { maxAgeMs, validateRates, terms, offPeakWindows } from "./prices.mjs";
+import { maxAgeMs, validateRates, terms, offPeakWindows, weekendAccess } from "./prices.mjs";
 
 export const joiningFee = 99;
 const money = (cents, en) =>
@@ -33,8 +33,7 @@ export function priceSheet(rates, en, service) {
         : `Prix en un paiement. Ajouter ${joiningFee} CHF à la première inscription. `) +
         (family === "FP"
           ? (en ? "Access during club opening hours." : "Accès aux heures d’ouverture du club.")
-          : (en ? `Weekdays: ${windows}. Confirm weekend access with reception.`
-                : `En semaine : ${windows}. Accès du week-end à confirmer avec la réception.`)),
+          : (en ? `Weekdays: ${windows}. ` : `En semaine : ${windows}. `) + weekendAccess(en)),
       url: service.split("#")[0],
     };
   });

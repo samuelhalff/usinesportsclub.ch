@@ -148,7 +148,7 @@ export const pages: Page[] = [
     "Coaching",
     "coach",
     "Vous pouvez réserver une séance pour revoir un mouvement avec un coach ou vous faire accompagner sur plusieurs semaines, par exemple pour préparer une course.",
-    "Vous avez déjà un programme ? Apportez-le à votre première séance.",
+    "Pour connaître le tarif, précisez à la réception si vous souhaitez une séance individuelle ou en petit groupe. Si vous suivez déjà un programme, apportez-le au premier rendez-vous.",
     [
       "coaching/individuel",
       "coaching/petit-groupe",

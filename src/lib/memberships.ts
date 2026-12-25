@@ -1,5 +1,5 @@
-import { t } from "@/lib/locale";
-import { terms } from "@infra/prices.mjs";
+import { t, en } from "@/lib/locale";
+import { terms, weekendAccess } from "@infra/prices.mjs";
 import { windows } from "@/lib/off-peak";
 
 // Catalogue du club, lecture MCP le 23 décembre 2026. Pas de montants ni de données membres.
@@ -43,7 +43,7 @@ export const memberships = [
       labels.slice(0, -1).join(", ") +
       t(" et ", " and ") +
       labels.at(-1) +
-      t(". Pour le week-end, confirmez votre accès avec la réception.", ". Confirm weekend access with reception."),
+      ". " + weekendAccess(en),
     ...options("OP"),
   },
 ];
