@@ -85,7 +85,11 @@ for (const url of ["fr/abonnements", "en/memberships"]) {
   const html = readFileSync("out/" + url + "/index.html", "utf8");
   const data = grid();
   const result = renderRates(html, data, now);
-  assert.equal(result.match(/<td>123\.45 CHF<\/td>/g)?.length, 9);
+  assert(result.includes('data-ttl="' + maxAgeMs + '"'));
+  assert(renderRates(html, data, now + maxAgeMs - 1).includes('data-ttl="1"'));
+  assert.equal(result.match(/<td>123[.,]45 CHF<\/td>/g)?.length, 9);
+  assert.equal(result.match(/data-plan="(?:FP|OP)">123[.,]45 CHF/g)?.length, 2);
+  assert.equal(result.match(/222[.,]45 CHF<\/span>/g)?.length, 2);
   const sample = grid();
   sample.offers.reverse();
   for (const row of sample.offers) {
@@ -98,6 +102,8 @@ for (const url of ["fr/abonnements", "en/memberships"]) {
     result.match(/id="rate-data">([^<]+)<\/script>/)[1],
   );
   assert.equal(schema.offers.length, 9);
+  assert.deepEqual(schema.offers.map(o => Number(o.name.match(/\d+/)[0])), [12,6,3,1,1,12,6,3,1]);
+  assert(schema.offers.slice(5).every(o => o.description.includes("14:00–17:30")));
   assert(
     schema.offers.every(
       (x) => x.price === "123.45" && x.priceCurrency === "CHF",

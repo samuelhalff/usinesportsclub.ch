@@ -67,6 +67,8 @@ for (const engine of [chromium, webkit]) {
             })
             .click();
           await cards.first().getByText("6 CHF", { exact: true }).waitFor();
+          assert.match(await cards.first().locator(".planFee").innerText(), /105 CHF/);
+          assert.match(await cards.last().locator(".planFee").innerText(), /111 CHF/);
           assert.equal(await cards.last().locator("b").innerText(), "12 CHF");
           await cards.first().locator('a[href^="#tarif-"]').click();
           const receipt = p.locator("#demande .receipt");

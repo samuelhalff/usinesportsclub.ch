@@ -12,7 +12,7 @@ export function classEvent(s, origin, course, club) {
     image: course.image,
     startDate: s.start,
     endDate: s.end,
-    url: origin + course.url,
+    url: origin + course.planning + "?day=" + localDay.format(new Date(s.start)) + "#" + sessionAnchor(s),
     location: {
       "@id": id,
       "@type": "HealthClub",
@@ -36,6 +36,7 @@ const localDay = new Intl.DateTimeFormat("sv-SE", {
 export function bookingDay(start) {
   return memberBooking + "?jour=" + localDay.format(new Date(start));
 }
+export const sessionAnchor = s => "session-" + sessionId(s).normalize("NFD").replace(/[^a-zA-Z0-9-]+/g, "-");
 export const sessionId = (s) => [s.slug, Date.parse(s.start), s.name].join("-");
 const bookingDates = ["fr-CH", "en-GB"].map(
   (locale) =>
@@ -52,14 +53,14 @@ export function bookingLabel(start, en) {
   );
 }
 
-// App contract: course-browse-rules.ts, parseState and momentOf. The date
-// view has no slot ID. In the 14:00–16:59 interval no moment filter matches.
+// Public class coordinates for the member app. Older versions ignore them
+// and keep the day, moment and duration filters. Never include a member id.
 const genevaHour = new Intl.DateTimeFormat("en-GB", {
   hour: "2-digit",
   hourCycle: "h23",
   timeZone: "Europe/Zurich",
 });
-export function bookingSelection({ start, end }) {
+export function bookingSelection({ start, end, name }) {
   const h = Number(genevaHour.format(new Date(start)));
   const moment = h < 12 ? "matin" : h < 14 ? "midi" : h >= 17 ? "soir" : "";
   const minutes = Math.round((Date.parse(end) - Date.parse(start)) / 60000);
@@ -67,5 +68,9 @@ export function bookingSelection({ start, end }) {
   if (moment) link.searchParams.set("moment", moment);
   if (minutes > 0 && minutes <= 600)
     link.searchParams.set("duree", String(minutes));
+  if (name && Number.isFinite(Date.parse(start)) && link.searchParams.has("duree")) {
+    link.searchParams.set("debut", String(Date.parse(start)));
+    link.searchParams.set("activite", name);
+  }
   return link.href;
 }

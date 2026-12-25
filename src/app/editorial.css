@@ -19,6 +19,15 @@
     serif;
   letter-spacing: -0.07em;
 }
+.journalLead {
+  max-width: 54ch;
+  margin: 0 0 var(--gutter);
+  font-size: clamp(17px, 1.4vw, 24px);
+  text-wrap: pretty;
+}
+.journalTitle:has(+ .journalLead) {
+  margin-bottom: 1rem;
+}
 .journalTitle > span {
   font-size: clamp(15px, 1.55vw, 30px);
   color: var(--muted);
@@ -450,3 +459,14 @@
 .privacyNotice h2[id] { scroll-margin-top: 8rem; }
 .actualContact .copyRequest { min-height:44px; margin-bottom: .4rem; }
 .actualContact [role=status]:not(:empty) { margin-bottom: 1rem; }
+
+@media (min-width: 761px) {
+  .spread .storyLink:nth-child(n) {
+    align-self: start;
+  }
+  .spread .storyLink:nth-child(n) .storyImage {
+    aspect-ratio: auto;
+    height: clamp(230px, 30vw, 510px);
+  }
+  .spread .storyCaption > .storyArrow { align-self: start; }
+}

@@ -8,6 +8,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import routes from "../src/i18n/routes.json" with { type: "json" };
 import { link } from "./paths.mjs";
 const catalog = {};
+import articles from "../src/editorial/catalog.json" with { type: "json" };
 import legacy from "../src/editorial/legacy.json" with { type: "json" };
 const rewrites = Object.entries(legacy).flatMap(([old, target]) => {
   const [id, anchor] = target.split("#");
@@ -62,6 +63,7 @@ for (const lang of ["fr", "en"]) {
   catalog[lang] = {
     closed: closedDays,
     contact: link(lang, "contact"),
+    trial: link(lang, "essai"),
     planning: link(lang, "planning"),
     courses,
   };
@@ -74,11 +76,40 @@ for (const file of ["public-activities.json", "public-first-names.json"])
 
 // Only a fully indexable export may produce discovery files. Never invent lastmod.
 const canonicals = new Set();
+const dates = new Map();
+// Editorial revisions in this release only. Never use the build clock.
+for (const id of ["", "planning", "cours", "cours/reformer", "abonnements", "contact", "essai", "visite", "faq", "journal",
+  // Revised copy, agenda launch, legal links and partner pages in the Dec 24 history.
+  "agenda", "cours/cycling", "cours/boxe", "cours/danse", "coaching", "coaching/individuel",
+  "bien-etre", "location", "partenaires", "conditions-generales", "mentions-legales"]) {
+  for (const lang of ["fr", "en"]) dates.set(link(lang, id), "2026-12-24");
+}
+for (const id of ["planning", "abonnements", "coaching", "essai", "contact", "visite", "cours/reformer"]) {
+  for (const lang of ["fr", "en"]) dates.set(link(lang, id), "2026-12-25");
+}
+for (const { slug, published, revised } of articles) {
+  const modified = revised || published;
+  if (!modified) continue;
+  assert.equal(new Date(modified).toISOString().slice(0, 10), modified);
+  if (published) assert(modified >= published);
+  for (const lang of ["fr", "en"]) dates.set(link(lang, slug), modified);
+}
 const origin = "https://www.usinesportsclub.ch";
 for (const id of Object.keys(routes))
   for (const lang of ["fr", "en"]) {
     const url = link(lang, id);
-    const html = readFileSync("out" + url + "index.html", "utf8");
+    const file = "out" + url + "index.html";
+  const html = readFileSync(file, "utf8");
+  // Keep SSR, fonts and JSON-LD available before hydration. Next chunks are
+  // async already. Do not record or replay any pre-hydration interactions.
+  const deferred = html.replace(
+    /<script src="(\/_next\/static\/chunks\/[^"]+)" async=""><\/script>/g,
+    '<script type="application/x-usine" data-chunk="$1"></script>',
+  );
+  const chunks = html.match(/<script src="\/_next\/static\/chunks\/[^"]+"(?! noModule| id="_R_")/g);
+  assert(chunks?.length && chunks.length === deferred.split("data-chunk=").length - 1, "Unrecognized Next.js bundle tags: " + url);
+  const boot = `<script>requestAnimationFrame(()=>requestAnimationFrame(()=>{for(const tag of document.querySelectorAll("script[data-chunk]")){const js=document.createElement("script");js.src=tag.dataset.chunk;document.head.append(js)}}))</script>`;
+  writeFileSync(file, deferred.replace("</body>", boot + "</body>"));
     if (html.includes('name="robots" content="noindex')) continue;
     const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
     assert.equal(canonical, origin + url);
@@ -94,7 +125,9 @@ if (canonicals.size) {
         url,
         /^https:\/\/www\.usinesportsclub\.ch\/(fr|en)\/[a-z0-9/-]*$/,
       );
-      return "<url><loc>" + url + "</loc></url>";
+      const date = dates.get(new URL(url).pathname);
+      const lastmod = date ? "<lastmod>" + date + "</lastmod>" : "";
+      return "<url><loc>" + url + "</loc>" + lastmod + "</url>";
     }),
     "</urlset>",
   ].join("\n");
@@ -104,4 +137,48 @@ if (canonicals.size) {
     join(isolated, "robots.txt"),
     "User-agent: *\nAllow: /\nSitemap: " + origin + "/sitemap.xml\n",
   );
+}
+
+// Read the same published club facts as crawlers. Changing prices, classes and
+// events belong on their live pages and must not be copied into a static file.
+if (canonicals.size) {
+  const home = readFileSync("out/fr/index.html", "utf8");
+  const graph = JSON.parse(home.match(/<script type="application\/ld\+json">(.+?)<\/script>/)[1]);
+  const gym = graph["@graph"].find(node => node["@type"] === "HealthClub");
+  const address = gym.address;
+  const days = { Monday:"lundi", Tuesday:"mardi", Wednesday:"mercredi", Thursday:"jeudi", Friday:"vendredi", Saturday:"samedi", Sunday:"dimanche" };
+  const pages = ["le-club", "contact", "abonnements", "conditions-generales",
+    "planning", "cours", ...Object.keys(routes).filter(id => id.startsWith("cours/")), "coaching", "bien-etre", "agenda",
+    "application", "essai", "visite", "faq", "journal"];
+  const lines = [
+    "# " + gym.alternateName,
+    "", "> " + gym.description, "",
+    [address.streetAddress, address.postalCode + " " + address.addressLocality, address.addressCountry].join(", "),
+    gym.telephone + " · " + gym.email, "",
+    "## Horaires du club (Europe/Zurich)", "",
+    ...gym.openingHoursSpecification.map(({dayOfWeek, opens, closes}) =>
+      "- " + dayOfWeek.map(day => days[day] ?? day).join(", ") + " · " + opens + "–" + closes),
+    ...gym.specialOpeningHoursSpecification.filter(h => h.opens === "00:00" && h.closes === "00:00")
+      .map(h => "- Fermé · " + h.validFrom + (h.validThrough === h.validFrom ? "" : " – " + h.validThrough)),
+    "", "Les demandes d’essai et de visite nécessitent une confirmation de la réception. Les membres réservent dans l’application ou dans l’espace membre.",
+  ];
+  const { weekendAccess, offPeakWindows } = await import("../infra/prices.mjs");
+  const { joiningFee } = await import("../infra/price-sheet.mjs");
+  const windows = offPeakWindows.map(pair => pair.join("–")).join(", ");
+  lines.push("", "## Abonnements et séances",
+    "", "Full Peak donne accès au club pendant les heures d’ouverture. Off Peak en semaine : " + windows + ". " + weekendAccess(false) + " Une réservation ne garantit pas l’accès au club.",
+    "Off Peak on weekdays: " + windows + ". " + weekendAccess(true) + " Booking a class does not itself grant access.",
+    "Première inscription : " + joiningFee + " CHF en plus du tarif de la formule. Les prix par durée sont publiés sur la page Abonnements, les séances individuelles et en duo sur Reformer sont facturées séparément.",
+    "Tarifs à jour / Current membership prices: " + origin + link("fr", "abonnements") + " · " + origin + link("en", "abonnements"),
+    "For a trial class, ask reception to confirm availability and cost before attending. Members choose their exact class and confirm in the app.");
+  for (const lang of ["fr", "en"]) {
+    lines.push("", "## " + (lang === "fr" ? "Français" : "English"), "");
+    for (const id of pages) {
+      const path = link(lang, id);
+      assert(canonicals.has(origin + path));
+      const title = readFileSync("out" + path + "index.html", "utf8").match(/<title>(.*?)<\/title>/)[1];
+      lines.push("- [" + title.replaceAll("&amp;", "&") + "](" + origin + path + ")");
+    }
+  }
+  writeFileSync("out/llms.txt", lines.join("\n") + "\n");
 }

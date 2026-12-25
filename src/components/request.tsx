@@ -2,7 +2,7 @@
 import { production } from "@/lib/measurement";
 import { formsEnabled } from "@/lib/club";
 import { Disclosure } from "@/components/ui/disclosure";
-import { Enquiry } from "./enquiry";
+import { Enquiry, useEnquiryDraft } from "./enquiry";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { Exceptions } from "./exceptions";
@@ -55,6 +55,7 @@ export function Request({
   kind?: Kind;
   initialClosures?: ReactNode;
 }) {
+  const draft = useEnquiryDraft();
   const [ready, enable] = useState(false);
   const [choice, select] = useState(-1);
   const [missingDay, showError] = useState(false);
@@ -121,8 +122,8 @@ export function Request({
         `Could you send me the ${option} prices for all available durations?`,
       );
     return t(
-      `Pourriez-vous m’indiquer le tarif de la formule ${option} ${term === flexible ? "sans engagement" : "pour " + term} ?`,
-      `How much does the ${option} membership cost ${term === flexible ? "with no minimum term" : "for " + term}?`,
+      `Je souhaite souscrire la formule ${option} ${term === flexible ? "sans engagement" : "pour " + term}. Comment procéder et quels modes de paiement acceptez-vous ?`,
+      `I’m interested in joining on ${option} ${term === flexible ? "with no minimum term" : "for " + term}. How do I sign up and what payment methods do you accept?`,
     );
   })();
   const requestText = en
@@ -232,6 +233,10 @@ export function Request({
   );
   return (
     <div id="demande" className="inquiry">
+      {kind === "rates" && memberships.flatMap((plan, i) =>
+        plan.keys.map(term => <span className="visuallyHidden" aria-hidden="true" key={i + term} id={`tarif-${i}-${term}`} />)
+      )}
+      <noscript><a href={tel}>{t("Appelez la réception", "Call reception")} · {club.phone}</a></noscript>
       {done ? (
         <section className="receipt">
           <small>
@@ -264,6 +269,7 @@ export function Request({
             topic={
               { visit: "visite", rates: "tarifs", reformer: "reformer" }[kind]
             }
+            draft={draft}
             key={requestText}
             summary={requestText}
           />
@@ -364,6 +370,8 @@ export function Request({
               className=""
               onClick={() => {
                 edit.current = true;
+                draft.data.current = { fields: {}, notes: {} };
+                if (draft.submission[0]?.stage !== "sending") draft.submission[1](undefined);
                 select(-1);
                 setWeek("");
                 setRemoved([]);
@@ -535,8 +543,8 @@ export function Request({
             <Button type="submit">{t("Continuer", "Continue")}</Button>
             <p className="demoNote">
               {t(
-                "Vérifiez votre demande à l’étape suivante avant de contacter le club.",
-                "Review your request before contacting the club.",
+                "À l’étape suivante, vérifiez vos choix et laissez vos coordonnées. La réception vous répondra avant tout engagement.",
+                "Next, review your choices and add your contact details. Reception will reply before you commit.",
               )}
             </p>
           </fieldset>

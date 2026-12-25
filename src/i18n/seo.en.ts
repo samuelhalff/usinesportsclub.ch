@@ -14,7 +14,7 @@ export const english: Record<string, [title: string, description: string]> = {
   ],
   abonnements: [
     "Gym memberships and options | L’Usine Geneva",
-    "Compare access hours and membership lengths for Full Peak and Off Peak at L’Usine in Geneva, then ask reception for prices and optional extras.",
+    "Compare Full Peak and Off Peak prices at L’Usine in Geneva. Choose a membership length, check access hours and see what’s included.",
   ],
   "le-club": [
     "Inside L’Usine | A four-storey gym in central Geneva",
@@ -100,6 +100,7 @@ export const english: Record<string, [title: string, description: string]> = {
     "Group fitness class timetable | L’Usine Geneva",
     "Browse classes at L’Usine in Geneva by day and discipline. Check start times, then book in the L’Usine app or sign in to the members’ area online.",
   ],
+  essai: ["Try a group fitness class in Geneva | L’Usine", "Choose a cycling, yoga or mat Pilates class at L’Usine in Geneva. Ask reception about the trial fee and availability for your preferred session."],
   contact: [
     "Directions and opening hours | L’Usine Geneva",
     "Check opening hours, call reception or find your way to L’Usine on Rue Bovy-Lysberg in Geneva from the nearby Cirque and Théâtre stops.",

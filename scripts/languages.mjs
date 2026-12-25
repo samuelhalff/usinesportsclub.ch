@@ -32,7 +32,7 @@ for (const engine of [chromium, webkit]) {
       /Hello/,
     );
     await p.locator("header .language").click();
-    await p.waitForURL(trial.href.replace("/en/", "/fr/"));
+    await p.waitForURL(trial.href.replace("/en/trial/", "/fr/essai/"));
     await p.waitForSelector(".trialChoice");
     assert.match(
       decodeURIComponent(await p.locator(".trialEmail").getAttribute("href")),

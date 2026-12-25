@@ -1,8 +1,15 @@
-import { validateRates } from "./prices.mjs";
+import { maxAgeMs, validateRates, terms, offPeakWindows, weekendAccess } from "./prices.mjs";
+
+export const joiningFee = 99;
+export const money = (cents, en) =>
+  new Intl.NumberFormat(en ? "en-CH" : "fr-CH").format(cents / 100) + " CHF";
 
 // Only validated integers, enum values and our own labels reach the markup.
 export function priceSheet(rates, en, service) {
-  const offers = rates.offers.map(({ family, unit, duration, cents }) => {
+  const order = (o) => terms[o.family].indexOf(o.unit[0] + o.duration);
+  const sorted = [...rates.offers].sort((a,b) => a.family.localeCompare(b.family) || order(a) - order(b));
+  const windows = offPeakWindows.map(pair => pair.join("–")).join(", ");
+  const offers = sorted.map(({ family, unit, duration, cents }) => {
     const plan = family === "FP" ? "Full Peak" : "Off Peak";
     const term =
       duration +
@@ -21,17 +28,23 @@ export function priceSheet(rates, en, service) {
       name: plan + " · " + term,
       price: (cents / 100).toFixed(2),
       priceCurrency: "CHF",
+      description: (en
+        ? `Upfront price. A CHF ${joiningFee} joining fee applies to new members. `
+        : `Prix en un paiement. Ajouter ${joiningFee} CHF à la première inscription. `) +
+        (family === "FP"
+          ? (en ? "Access during club opening hours." : "Accès aux heures d’ouverture du club.")
+          : (en ? `Weekdays: ${windows}. ` : `En semaine : ${windows}. `) + weekendAccess(en)),
       url: service.split("#")[0],
     };
   });
   // Both plans include m12 in the validated catalogue, in no guaranteed order.
-  const format = new Intl.NumberFormat(en ? "en-CH" : "fr-CH");
+
   const annual = ["FP", "OP"].map((family) => {
     const rate = rates.offers.find(
       (o) => o.family === family && o.unit === "month" && o.duration === 12,
     );
     const name = family === "FP" ? "Full Peak" : "Off Peak";
-    return `<div>${name}<strong>${format.format(rate.cents / 100)} CHF</strong></div>`;
+    return `<div>${name}<strong>${money(rate.cents, en)}</strong><span>${en ? "With joining fee" : "Avec inscription"}<br>${money(rate.cents + joiningFee * 100, en)}</span></div>`;
   });
   const table =
     '<div class="annualRates"><p>' +
@@ -50,8 +63,8 @@ export function priceSheet(rates, en, service) {
           '<tr><th scope="row">' +
           o.name +
           "</th><td>" +
-          o.price +
-          " CHF</td></tr>",
+          money(Math.round(Number(o.price) * 100), en) +
+          "</td></tr>",
       )
       .join("") +
     "</tbody></table></details>";
@@ -70,15 +83,22 @@ export function renderRates(html, data, now) {
     html.match(/<script type="application\/ld\+json">(.+?)<\/script>/)[1],
   )["@graph"];
   const id = nodes.find((n) => n["@type"] === "Service")["@id"];
+  const rates = validateRates(data, now);
+  const remaining = maxAgeMs - (now - Date.parse(rates.updated));
   const { table, graph } = priceSheet(
-    validateRates(data, now),
+    rates,
     html.includes('<html lang="en-CH"'),
     id,
   );
+  const en = html.includes('<html lang="en-CH"');
   return html
+    .replace(/(<div [^>]*data-plan="(FP|OP)">)[^<]*(<\/div>)/g, (_, open, family, close) => {
+      const rate = rates.offers.find(o => o.family === family && o.unit === "month" && o.duration === 12);
+      return open + money(rate.cents, en) + (en ? " paid upfront" : " en une fois") + close;
+    })
     .replace(
       '<div class="initialRates"></div>',
-      () => '<div class="initialRates">' + table + "</div>",
+      () => `<div class="initialRates" data-ttl="${remaining}">${table}</div>`,
     )
     .replace(
       "</head>",

@@ -61,6 +61,7 @@ function Journal() {
         <h1>Journal</h1>
         <a className="line" href={path("agenda")}>{t("Agenda du club", "Club events")}</a>
       </div>
+      <p className="journalLead">{get("journal").intro}</p>
       <StoryLink item={stories[0]} lead />
       <div className="spread">
         {stories.slice(1, 5).map((item) => (

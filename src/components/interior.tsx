@@ -138,13 +138,12 @@ function Extra({ slug }: { slug: string }) {
     case "contact":
       return (
         <>
-          {slug === "contact" && <Trial />}
           <section className="practical">
             <div>
               <small>{t("Adresse", "Address")}</small>
               <h2>{t("Venir au club", "Find the club")}</h2>
               <p>
-                {club.street}, {club.city}
+                {club.street.replace("3–5", "3\u2060–\u20605")}, {club.city}
                 <br />
                 {t(
                   "Tram 15 jusqu’à Cirque ou bus 3 jusqu’à Bovy-Lysberg. L’arrêt Théâtre est également tout proche.",
@@ -170,6 +169,7 @@ function Extra({ slug }: { slug: string }) {
               </a>
             </div>
           </section>
+          {slug === "contact" && <Trial />}
         </>
       );
     case "equipe":
@@ -215,6 +215,23 @@ export function Interior({ p }: { p: Page }) {
   const spa = slug === "bien-etre",
     list = slug === "cours",
     parent = slug.includes("/") ? get(slug.split("/")[0]) : null;
+  if (slug === "essai") return (
+    <>
+      <Nav slug={slug} />
+      <main id="decouvrir" data-page={slug} className="trialPage">
+        <a className="crumb" href={path("planning")}><Arrow direction="back" size={16} /> {t("Planning des cours", "Class timetable")}</a>
+        <h1>{name}</h1>
+        <p className="courseLead" data-edit="intro/essai" suppressHydrationWarning>{p.intro}</p>
+        <Trial dedicated />
+        <section className="trialDetails">
+          <h2>{t("Avant de venir", "Before you visit")}</h2>
+          <p>{t("Pour le Pilates sur machine, les séances se font seul ou à deux, sur rendez-vous.", "Reformer Pilates is available by appointment, one-to-one or in pairs.")}{" "}<a className="line" href={path("cours/reformer")}>{t("Le studio Reformer", "Reformer studio")}</a></p>
+          <a className="line" href={path("contact")}>{club.street}, {club.city}</a>
+        </section>
+      </main>
+      <Foot p={p} />
+    </>
+  );
   if (slug === "agenda") return (
     <>
       <Nav slug={slug} />
@@ -242,6 +259,9 @@ export function Interior({ p }: { p: Page }) {
         <main id="decouvrir" data-page={slug}>
           <div className="weekHeader">
             <h1>{t("Planning", "Timetable")}</h1>
+            <a className="line agendaLink" href={path("agenda")}>
+              {t("Agenda du club", "Club events")}
+            </a>
             <div className="booking" id="reserver">
               <AppLinks compact />
             </div>
@@ -291,11 +311,9 @@ export function Interior({ p }: { p: Page }) {
             </section>
           </div>
           <AppLinks compact storesOnly />
-          <a className="line" href={path("agenda")}>{t("Agenda du club","Club events")}</a>
           <ActionRow
             title={t("Votre premier cours ?", "Your first class?")}
-            slug="contact"
-            fragment="essai"
+            slug="essai"
             text={t("Demander un essai", "Request a trial")}
             showPhone
           />
@@ -333,16 +351,19 @@ export function Interior({ p }: { p: Page }) {
                 "Look for “Bike” on the timetable for indoor cycling. For Pilates, join a mat class or book a Reformer session on your own or with a friend.",
               )}
             </p>
+            <p className="courseLead">
+              <a className="line" href={path("essai")}>{t("Demander un essai", "Request a trial")}</a>
+              {" · "}{t("La réception vous confirme la place et le tarif avant votre venue.", "Reception will confirm availability and the trial fee before you come in.")}
+            </p>
             <h2 className="visuallyHidden">
               {t("Disciplines", "Class types")}
             </h2>
             <Filters categories={courses.map((c) => c.category!)}>
-              <Cards items={courses} />
+              <Cards items={courses} aboveFold />
             </Filters>
             <ActionRow
               title={t("Envie d’essayer un cours ?", "Want to try a class?")}
-              slug="contact"
-              fragment="essai"
+              slug="essai"
               text={t("Demander un essai", "Request a trial")}
               showPhone
             />
@@ -402,22 +423,26 @@ export function Interior({ p }: { p: Page }) {
                       />
                     ) : (
                       <CTA
-                        href={slug === "coaching" ? path("equipe") : ask}
+                        href={slug === "coaching" ? path("contact") + "?sujet=coaching%2Findividuel#message" : ask}
                         label={
                           slug === "coaching"
-                            ? t("Trouver mon coach", "Find a coach")
+                            ? t("Coaching individuel", "Personal training")
                             : (actionLabels[slug] ??
                               t("Écrire à la réception", "Contact reception"))
                         }
                       />
                     )}
                     <a
-                      href={p.category && slug !== "cours/boxe" ? ask : tel}
+                      href={slug === "coaching"
+                        ? path("contact") + "?sujet=coaching%2Fpetit-groupe#message"
+                        : p.category && slug !== "cours/boxe" ? ask : tel}
                       className="line"
                     >
-                      {p.category && slug !== "cours/boxe"
-                        ? t("Poser une question", "Ask a question")
-                        : club.phone}
+                      {slug === "coaching"
+                        ? t("En petit groupe", "Small group training")
+                        : p.category && slug !== "cours/boxe"
+                          ? t("Poser une question", "Ask a question")
+                          : club.phone}
                     </a>
                   </div>
                 )}
@@ -448,6 +473,7 @@ export function Interior({ p }: { p: Page }) {
                   <Photo
                     id="reformer"
                     hero
+                    priority={false}
                     alt={t(
                       "Studio de Pilates Reformer",
                       "Reformer Pilates studio",
@@ -498,6 +524,12 @@ export function Interior({ p }: { p: Page }) {
                 ))}
               </section>
             )}
+            {reformer && (
+              <div className="panelLinks">
+                <a className="line" href={ask}>{t("Poser une question sur le Reformer", "Ask about Reformer Pilates")}</a>
+                <a className="line" href={path("journal/reformer")}>{t("Reformer et course à pied", "Reformer Pilates and running")}</a>
+              </div>
+            )}
             <div className="extra">
               <Extra slug={slug} />
             </div>
@@ -523,15 +555,13 @@ export function Interior({ p }: { p: Page }) {
         )}
       </main>
       <Foot p={p} />
-      {p.category && (
+      {p.category && !reformer && (
         <div
           className="quick"
           aria-label={t("Accès rapides", "Quick links")}
           role="navigation"
         >
-          {reformer ? (
-            <a href="#rendez-vous">{t("Rendez-vous", "Enquire")}</a>
-          ) : slug === "cours/boxe" ? (
+          {slug === "cours/boxe" ? (
             <a href={tel}>{t("Appeler", "Call")}</a>
           ) : (
             <a href={path("planning") + "?discipline=" + p.pic}>
@@ -695,8 +725,8 @@ function Memberships() {
         </div>
         <p className="fine">
           {t(
-            "Le samedi de 09:00 à 20:00 et le dimanche de 09:00 à 18:00, les deux formules donnent accès au club. En semaine, un cours doit tenir entièrement dans une plage Off Peak. Une séance de 17:00 à 18:00 dépasse la limite de 17:30. Les plages Off Peak sont indicatives et à confirmer à la réception.",
-            "Both memberships include Saturdays from 09:00 to 20:00 and Sundays from 09:00 to 18:00. On weekdays, classes must fit entirely within Off Peak hours. For example, a 17:00–18:00 class runs past the 17:30 cut-off. Please confirm Off Peak times with reception.",
+            "Une séance de 17:00 à 18:00 dépasse la limite de 17:30 en semaine. Le week-end, l’application permet de réserver des cours. Pour entrer au club, ce sont les horaires de votre contrat qui comptent.",
+            "A weekday class from 17:00 to 18:00 runs past the 17:30 cut-off. You can book weekend classes in the app. Your contract determines when you can enter the club.",
           )}
         </p>
       </section>
@@ -734,11 +764,11 @@ function Memberships() {
       </section>
       <section className="rateEnquiry">
         <div>
-          <h2>{t("Votre offre", "Your quote")}</h2>
+          <h2>{t("Frais et modalités de paiement", "Fees and payment options")}</h2>
           <p>
             {t(
-              "Pour connaître le tarif, choisissez la formule et la durée qui vous intéressent.",
-              "Choose a membership and duration to request a quote.",
+              "Choisissez une formule et une durée. La réception vous confirmera le montant à régler et les possibilités de paiement.",
+              "Choose a membership and duration. Reception will confirm the amount due and the payment options.",
             )}
           </p>
           <p>

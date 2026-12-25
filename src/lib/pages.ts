@@ -100,11 +100,12 @@ export const courses = [
     "Pilates Reformer",
     "Force",
     "Sur le chariot du Reformer, un ressort peut vous aider à revenir ou rendre la poussée plus exigeante. Ruth règle la résistance avec vous au fil des exercices.",
-    "Les séances se font sur rendez-vous, en solo ou à deux.",
+    "Les séances en solo ou en duo sont en supplément. La réception vous indique le prix et les créneaux avant toute réservation.",
     "pilates",
   ),
 ];
 export const pages: Page[] = [
+  page("essai", "Essayer un cours à Genève", "cycling", "Choisissez un cours et une date ou demandez conseil à la réception. L’équipe vous indique le prix et les places disponibles avant que vous décidiez.", "", ["cours", "planning", "visite"]),
   page("agenda", "Agenda du club", "groupe", "Retrouvez ici les dates des ateliers, des sorties et des rencontres de L’Usine à Genève. Pour les cours réguliers, consultez le planning.", "", ["planning","contact"]),
   ...editorial.map(({ slug, fr, pic, related, published, revised }) => ({
     ...page(slug, fr[0], pic, fr[1], fr[2], related ? [related] : []), published, revised
@@ -146,8 +147,8 @@ export const pages: Page[] = [
     "coaching",
     "Coaching",
     "coach",
-    "Vous pouvez réserver une séance pour revoir un mouvement avec un coach ou vous faire accompagner sur plusieurs semaines, par exemple pour préparer une course.",
-    "Vous avez déjà un programme ? Apportez-le à votre première séance.",
+    "En coaching individuel, le premier rendez-vous commence par un entretien et un bilan InBody. Apportez votre programme si vous en avez un. Le coach regarde avec vous quels exercices garder et comment les répartir dans la semaine.",
+    "Vous préférez venir à plusieurs ? En petit groupe, chacun suit le même circuit avec des charges adaptées. Pour connaître le tarif, précisez à la réception combien vous serez et à quel moment vous aimeriez venir.",
     [
       "coaching/individuel",
       "coaching/petit-groupe",
@@ -225,7 +226,7 @@ export const pages: Page[] = [
     "visite",
     "Visiter le club",
     "comptoir",
-    "Proposez l’heure à laquelle vous viendriez vous entraîner. C’est le meilleur moment pour voir si l’ambiance vous plaît et si vous avez assez de place.",
+    "Choisissez le moment où vous vous entraînez d’habitude pour voir le club à cette heure-là. La réception vous proposera un horaire précis.",
     "",
     ["le-club", "faq"],
   ),
@@ -233,7 +234,7 @@ export const pages: Page[] = [
     "contact",
     "Accès et horaires",
     "comptoir",
-    "L’entrée du club se trouve rue Bovy-Lysberg, près des arrêts Cirque et Théâtre.",
+    "À Genève, descendez à Cirque ou à Théâtre. L’entrée du club donne sur la rue Bovy-Lysberg.",
     "Vous venez un jour férié ? Appelez la réception pour vérifier les horaires.",
     ["visite", "faq"],
   ),

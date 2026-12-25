@@ -463,7 +463,7 @@ body .actualContact p {
   margin-top: 0.4rem;
   color: var(--muted);
 }
-.trialSummary:has(+ .enquiry .testResult:not(:empty)) {
+.trialSummary:has(~ .enquiry .testResult:not(:empty)) {
   display: none;
 }
 .enquiry button.line {
@@ -526,7 +526,17 @@ body .actualContact p {
   min-height: 44px;
 }
 
-footer .measureSettings { color: inherit; font:inherit; text-decoration:underline; text-underline-offset: .2em; padding: .35rem 0; }
+footer .measureSettings {
+  color: var(--paper);
+  background: transparent;
+  border: 0;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  padding: .35rem 0;
+  min-height: 44px;
+  text-align: start;
+}
 footer .measureChoice { position:fixed; z-index:120; bottom:max(1rem,env(safe-area-inset-bottom)); right:1rem; width:min(25rem,calc(100vw - 2rem)); max-height:50dvh; overflow:auto; padding:1rem; border-radius:1rem; background:#201e1b; color:#fff; box-shadow:0 4px 24px #0003; display:grid; grid-template-columns:1fr 1fr; gap:.8rem; text-align:left; }
 footer .measureChoice p {grid-column:1/-1; color:inherit; margin:0; font:400 .96rem/1.45 system-ui;}
 footer .measureChoice a {color:inherit;text-decoration:underline;}
@@ -541,4 +551,11 @@ footer .measureChoice button:hover { background:#fff1; }
   .planningFilters:not(:has([data-slot="select-trigger"]:not([data-value=""]))) label {
     grid-column: auto;
   }
+}
+
+.enquiryFields[data-trial-sent] > :not(.testResult),
+.enquiryFields button[hidden],
+.trialSummary:has(~ .enquiry [data-trial-sent]),
+.trialSummary + .fine:has(~ .enquiry [data-trial-sent]) {
+  display: none;
 }

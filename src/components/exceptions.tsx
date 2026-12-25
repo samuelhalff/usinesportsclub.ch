@@ -20,6 +20,9 @@ export function Exceptions({ full = false }: { full?: boolean }) {
       .replace(/^1 /, en ? "1 " : "1er ");
   return (
     <div className="exceptions">
+      {!full && visible.length < club.closures.filter(({ to }) => to >= today).length && (
+        <span>{t("Fermetures dans les 60 prochains jours", "Closures in the next 60 days")}</span>
+      )}
       {visible.map(({ from, to }) => (
         <span key={from}>
           {from === to

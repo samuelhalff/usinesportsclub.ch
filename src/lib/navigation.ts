@@ -25,7 +25,7 @@ export const navigation = [
   section("cours", "cycling", [
     entry("cours", t("Toutes les disciplines", "All classes")),
     entry("cours/reformer", "Pilates Reformer"),
-    entry("contact", t("Essayer un cours", "Try a class"), "essai"),
+    entry("essai", t("Essayer un cours", "Try a class")),
   ]),
   section("coaching", "groupe", [
     entry("coaching", t("Les formats de coaching", "Training options")),

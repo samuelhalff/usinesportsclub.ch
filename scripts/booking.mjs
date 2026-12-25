@@ -62,7 +62,7 @@ for (const engine of [chromium, webkit]) {
     console.log(
       "Séance du planning reprise dans le sélecteur et le brouillon. Aucun envoi.",
     );
-    await p.goto(p.url().replace("/fr/contact/", "/en/contact/"));
+    await p.goto(p.url().replace("/fr/essai/", "/en/trial/"));
     await p.waitForSelector(".trialChoice", { timeout: 5000 });
     assert.equal(await p.locator("#essai [role=combobox]").getAttribute("data-value"), expected);
     const english = await p.locator(".trialChoice").textContent();

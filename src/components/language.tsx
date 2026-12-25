@@ -11,7 +11,7 @@ export function Language({ slug }: { slug: string }) {
       hrefLang={other + "-CH"}
       lang={other}
       aria-label={
-        en ? "Voir cette page en français" : "View this page in English"
+        en ? "FR · Voir cette page en français" : "EN · View this page in English"
       }
       onClick={(e) => {
         e.currentTarget.href = href + location.search + location.hash;

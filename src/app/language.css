@@ -315,41 +315,26 @@ header summary:focus-visible {
   justify-content: center;
 }
 
-/* The dated member link takes over from the generic link once classes load. */
-main:has(.dayBooking, .initialWeek .plainActions) .weekHeader .memberAccess {
-  display: none;
-}
-@media (min-width: 356px) and (max-width: 990px) {
-  main:has(.dayBooking, .initialWeek .plainActions)
-    .weekHeader
-    .booking
-    .appLinks {
-    grid-template-columns: minmax(0, 1.4fr) 1fr 1fr;
-    gap: 6px;
-  }
-}
-@media (max-width: 355px) {
-  main:has(.dayBooking, .initialWeek .plainActions) .weekHeader .guestAccess {
-    grid-column: 1/-1;
-  }
-}
-
+/* A class already has a dated booking link and a trial request. Keep
+   generic actions for empty, loading and unavailable timetables only. */
+.weekHeader .agendaLink,
+main:has(.dayBooking, .initialWeek .plainActions) .weekHeader .booking,
 .mobileStores {
   display: none;
 }
+main:has(.dayBooking, .initialWeek .plainActions) .weekHeader {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+main:has(.dayBooking, .initialWeek .plainActions) .weekHeader .agendaLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
 @media (max-width: 900px) {
-  main:has(.dayBooking, .initialWeek .plainActions)
-    .weekHeader
-    .appLinks
-    .line {
-    display: none;
-  }
-  main:has(.dayBooking, .initialWeek .plainActions)
-    .weekHeader
-    .booking
-    .appLinks {
-    display: flex;
-  }
   main[data-page="planning"] .mobileStores,
   main:has(.dayBooking, .initialWeek .plainActions) .mobileStores {
     display: grid;
@@ -373,26 +358,6 @@ main:has(.dayBooking, .initialWeek .plainActions) .weekHeader .memberAccess {
     text-decoration: none;
   }
 }
-@media (min-width: 356px) and (max-width: 900px) {
-  main:has(.dayBooking, .initialWeek .plainActions) .weekHeader {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: nowrap;
-    align-items: center;
-    justify-content: space-between;
-  }
-  main:has(.dayBooking, .initialWeek .plainActions) .weekHeader .booking {
-    width: auto;
-    flex: 0 0 auto;
-  }
-  main:has(.dayBooking, .initialWeek .plainActions)
-    .weekHeader
-    .booking
-    .guestAccess {
-    padding: 0 14px;
-  }
-}
-
 .panelLinks {
   display: flex;
   align-items: center;
@@ -671,6 +636,8 @@ header aside > a.cta:not([href^="tel:"]):hover {
   margin-top: 3px;
 }
 .dayBooking .bookClass {
+  background: var(--surface);
+  color: var(--ink);
   flex: none;
   min-height: 44px;
   white-space: nowrap;
@@ -684,4 +651,16 @@ header aside > a.cta:not([href^="tel:"]):hover {
   .dayBooking span {
     font-size: 0.8125rem;
   }
+}
+
+.trialPage { margin-top: var(--lead); }
+.trialPage h1 { margin-block: .45em; }
+.trialPage .trial { margin-top: clamp(1.5rem, 4vw, 4rem); }
+.trialDetails { max-width: 62ch; margin-block: var(--section); }
+.trialDetails p { line-height: 1.55; margin: 1rem 0; }
+.schedule li[data-chosen], .schedule ul:not(:has([data-chosen])) li:target {
+  background: color-mix(in srgb, var(--brass) 8%, transparent);
+  outline: 1px solid var(--control);
+  outline-offset: 3px;
+  border-radius: 8px;
 }

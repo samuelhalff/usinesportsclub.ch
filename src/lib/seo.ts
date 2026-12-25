@@ -19,8 +19,9 @@ const names: Record<string, string> = {
   "coaching/running": "Coaching course à pied et trail à Genève | L’Usine",
   abonnements: "Abonnements fitness à Genève | L’Usine",
   application: "Application L’Usine Genève | Planning et réservations",
-  visite: "Demander une visite de L’Usine à Genève | Contact",
+  visite: "Visiter le club de sport | L’Usine Genève",
   "le-club": "Salle de sport à Genève | Les espaces de L’Usine",
+  essai: "Essayer un cours collectif à Genève | L’Usine",
   contact: "Accès et horaires | L’Usine Genève",
   faq: "Questions fréquentes | L’Usine Genève",
   coaching: "Coaching sportif à Genève | L’Usine",
@@ -34,7 +35,7 @@ const names: Record<string, string> = {
 const descriptions: Record<string, string> = {
   agenda: "Retrouvez les prochains ateliers et sorties de L’Usine à Genève. Consultez les horaires, les lieux de rendez-vous et les détails pratiques.",
   abonnements:
-    "Comparez les formules Full Peak et Off Peak selon vos horaires et la durée souhaitée, puis demandez un tarif à la réception de L’Usine à Genève.",
+    "Comparez les tarifs et horaires Full Peak et Off Peak à L’Usine Genève. Choisissez la durée et vérifiez ce que comprend chaque abonnement.",
   "le-club":
     `L’Usine à Genève, ${clubArea("fr")} sur quatre étages rue Bovy-Lysberg. Découvrez le plateau de musculation, le studio de cycling, le sauna et le hammam.`,
   cours:
@@ -77,6 +78,7 @@ const descriptions: Record<string, string> = {
     "Pour visiter L’Usine à Genève, proposez votre heure habituelle d’entraînement. Vous verrez la place disponible en salle et l’ambiance du club.",
   planning:
     "Consultez les cours de L’Usine à Genève par jour et par discipline, puis réservez votre séance dans l’application ou dans votre espace membre web.",
+  essai: "Envie d’essayer le Bike, le yoga ou le Pilates sur tapis à Genève ? Sélectionnez une séance à L’Usine et demandez son tarif à la réception.",
   contact:
     "Retrouvez les horaires de L’Usine à Genève, le numéro de la réception et les accès au club rue Bovy-Lysberg depuis les arrêts Cirque et Théâtre.",
   application:

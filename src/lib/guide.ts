@@ -1,12 +1,12 @@
 export const faq = [
   [
     "Puis-je essayer un cours avant de m’inscrire ?",
-    "Dans le planning, choisissez « Essai » pour faire votre demande ou appelez le 022 319 60 30. La réception vous indiquera si un essai est possible pour ce cours et à quel tarif.",
+    "Dans le planning, choisissez « Faire un essai » à côté du cours pour faire votre demande ou appelez le 022 319 60 30. La réception vous indiquera si un essai est possible pour ce cours et à quel tarif.",
     "planning",
   ],
   [
     "Que comprend un abonnement à L’Usine ?",
-    "Full Peak et Off Peak incluent les cours collectifs sur réservation, le sauna, le hammam et les linges. Les deux formules existent pour 1, 3, 6 ou 12 mois. Full Peak existe aussi à la semaine ou sans engagement. La réception vous communique les tarifs et les suppléments pour le coaching, le Reformer ou un casier.",
+    "Full Peak et Off Peak incluent les cours collectifs sur réservation, le sauna, le hammam et les linges. Les deux formules existent pour 1, 3, 6 ou 12 mois. Full Peak existe aussi à la semaine ou sans engagement. Le coaching, le Reformer et la location de casier sont en supplément. La réception vous en indiquera le prix.",
     "abonnements",
   ],
   [
@@ -38,7 +38,7 @@ export const faq = [
   ],
   [
     "Comment connaître les tarifs ?",
-    "À la première inscription, les conditions générales prévoient 99 CHF de frais en plus du prix de l’abonnement. Les membres trouvent les tarifs dans la boutique de l’app. Pour comparer Full Peak et Off Peak, indiquez vos horaires habituels à la réception au 022 319 60 30 ou demandez une offre sur la page Abonnements.",
+    "Sur la page Abonnements, choisissez une durée pour voir le prix total de Full Peak ou Off Peak. À la première inscription, ajoutez 99 CHF au premier paiement. Si le tarif ne s’affiche pas, appelez le 022 319 60 30.",
     "abonnements",
   ],
   [

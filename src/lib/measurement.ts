@@ -177,6 +177,8 @@ export function action(url: URL): EventName | undefined {
   if (url.origin === origin) {
     if (url.hash === "#essai") return "trial_open";
     switch (paths.get(url.pathname)) {
+      case "essai":
+        return "trial_open";
       case "visite":
         return "visit_open";
       case "planning":

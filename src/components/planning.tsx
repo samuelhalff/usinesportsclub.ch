@@ -1,6 +1,6 @@
 "use client";
 import { Arrow } from "@/components/ui/arrow";
-import { Enquiry } from "./enquiry";
+import { Enquiry, useEnquiryDraft } from "./enquiry";
 import { production } from "@/lib/measurement";
 import { formsEnabled } from "@/lib/club";
 import { Disclosure } from "@/components/ui/disclosure";
@@ -13,13 +13,14 @@ import {
   classTitle,
   classEvent,
   sessionId,
+  sessionAnchor,
   bookingDay,
   bookingSelection,
 } from "@infra/events.mjs";
 import { withinTypicalHours } from "@/lib/off-peak";
 import { en, t } from "@/lib/locale";
 import { formats, tips, tipId } from "@/lib/guide";
-import { get } from "@/lib/pages";
+import { get, courses } from "@/lib/pages";
 import { useEffect, useState } from "react";
 import { club, address, path, tel, write } from "@/lib/club";
 type Session = {
@@ -178,6 +179,11 @@ const sessionLabel = (s: Session) =>
   t(" à ", " at ") +
   hour.format(new Date(s.start));
 const drafts: Record<string, string> = {
+  ...Object.fromEntries(courses.map(({ slug, name }) => [
+    slug,
+    t(`J’ai une question sur le cours « ${name} ».`, `I have a question about ${name}.`),
+  ])),
+  faq: t("J’ai une question sur le club.", "I have a question about the club."),
   candidature: t(
     "J’aimerais rejoindre l’équipe de L’Usine. À qui puis-je adresser ma candidature ?",
     "I’d like to join the team at L’Usine. Who should I send my application to?",
@@ -243,14 +249,16 @@ const drafts: Record<string, string> = {
     "I’d like some help choosing a coach. Could we discuss the options?",
   ),
 };
-export function Trial() {
-  const [trial, setTrial] = useState(false);
+export function Trial({ dedicated = false }: { dedicated?: boolean }) {
+  const draft = useEnquiryDraft();
+  const [trial, setTrial] = useState(dedicated);
   const [topic, setTopic] = useState("");
   const reasons = [
     ["", t("Autre demande", "Other enquiry")],
     ["visite", t("Première visite", "First visit")],
     ["tarifs", t("Tarifs", "Membership fees")],
     ["coaching/individuel", t("Coaching individuel", "Personal training")],
+    ["coaching/petit-groupe", t("Coaching en petit groupe", "Small group training")],
     ["entreprises", t("Événement d’entreprise", "Team event")],
     ["location", t("Location de salle", "Venue hire")],
     ["partenariat", t("Partenariat", "Partnership")],
@@ -260,7 +268,7 @@ export function Trial() {
     function read() {
       const query = new URLSearchParams(location.search);
       setTrial(
-        location.hash === "#essai" || (!location.hash && query.has("seance")),
+        location.hash === "#essai" || (location.hash !== "#message" && (dedicated || query.has("seance"))),
       );
       const slug = query.get("sujet") || "";
       setTopic(Object.hasOwn(drafts, slug) ? slug : "");
@@ -268,7 +276,7 @@ export function Trial() {
     read();
     window.addEventListener("hashchange", read);
     return () => window.removeEventListener("hashchange", read);
-  }, []);
+  }, [dedicated]);
 
   const { sessions, now, interrupted, data } = useFeed();
   const [choice, select] = useState("");
@@ -299,12 +307,12 @@ export function Trial() {
       <section id="essai" className="trial">
         <div>
           <h2>
-            {trial
+            {dedicated ? t("Votre séance", "Your class") : trial
               ? t("Essayer un cours", "Try a class")
               : t("Écrire à la réception", "Contact reception")}
           </h2>
           <p>
-            {trial
+            {dedicated ? t("Si le cours est imminent, appelez la réception pendant les heures d’ouverture. Si elle est fermée, choisissez une séance plus tardive.", "If the class starts soon, call during opening hours. If reception is closed, choose a later class.") : trial
               ? t(
                   "La réception vous confirme la possibilité d’un essai et son tarif.",
                   "Reception will confirm availability and the trial fee.",
@@ -364,6 +372,7 @@ export function Trial() {
               />
             </label>
             <Enquiry
+              draft={draft}
               key={topic}
               topic={topic || "contact"}
               prompt={drafts[topic] ?? ""}
@@ -372,6 +381,9 @@ export function Trial() {
         ) : (
           <>
             <div>
+              {dedicated && (
+                <p><a className="line" href={path("planning")}>{t("Voir les cours et les horaires", "See classes and times")}</a></p>
+              )}
               {interrupted && (
                 <p role="status" className="ageNote">
                   {refreshWarning}
@@ -466,7 +478,8 @@ export function Trial() {
               )}
               <div hidden={missing}>
                 <p className="trialSummary">{trialRequest}</p>
-                <Enquiry topic="essai" summary={trialRequest} />
+                <p className="fine">{t("Votre demande ne vaut pas réservation. Attendez que la réception confirme votre place et le tarif avant de venir.", "Your request is not a booking. Wait for reception to confirm your place and the fee before you come.")}</p>
+                <Enquiry key={choice} draft={draft} topic="essai" classLabel={selected} summary={trialRequest} />
                 {(!production || formsEnabled) && (
                   <Disclosure
                     className="trialPreview"
@@ -533,10 +546,19 @@ export function Planning({
   const empty = { discipline: "", coach: "", off: false };
   const [requested, filterBy] = useState(empty);
   const [day, choose] = useState("");
+  const [target, setTarget] = useState("");
   useEffect(() => {
-    if (short) return;
-    // The filtered graph takes over from the server-rendered week.
+    if (!target || !data) return;
+    const row = document.getElementById(target);
+    if (row && row.closest(".schedule")) {
+      row.scrollIntoView({ block: "center" });
+      setTarget("");
+    }
+  }, [target, data, day]);
+  useEffect(() => {
+    // Once hydrated, each schedule owns its live event graph.
     document.getElementById("week-data")?.remove();
+    if (short) return;
     const query = new URLSearchParams(location.search);
     filterBy({
       discipline: query.get("discipline") || "",
@@ -544,6 +566,7 @@ export function Planning({
       off: ["1", "true"].includes(query.get("off") || ""),
     });
     choose(query.get("day") || "");
+    if (location.hash.startsWith("#session-")) setTarget(location.hash.slice(1));
   }, [short]);
   if (!now)
     return (
@@ -591,7 +614,7 @@ export function Planning({
   const firstNoon = Date.parse(
     key.format(new Date(data.updated)) + "T12:00:00Z",
   );
-  const days = Array.from({ length: 7 }, (_, i) =>
+  const week = Array.from({ length: 7 }, (_, i) =>
     key.format(new Date(firstNoon + i * 86400000)),
   ).filter((d) => d >= key.format(new Date(now)));
   const closed = (d: string) => club.closed.includes(d);
@@ -630,9 +653,12 @@ export function Planning({
   const matches = sessions.filter((s) => accepts(s, filter));
   const activeDays = new Set(sessions.map(firstDay));
   const selected =
-    days.includes(day) && activeDays.has(day) && !closed(day)
+    activeDays.has(day) && !closed(day)
       ? day
       : firstDay(matches[0]);
+  // A rolling feed can extend past the seven calendar dates. Keep the
+  // linked date visible without widening the seven-button mobile toolbar.
+  const days = week.includes(selected) ? week : [...week.slice(0, 6), selected].sort();
   const visible = short
     ? sessions.slice(0, 3)
     : matches.filter((s) => key.format(new Date(s.start)) === selected);
@@ -700,8 +726,8 @@ export function Planning({
           {filter.off && (
             <p className="updated">
               {t(
-                "Plages Off Peak indicatives, séance entière comprise. Vérifiez votre accès dans l’app.",
-                "These classes fall entirely within typical Off Peak hours. Check your access in the app.",
+                "En semaine, toute la séance doit tenir dans une plage Off Peak. Le week-end, vérifiez votre accès au club avec la réception, même si l’app accepte la réservation.",
+                "On weekdays the whole class must fit within Off Peak hours. For weekends, check club access with reception even if the app accepts your booking.",
               )}{" "}
               <a className="line" href={path("abonnements")}>
                 {t("Horaires de l’abonnement", "Membership hours")}
@@ -747,35 +773,38 @@ export function Planning({
         </>
       )}
       {!short && visible.length > 0 && (
+        <p className="updated">{t("Pour un essai, la réception vous confirme le tarif et la place disponible.", "For a trial, reception will confirm the fee and availability.")}</p>
+      )}
+      {!short && visible.length > 0 && (
         <div className="dayBooking">
           <div>
             <strong>{date.format(new Date(visible[0].start))}</strong>
             <span>
               {t(
-                "Confirmez votre cours après connexion.",
-                "Sign in to confirm your class.",
+                "La réservation se termine dans l’espace membre.",
+                "Finish booking in the member area.",
               )}
             </span>
           </div>
-          <a className="cta bookClass" href={bookingDay(visible[0].start)}>
+          <a className="cta bookClass" target="_blank" rel="noopener" href={bookingDay(visible[0].start)}>
             {t("Espace membre", "Member area")}
           </a>
         </div>
       )}
-      {!short && matches.length > 0 && (
+      {(short ? visible : matches).length > 0 && (
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             __html: JSON.stringify({
               "@context": "https://schema.org",
-              "@graph": matches.map((s) => {
+              "@graph": (short ? visible : matches).map((s) => {
                 const course = get("cours/" + s.slug);
                 return classEvent(
                   s,
                   club.origin,
                   {
                     path: path(course.slug),
-                    url: sessionPath(s),
+                    planning: path("planning"),
                     description:
                       tips[s.slug]?.find(
                         ([name]) => name === classTitle(s),
@@ -823,7 +852,7 @@ export function Planning({
           </li>
         )}
         {visible.map((s, i) => (
-          <li key={s.start + s.name + i}>
+          <li id={short ? undefined : sessionAnchor(s)} key={s.start + s.name + i}>
             {short && (
               <span className="sessionDay">
                 {date.format(new Date(s.start))}
@@ -857,13 +886,20 @@ export function Planning({
                 <a
                   className="bookClass"
                   href={bookingSelection(s)}
+                  target="_blank"
+                  rel="noopener"
+                  onClick={event => {
+                    const row = event.currentTarget.closest("li");
+                    row?.closest("ul")?.querySelector("[data-chosen]")?.removeAttribute("data-chosen");
+                    row?.setAttribute("data-chosen", "");
+                  }}
                   aria-label={
                     t("Réserver", "Book") +
                     " · " +
                     sessionLabel(s) +
                     t(
-                      " · choisir le créneau dans l’espace membre",
-                      " · choose the time in the member area",
+                      " · vérifier le créneau dans l’espace membre, nouvel onglet",
+                      " · check the time in the member area, new tab",
                     )
                   }
                 >
@@ -872,7 +908,7 @@ export function Planning({
                 <a
                   className="tryClass"
                   href={
-                    path("contact") +
+                    path("essai") +
                     "?seance=" +
                     encodeURIComponent(sessionId(s)) +
                     "#essai"

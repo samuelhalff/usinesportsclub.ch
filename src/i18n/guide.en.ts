@@ -5,12 +5,12 @@ import { tipId as canonicalId } from "../lib/guide.ts";
 export const faq = [
   [
     "Can I try a class before joining?",
-    "Select “Trial” on the timetable to request a place or call 022 319 60 30. Reception will confirm whether you can try that class and how much it costs.",
+    "Select “Try a class” next to your chosen session on the timetable to request a place or call 022 319 60 30. Reception will confirm whether you can try that class and how much it costs.",
     "planning",
   ],
   [
     "What does an L’Usine membership include?",
-    "Full Peak and Off Peak include group classes by reservation, the sauna, the steam room and towels. Both are available for 1, 3, 6 or 12 months. Full Peak also offers a weekly option or no minimum term. Ask reception for prices, including extras such as personal training, Reformer sessions and locker rental.",
+    "Full Peak and Off Peak include group classes by reservation, the sauna, the steam room and towels. Both are available for 1, 3, 6 or 12 months. Full Peak also offers a weekly option or no minimum term. Personal training, Reformer sessions and locker rental cost extra. Ask reception about these rates.",
     "abonnements",
   ],
   [
@@ -42,7 +42,7 @@ export const faq = [
   ],
   [
     "How much does it cost to join?",
-    "The membership terms specify a CHF 99 joining fee on top of your first membership payment. Members can check prices in the app’s shop. To compare Full Peak and Off Peak, tell reception when you usually train. Call 022 319 60 30 or request a quote on the Memberships page.",
+    "Choose a duration on the Memberships page for the total Full Peak or Off Peak price. New members pay an extra CHF 99 with their first payment. If the price is unavailable, call 022 319 60 30.",
     "abonnements",
   ],
   [

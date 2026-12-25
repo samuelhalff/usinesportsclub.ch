@@ -16,7 +16,7 @@ for (const engine of [chromium, webkit]) {
       await p.locator(".schedule .bookClass").first().waitFor();
       assert.equal(
         await p.locator(".guestAccess").getAttribute("href"),
-        link(lang, "contact") + "#essai",
+        link(lang, "essai"),
       );
       let checked = 0;
       for (const day of await p.locator(".week button:enabled").all()) {
@@ -57,7 +57,7 @@ for (const engine of [chromium, webkit]) {
             "https://app.usinesportsclub.ch/compte/reserver?jour=" +
               date.format(new Date(start)),
           );
-          assert.equal(new URL(trial).pathname, link(lang, "contact"));
+          assert.equal(new URL(trial).pathname, link(lang, "essai"));
           assert(size >= 44 && apart);
           const url = new URL(target);
           assert.equal(
@@ -69,6 +69,8 @@ for (const engine of [chromium, webkit]) {
             date.format(new Date(start)),
           );
           assert.equal(Number(url.searchParams.get("duree")), duration);
+          assert.equal(url.searchParams.get("debut"), String(Date.parse(start)));
+          assert.ok(url.searchParams.get("activite"));
           assert(memberHeight >= 44);
           checked++;
         }

@@ -1,3 +1,4 @@
+import photoSets from "@/generated/photos.json";
 import { Measurement } from "./measurement";
 import { production } from "@/lib/measurement";
 import { clubArea } from "@/lib/facility";
@@ -19,26 +20,28 @@ export function Photo({
   id,
   alt = "",
   hero = false,
+  priority = hero,
 }: {
   id: string;
   alt?: string;
   hero?: boolean;
+  priority?: boolean;
 }) {
   return (
     <img
       className="photo"
       src={"/photos/" + id + "-1280.webp"}
-      srcSet={`/photos/${id}-480.webp 480w, /photos/${id}-1280.webp 1280w`}
+      srcSet={photoSets[id as keyof typeof photoSets]}
       sizes={
         hero && id === "boxe"
           ? "max(100vw, 100vh)"
           : hero
-            ? "(max-width:700px) 112vw, 72vw"
+            ? "(max-width:700px) 92vw, 72vw"
             : "(max-width:700px) 90vw, 32vw"
       }
       alt={alt}
-      loading={hero ? "eager" : "lazy"}
-      fetchPriority={hero ? "high" : "auto"}
+      loading={priority ? "eager" : "lazy"}
+      fetchPriority={priority ? "high" : "auto"}
     />
   );
 }
@@ -120,13 +123,15 @@ const courseCaptions: Record<string, string> = {
 export function Cards({
   items,
   arrows = false,
+  aboveFold = false,
 }: {
   items: Page[];
   arrows?: boolean;
+  aboveFold?: boolean;
 }) {
   return (
     <div className="cards">
-      {items.map((p) => (
+      {items.map((p, index) => (
         <a
           data-page={p.slug}
           data-cat={p.category}
@@ -134,6 +139,7 @@ export function Cards({
           href={path(p.slug)}
         >
           <Photo
+            priority={aboveFold && index === 0}
             id={
               p.slug === "cours/force"
                 ? "cours"
@@ -315,7 +321,7 @@ export function AppLinks({
       <a className="cta memberAccess" href={club.book}>
         {t("Espace membre", "Member area")}
       </a>
-      <a className="cta guestAccess" href={path("contact") + "#essai"}>
+      <a className="cta guestAccess" href={path("essai")}>
         {t("Essayer un cours", "Try a class")}
       </a>
       {stores}
@@ -370,10 +376,11 @@ export function Home() {
         <Film />
         <div className="light" />
         <Nav />
-        <div className="brand">
+        <div className="brand" role="region" aria-labelledby="cover-title">
           <small>{t("Genève", "Geneva")}</small>
-          <h1>
-            <img src="/nom.svg" alt="L’Usine" />
+          <h1 id="cover-title">
+            <img src="/nom.svg" alt="" />
+            <span className="visuallyHidden">{t("L’Usine, club de sport à Genève", "L’Usine, sports club in Geneva")}</span>
           </h1>
           <p>
             {t(
@@ -387,7 +394,7 @@ export function Home() {
             )}
           </p>
         </div>
-        <div className="bottom">
+        <div className="bottom" role="navigation" aria-label={t("Découvrir le club", "Explore the club")}>
           <a
             className="explore"
             href="#decouvrir"
@@ -423,6 +430,10 @@ export function Home() {
         </div>
         <div data-next-event="" suppressHydrationWarning dangerouslySetInnerHTML={{__html:""}} />
         <Planning short />
+        <p className="courseLead">
+          <a className="line" href={path("essai")}>{t("Demander un essai", "Request a trial")}</a>
+          {" · "}{t("La réception confirme le tarif et les places disponibles.", "Reception confirms fees and availability.")}
+        </p>
         <HomePanel k="le-club" />
         <section
           className="appBand"
@@ -459,9 +470,9 @@ export function Spa() {
         <Photo id="sauna" hero />
         <div className="light" />
         <Nav slug="bien-etre" />
-        <div className="brand">
+        <div className="brand" role="region" aria-labelledby="cover-title">
           <small>{t("Bien-être · Genève", "Wellness · Geneva")}</small>
-          <h1>
+          <h1 id="cover-title">
             {t("Sauna et", "Sauna and")}
             <br />
             hammam
@@ -479,7 +490,7 @@ export function Spa() {
           </a>
         </div>
       </div>
-      <div className="duo">
+      <div className="duo" role="region" aria-label={t("Les espaces du spa", "Spa facilities")}>
         {[
           ["hammam", "Hammam"],
           ["douches", t("Douches", "Showers")],

@@ -58,7 +58,7 @@ const copy: Record<string, Copy> = {
   "cours/reformer": [
     "Reformer Pilates",
     "On the Reformer, a spring can help bring the carriage back or make it harder to push away. Ruth adjusts the resistance with you as you move through each exercise.",
-    "Book a private session for one or two people.",
+    "Private sessions for one or two cost extra. Reception will confirm the price and available times before you book.",
   ],
   planning: [
     "Timetable",
@@ -67,8 +67,8 @@ const copy: Record<string, Copy> = {
   ],
   coaching: [
     "Personal training",
-    "Book a single session to work on your technique, or train with a coach over several weeks as you prepare for a race.",
-    "Already following a training plan? Bring it to your first session.",
+    "Your first one-to-one session starts with a conversation and an InBody assessment. Bring your training plan if you have one. Your coach will help you decide which exercises to keep and where to fit them into your week.",
+    "Prefer to train together? In a small group, everyone follows the same circuit with weights adjusted for each person. For a quote, tell reception how many of you are coming and when you’d like to train.",
   ],
   "coaching/individuel": [
     "One-to-one training",
@@ -112,11 +112,12 @@ const copy: Record<string, Copy> = {
   ],
   visite: [
     "Visit the club",
-    "Pick a time when you’d normally work out. You’ll get a feel for the club and see how much room you’d have to train.",
+    "Choose the part of the day when you usually train. Reception will get in touch to arrange a time for your visit.",
   ],
+  essai: ["Try a class in Geneva", "Pick a class and date or ask reception for a recommendation. The team will confirm the price and availability before you decide."],
   contact: [
     "Getting here & opening hours",
-    "The entrance is on Rue Bovy-Lysberg in Geneva, near the Cirque and Théâtre stops.",
+    "Get off at Cirque or Théâtre in Geneva. The club entrance is on Rue Bovy-Lysberg.",
     "Visiting on a public holiday? Give reception a call to check opening hours.",
   ],
   application: [

@@ -72,7 +72,7 @@ const server = createServer({ requestTimeout: 15000 }, (req, res) => {
     res.setHeader("Content-Type", "text/plain");
     return res.end("User-agent: *\nDisallow: /\n");
   }
-  if (path === "/sitemap.xml" && publicHost) return serve(req, res, fail);
+  if ((path === "/sitemap.xml" || path === "/llms.txt") && publicHost) return serve(req, res, fail);
   const query = req.url.slice(path.length);
   if (!/^\/(?!\/)/.test(path) || path.includes("\\")) return fail();
   const redirect = (url, q = query) => {
@@ -92,7 +92,11 @@ const server = createServer({ requestTimeout: 15000 }, (req, res) => {
     .replace(/^\/index\.php\//, "/")
     .replace(/(?:\.html)?\/?$/, "");
   const target = manifest.redirects[path] || manifest.redirects[old];
-  if (target) return redirect(target);
+  if (target) {
+    const params = new URLSearchParams(query);
+    for (const key of ["Itemid", "option", "view", "layout"]) params.delete(key);
+    return redirect(target, params.size ? "?" + params.toString() : "");
+  }
   compress(req, res, () => {
     if (isPlanningRoute(path))
       return planning(req, res).catch(() => res.destroy());

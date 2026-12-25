@@ -25,6 +25,15 @@ function get(path, domain = host) {
       .on("error", fail);
   });
 }
+const profile = await get("/llms.txt");
+assert.equal(profile.status, 200);
+assert.match(profile.headers["content-type"], /text\/plain/);
+assert.equal((await get("/llms.txt", "test.invalid")).status, 404);
+for (const locale of ["fr", "en"]) {
+  for (const id of ["abonnements", "planning", "contact", "essai"]) {
+    assert(profile.body.toString().includes(origin + link(locale, id)));
+  }
+}
 const sitemap = (await get("/sitemap.xml")).body.toString();
 assert.match((await get("/robots.txt")).body.toString(), /Allow: \/\nSitemap:/);
 assert.equal((await get("/sitemap.xml", "test.invalid")).status, 404);
@@ -40,6 +49,9 @@ for (const id of Object.keys(routes))
     assert.equal(r.status, 200, path);
     assert(!r.headers["x-robots-tag"]);
     assert(!s.includes("noindex"), path);
+    assert(!s.includes('href="' + link(locale, "contact") + '#essai"'), "Legacy trial link on " + path);
+    if (id === "" || id === "cours" || id === "planning")
+      assert(s.includes('href="' + link(locale, "essai") + '"'), "Missing trial page link on " + path);
     assert(s.includes('rel="canonical" href="' + origin + path + '"'), path);
     for (const [lang, target] of [
       ["fr-CH", "fr"],
@@ -116,6 +128,15 @@ for (const engine of [chromium, webkit]) {
       await page.reload();
       await page.locator(".measureSettings").waitFor();
       assert.deepEqual(external, []);
+      if (engine === chromium) {
+        await page.addScriptTag({ content: readFileSync("node_modules/axe-core/axe.min.js", "utf8") });
+        const violations = await page.evaluate(async () =>
+          (await axe.run({
+            runOnly: { type: "rule", values: ["color-contrast", "label-content-name-mismatch", "region", "landmark-banner-is-top-level"] },
+          })).violations.map(({ id, nodes }) => [id, nodes.map((n) => n.target)]),
+        );
+        assert.deepEqual(violations, [], locale);
+      }
       await page.locator(".measureSettings").click();
       await buttons.last().click();
       await page.waitForFunction(() => !!window.dataLayer);
@@ -125,7 +146,7 @@ for (const engine of [chromium, webkit]) {
           "mailto:test@example.test?body=PRIVATETEST",
           "tel:0123",
           "https://app.usinesportsclub.ch/compte/reserver?jour=PRIVATETEST",
-          "/fr/contact/#essai",
+          "/fr/essai/",
           "https://apps.apple.com/ch/app",
           "https://www.google.com/maps/search/?q=test",
         ]) {
@@ -186,11 +207,12 @@ for (const engine of [chromium, webkit]) {
         ),
         1,
       );
-      await page.evaluate(() => {
-        document.cookie =
-          "_ga=TEST; Path=/; Domain=www.usinesportsclub.ch; Secure";
-        document.cookie = "_ga_GNP2DRDTMS=TEST; Path=/; Secure";
-      });
+      // Await both writes in WebKit's network process before taking a snapshot.
+      // Exercise one domain cookie and one host-only cookie as before.
+      await page.context().addCookies([
+        { name: "_ga", value: "TEST", domain: "." + host, path: "/", secure: true },
+        { name: "_ga_GNP2DRDTMS", value: "TEST", url: origin + "/", secure: true },
+      ]);
       assert.deepEqual(
         [
           ...new Set(

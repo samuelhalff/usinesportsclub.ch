@@ -8,20 +8,30 @@ import "@/components/plan-fit.css";
 import { memberships } from "@/lib/memberships";
 import { club, path } from "@/lib/club";
 import { en, t } from "@/lib/locale";
-import { priceSheet } from "@infra/price-sheet.mjs";
+import { joiningFee, priceSheet, money } from "@infra/price-sheet.mjs";
 import { maxAgeMs, validateRates } from "@infra/prices.mjs";
 
 type Prices = ReturnType<typeof validateRates>;
 
 // Use the relay's clock. Never persist quotes on the device or send a member cookie.
 function useRates() {
-  const [data, set] = useState<Prices>();
+  // null = first request pending, undefined = no validated prices.
+  const [data, set] = useState<Prices | null | undefined>(null);
   useEffect(() => {
     let stopped = false;
     let pending = false;
     let expiry: ReturnType<typeof setTimeout>;
     let timer: ReturnType<typeof setTimeout>;
     const controller = new AbortController();
+    // Keep the server-rendered comparison until the first response. Never
+    // extend its lifetime by the time spent loading or hydrating the page.
+    const ttl = Number(document.querySelector<HTMLElement>(".initialRates")?.dataset.ttl);
+    const left = Math.min(ttl, maxAgeMs) - performance.now();
+    if (!document.hidden && left > 0) {
+      expiry = setTimeout(() => set(undefined), left);
+    } else {
+      set(undefined);
+    }
     async function refresh() {
       if (stopped || pending || document.hidden) return;
       pending = true;
@@ -153,7 +163,12 @@ function PlanFit() {
           )
         ) : (
           <>
-            {offPeak
+            {day !== "0"
+              ? t(
+                  "Cet horaire est prévu par la plaquette Off Peak. Avant de choisir votre formule, vérifiez les conditions du week-end avec la réception.",
+                  "This time is listed in the Off Peak brochure. Confirm weekend access with reception before joining.",
+                )
+              : offPeak
               ? t(
                   `De ${start} à ${end}, les deux formules conviennent.`,
                   `Both memberships cover ${start}–${end}.`,
@@ -162,11 +177,13 @@ function PlanFit() {
                   `De ${start} à ${end}, seule la formule Full Peak couvre toute la séance.`,
                   `Only Full Peak covers the whole visit from ${start} to ${end}.`,
                 )}{" "}
-            <a href={"#plan-" + plan}>
+            {day !== "0" ? (
+              <a href="#plan-OP">{t("Voir les conditions Off Peak", "See Off Peak terms")} <Arrow size={15} /></a>
+            ) : <a href={"#plan-" + plan}>
               {t("Voir", "View")}{" "}
               {memberships.find((item) => item.family === plan)?.title}{" "}
               <Arrow size={15} />
-            </a>
+            </a>}
           </>
         )}
       </div>
@@ -180,7 +197,7 @@ function PlanFit() {
   );
 }
 
-function Plan({ index, rates }: { index: number; rates: Prices | undefined }) {
+function Plan({ index, rates }: { index: number; rates: Prices | null | undefined }) {
   const plan = memberships[index];
   const [term, change] = useState(plan.keys[0]);
   const offer = rates?.offers.find(
@@ -213,7 +230,7 @@ function Plan({ index, rates }: { index: number; rates: Prices | undefined }) {
           }))}
         />
       </div>
-      <div className="planTotal" aria-live="polite" aria-atomic="true">
+      <div key={rates === null ? "initial-" + term : "live"} className="planTotal" aria-live="polite" aria-atomic="true" data-plan={plan.family} suppressHydrationWarning>
         {offer ? (
           <>
             <b>{amount} CHF</b> {t("en une fois", "paid upfront")}
@@ -224,29 +241,35 @@ function Plan({ index, rates }: { index: number; rates: Prices | undefined }) {
           t("Tarif sur demande à la réception", "Ask reception for the price")
         )}
       </div>
+      <p className="planFee" aria-live="polite">
+        {offer
+          ? t(`Première inscription : ${money(offer.cents + joiningFee * 100, en)}, dont ${joiningFee} CHF de frais.`,
+              `New members: ${money(offer.cents + joiningFee * 100, en)} including the CHF ${joiningFee} joining fee.`)
+          : t(`Première inscription : +${joiningFee} CHF`, `Joining fee: +CHF ${joiningFee}`)}
+      </p>
       <a
         href={"#tarif-" + index + "-" + term}
         aria-label={
-          t("Demander une offre", "Request a quote") +
+          t("Préparer mon inscription", "Enquire about joining") +
           " · " +
           plan.title +
           " · " +
           plan.lengths[plan.keys.indexOf(term)]
         }
       >
-        {t("Demander une offre", "Request a quote")} <Arrow />
+        {t("Préparer mon inscription", "Enquire about joining")} <Arrow />
       </a>
     </article>
   );
 }
 
 export function MembershipPlans() {
-  const rates = useRates();
-  const [ready, markReady] = useState(false);
+  const data = useRates();
+  const ready = data !== null;
+  const rates = data ?? undefined;
   useEffect(() => {
-    document.getElementById("rate-data")?.remove();
-    markReady(true);
-  }, []);
+    if (ready) document.getElementById("rate-data")?.remove();
+  }, [ready]);
   const sheet = rates
     ? priceSheet(rates, en, club.origin + path("abonnements") + "#service")
     : undefined;
@@ -270,15 +293,25 @@ export function MembershipPlans() {
         )
       )}
       <p className="fine">
-        {t("Première inscription · 99 CHF en plus au premier paiement. ", "New members pay a CHF 99 joining fee with their first payment. ")}
+        {t(`Les frais de première inscription (${joiningFee} CHF) sont dus au premier paiement. `, `The CHF ${joiningFee} joining fee is due with your first payment. `)}
         <a href={path("conditions-generales")}>
           {t("Conditions générales", "Membership terms")}
         </a>
       </p>
+      <Disclosure className="renewal" label={t("Renouvellement automatique et résiliation", "Automatic renewal and cancellation")}>
+        <p>{t(
+          "Le contrat se renouvelle pour la même durée. Pour résilier, écrivez à la réception par e-mail ou par recommandé avec accusé de réception avant l’échéance. Le préavis est de deux mois pour un an, un mois pour six mois et quinze jours pour trois mois. Pour les autres durées, vérifiez les modalités auprès du club.",
+          "Contracts renew for the same term. To cancel, email reception or send a registered letter with acknowledgement of receipt before expiry. Give two months’ notice for a year, one month for six months and 15 days for three months. Ask reception about other terms.",
+        )}</p>
+        <p>{t(
+          "Les conditions prévoient un remboursement intégral si vous renoncez pendant les sept premiers jours de l’abonnement.",
+          "The terms provide for a full refund if you withdraw within the first seven days of membership.",
+        )}</p>
+      </Disclosure>
       <PlanFit />
       <div className="plansGrid">
         {memberships.map((plan, index) => (
-          <Plan key={plan.family} index={index} rates={rates} />
+          <Plan key={plan.family} index={index} rates={data} />
         ))}
       </div>
       <a className="line" href={club.shop}>
