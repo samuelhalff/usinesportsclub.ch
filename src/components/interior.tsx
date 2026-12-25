@@ -166,7 +166,7 @@ function Extra({ slug }: { slug: string }) {
               <Hours />
               <Exceptions full={slug === "contact"} />
               <a href={tel}>
-                {t("Jours fériés ·", "Public holidays ·")} {club.phone}
+                {slug !== "contact" && t("Jours fériés · ", "Public holidays · ")}{club.phone}
               </a>
             </div>
           </section>
@@ -421,7 +421,7 @@ export function Interior({ p }: { p: Page }) {
                       />
                     ) : (
                       <CTA
-                        href={slug === "coaching" ? path("contact") + "?sujet=coaching%2Findividuel#message" : ask}
+                        href={slug === "coaching" ? path("coaching/individuel") : ask}
                         label={
                           slug === "coaching"
                             ? t("Coaching individuel", "Personal training")
@@ -432,7 +432,7 @@ export function Interior({ p }: { p: Page }) {
                     )}
                     <a
                       href={slug === "coaching"
-                        ? path("contact") + "?sujet=coaching%2Fpetit-groupe#message"
+                        ? path("coaching/petit-groupe")
                         : p.category && slug !== "cours/boxe" ? ask : tel}
                       className="line"
                     >
@@ -715,18 +715,12 @@ function Memberships() {
             <li>
               <strong>{t("Linges", "Towels")}</strong>
               {t(
-                "Un petit linge pour la séance et un grand pour la douche. Rendez les deux à la réception.",
-                "Pick up a gym towel and a bath towel. Return both to reception.",
+                "Un petit linge pour la séance et un grand pour la douche.",
+                "A small towel for your workout and a large one for the shower.",
               )}
             </li>
           </ul>
         </div>
-        <p className="fine">
-          {t(
-            "Une séance de 17:00 à 18:00 dépasse la limite de 17:30 en semaine. Le week-end, l’application permet de réserver des cours. Pour entrer au club, ce sont les horaires de votre contrat qui comptent.",
-            "A weekday class from 17:00 to 18:00 runs past the 17:30 cut-off. You can book weekend classes in the app. Your contract determines when you can enter the club.",
-          )}
-        </p>
       </section>
       <section className="clubServices" id="services">
         <h2>{t("Les services du club", "Club services")}</h2>

@@ -1,6 +1,6 @@
 import { club } from "@/lib/club";
 import { t, en } from "@/lib/locale";
-export function Exceptions({ full = false }: { full?: boolean }) {
+export function Exceptions({ full = false, showHorizon = true }: { full?: boolean; showHorizon?: boolean }) {
   const key = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Zurich" });
   const today = key.format(new Date());
   const horizon = key.format(Date.now() + 60 * 86400000);
@@ -20,7 +20,7 @@ export function Exceptions({ full = false }: { full?: boolean }) {
       .replace(/^1 /, en ? "1 " : "1er ");
   return (
     <div className="exceptions">
-      {!full && visible.length < club.closures.filter(({ to }) => to >= today).length && (
+      {showHorizon && !full && visible.length < club.closures.filter(({ to }) => to >= today).length && (
         <span>{t("Fermetures dans les 60 prochains jours", "Closures in the next 60 days")}</span>
       )}
       {visible.map(({ from, to }) => (

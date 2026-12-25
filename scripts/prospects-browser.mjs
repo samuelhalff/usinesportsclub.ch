@@ -1,5 +1,6 @@
 // Run against an isolated official export with NEXT_PUBLIC_SITE_LEADS=1.
 // All network requests are intercepted. No CRM, analytics or production calls.
+import { link } from "./paths.mjs";
 import routes from "../src/i18n/routes.json" with { type: "json" };
 import { chromium } from "playwright";
 import { resolve, sep } from "node:path";
@@ -85,7 +86,10 @@ try {
     const url = "https://www.usinesportsclub.ch/" + locale + "/contact/";
     const coaching = ["coaching/individuel", "coaching/petit-groupe"];
     await page.goto(new URL("/" + locale + "/" + (locale === "fr" ? "coaching" : routes.coaching) + "/", url).href);
-    assert.deepEqual(await page.locator(".intro .actions a").evaluateAll(links => links.map(a => new URL(a.href).searchParams.get("sujet"))), coaching);
+    assert.deepEqual(
+      await page.locator(".intro .actions a").evaluateAll(links => links.map(a => a.getAttribute("href"))),
+      coaching.map(slug => link(locale, slug)),
+    );
     for (const topic of ["faq", ...coaching, ...Object.keys(routes).filter(x => x.startsWith("cours/"))]) {
       await page.goto(url + "?sujet=" + encodeURIComponent(topic) + "#message");
       await page.locator('#message [data-value="' + topic + '"]').waitFor();

@@ -6,7 +6,7 @@ import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 const base = process.env.BASE || "http://127.0.0.1:4791";
 const focused = process.env.SESSION_CHECK === "1";
 const routes = focused
-  ? ["", "planning", "cours", "cours/cycling"]
+  ? ["", "planning", "cours", "cours/cycling", "abonnements"]
   : readdirSync("out/fr", { recursive: true })
       .filter((x) => x.endsWith("index.html"))
       .map((x) => x.replace(/\/?index.html$/, ""));
@@ -56,7 +56,8 @@ try {
     for (const path of routes) {
       await page.goto(base + link(lang, path));
       await page.evaluate(() => document.fonts.ready);
-      if (focused && path !== "cours")
+      if (path === "abonnements") await page.locator(".planFit summary").click();
+      if (focused && !["cours", "abonnements"].includes(path))
         await page
           .locator(".schedule li .classInfo")
           .first()
@@ -72,6 +73,17 @@ try {
             Array.from(n.querySelectorAll(q)).filter((n) => box(n).width > 0);
           const range = (values) =>
             Math.round(Math.max(...values) - Math.min(...values));
+          for (const fit of all(".fitInputs")) {
+            const time = fit.querySelector('input[type="time"]');
+            const arrival = box(time);
+            const duration = box(fit.querySelector(":scope > :last-child [role=combobox]"));
+            const sameRow = Math.abs(arrival.top - duration.top) <= 1;
+            const gap = sameRow ? duration.left - arrival.right : duration.top - arrival.bottom;
+            if (gap < 10 || arrival.right > box(time.parentElement).right + 1 ||
+                Math.abs(arrival.height - duration.height) > 1 ||
+                getComputedStyle(time).textAlign !== "left")
+              found.push(["Off Peak controls", gap, arrival.height, duration.height]);
+          }
           const invites = all(".trialInvite");
           if (expectInvite && invites.length !== 1) found.push(["missing trial invitation"]);
           for (const invite of invites) {

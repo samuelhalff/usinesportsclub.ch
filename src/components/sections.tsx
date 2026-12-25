@@ -13,7 +13,7 @@ import { Theme } from "./theme";
 import { navigation, practical, legal } from "@/lib/navigation";
 import { DesktopMenu, Menu } from "./menu";
 import { Planning } from "./planning";
-import { club, path, tel, write } from "@/lib/club";
+import { club, internationalPhone, path, tel, write } from "@/lib/club";
 import { get, courses, type Page } from "@/lib/pages";
 import { schema } from "@/lib/seo";
 export function Photo({
@@ -238,7 +238,7 @@ export function Foot({ p }: { p?: Page }) {
             <br />
             {club.city}
           </p>
-          <a href={tel}>{club.phone}</a>
+          <a href={tel}>{internationalPhone}</a>
           <a href={write("Contact")}>{club.email}</a>
         </div>
         <div>
@@ -430,7 +430,7 @@ export function Home() {
         <div className="today">
           <div>
             <b>{t("Au club", "At the club")}</b>
-            <Exceptions />
+            <Exceptions showHorizon={false} />
           </div>
           <Hours />
           <a className="line" href={path("planning")}>
