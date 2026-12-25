@@ -1,6 +1,11 @@
 export const feedLifetimeMs = 120_000;
 // Shared by Next and the read-only schedule service.
 export const classTitle = (s) => s.name.replace(/ (30|45|60|90) min$/, "");
+// A discipline link opens the page at its title. Only jump to a format
+// when the visitor is already reading that discipline.
+export function courseHref(path, slug, current, anchor) {
+  return current === slug && anchor ? path + "#" + anchor : path;
+}
 export function classEvent(s, origin, course, club) {
   const id = origin + "/#club";
   return {

@@ -1,6 +1,7 @@
 import {
   feedLifetimeMs,
   classTitle,
+  courseHref,
   classEvent,
   sessionId,
   sessionAnchor,
@@ -85,7 +86,7 @@ export function render(html, feed, now = Date.now(), slug) {
       title = escapeText(classTitle(s));
     const course = site.courses[s.slug];
     const anchor = course.anchors[classTitle(s)];
-    const url = course.path + (anchor ? "#" + anchor : "");
+    const url = courseHref(course.path, s.slug, slug, anchor);
     if (d !== prev) {
       if (prev) table += "</ul>";
       table += "<h3>" + d + "</h3><ul>";

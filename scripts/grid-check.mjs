@@ -1,6 +1,8 @@
+import assert from "node:assert/strict";
 import { chromium, webkit } from "playwright";
 import { link } from "./paths.mjs";
-import { readdirSync, writeFileSync } from "node:fs";
+import { render } from "../infra/planning.mjs";
+import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 const base = process.env.BASE || "http://127.0.0.1:4791";
 const focused = process.env.SESSION_CHECK === "1";
 const routes = focused
@@ -23,6 +25,21 @@ try {
     if (focused) {
       // Local fixture only. No API call, live dates or dependency on a full class list.
       const now = Date.parse("2026-12-26T08:00:00Z");
+      const sessions = ["Bike", "Bike endurance et intervalles"].map(
+        (name, i) => ({
+          name,
+          slug: "cycling",
+          instructor: i ? "Alexandre" : null,
+          start: new Date(now + (i + 1) * 3600000).toISOString(),
+          end: new Date(now + (i + 1) * 3600000 + 2700000).toISOString(),
+        }),
+      );
+      const feed = { updated: new Date(now).toISOString(), sessions };
+      for (const [slug, source] of [["home", ""], [undefined, "planning"], ["cycling", "cours/cycling"]]) {
+        const html = readFileSync("out" + link(lang, source) + "index.html", "utf8");
+        const href = link(lang, "cours/cycling") + (slug === "cycling" ? "#bike" : "");
+        assert(render(html, feed, now, slug).includes('href="' + href + '">Bike</a>'));
+      }
       await page.clock.setFixedTime(new Date(now));
       await page.route("**/*", (route) => {
         const url = new URL(route.request().url());
@@ -30,18 +47,9 @@ try {
         if (url.pathname.endsWith("/"))
           return route.fulfill({ path: "out" + url.pathname + "index.html" });
         if (url.pathname !== "/planning.json") return route.continue();
-        const sessions = ["Bike", "Bike endurance et intervalles"].map(
-          (name, i) => ({
-            name,
-            slug: "cycling",
-            instructor: i ? "Alexandre" : null,
-            start: new Date(now + (i + 1) * 3600000).toISOString(),
-            end: new Date(now + (i + 1) * 3600000 + 2700000).toISOString(),
-          }),
-        );
         return route.fulfill({
           headers: { date: new Date(now).toUTCString() },
-          json: { updated: new Date(now).toISOString(), sessions },
+          json: feed,
         });
       });
     }
@@ -207,6 +215,30 @@ try {
           return found;
         }, path === "" || path === "cours");
         for (const r of result) issues.push([lang, path, width, ...r]);
+      }
+    }
+    if (focused) {
+      const discipline = base + link(lang, "cours/cycling");
+      for (const width of [390, 1440]) {
+        await page.setViewportSize({ width, height: 800 });
+        for (const source of ["", "planning"]) {
+          await page.goto(base + link(lang, source));
+          const bike = page.locator(".classInfo").first();
+          await bike.scrollIntoViewIfNeeded();
+          await bike.click();
+          await page.waitForURL(discipline, { timeout: 5000 });
+          await page.locator(".schedule .classInfo").first().waitFor();
+          await page.evaluate(() => document.fonts.ready);
+          assert.equal(await page.evaluate(() => scrollY), 0, lang + " " + source);
+          // A second click within the discipline should still reach the exact format.
+          await page.locator(".classInfo").first().click();
+          await page.waitForURL(discipline + "#bike", { timeout: 5000 });
+          await page.locator("#bike").waitFor();
+          assert(await page.evaluate(() => {
+            const title = document.querySelector("#bike h2").getBoundingClientRect();
+            return title.top >= 0 && title.bottom <= innerHeight;
+          }));
+        }
       }
     }
     await page.close();
