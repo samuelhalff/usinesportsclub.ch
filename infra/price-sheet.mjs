@@ -1,7 +1,7 @@
 import { maxAgeMs, validateRates, terms, offPeakWindows, weekendAccess } from "./prices.mjs";
 
 export const joiningFee = 99;
-const money = (cents, en) =>
+export const money = (cents, en) =>
   new Intl.NumberFormat(en ? "en-CH" : "fr-CH").format(cents / 100) + " CHF";
 
 // Only validated integers, enum values and our own labels reach the markup.

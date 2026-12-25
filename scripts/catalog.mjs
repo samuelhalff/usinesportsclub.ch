@@ -84,6 +84,9 @@ for (const id of ["", "planning", "cours", "cours/reformer", "abonnements", "con
   "bien-etre", "location", "partenaires", "conditions-generales", "mentions-legales"]) {
   for (const lang of ["fr", "en"]) dates.set(link(lang, id), "2026-12-24");
 }
+for (const id of ["planning", "abonnements", "coaching", "essai", "contact", "visite", "cours/reformer"]) {
+  for (const lang of ["fr", "en"]) dates.set(link(lang, id), "2026-12-25");
+}
 for (const { slug, published, revised } of articles) {
   const modified = revised || published;
   if (!modified) continue;

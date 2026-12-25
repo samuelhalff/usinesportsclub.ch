@@ -21,11 +21,13 @@ export function useEnquiryDraft() {
 
 export function Enquiry({
   draft,
+  classLabel = "",
   summary = "",
   prompt = "",
   topic = "contact",
 }: {
   draft?: ReturnType<typeof useEnquiryDraft>;
+  classLabel?: string;
   summary?: string;
   prompt?: string;
   topic?: string;
@@ -245,7 +247,7 @@ export function Enquiry({
             : t("Tester le futur formulaire", "Preview the new form")}
         </button>
       )}
-      <div className="enquiryFields" hidden={!formsEnabled && !showTest}>
+      <div className="enquiryFields" data-trial-sent={topic === "essai" && stage === "sent" ? "yes" : undefined} hidden={!formsEnabled && !showTest}>
         {!formsEnabled && (
           <p className="testNotice">
             {t(
@@ -335,6 +337,7 @@ export function Enquiry({
           </p>
         )}
         <Button
+          hidden={stage === "sent"}
           disabled={!ready || stage === "sending" || stage === "sent"}
           type="submit"
         >
@@ -352,7 +355,10 @@ export function Enquiry({
                 "Your request has been sent to reception.",
               )}
               {" "}
-              {["visite", "reformer", "essai"].includes(topic)
+              {topic === "essai"
+                ? t(`${classLabel ? classLabel + ". " : ""}La réception vous précisera le tarif et vous dira si une place est disponible. Attendez sa confirmation avant de venir.`,
+                    `${classLabel ? classLabel + ". " : ""}Reception will confirm the fee and availability. Please wait for confirmation before coming in.`)
+                : ["visite", "reformer"].includes(topic)
                 ? t(
                     "Attendez la confirmation du club avant de vous déplacer. Aucun créneau n’est encore réservé.",
                     "Please wait for the club to confirm before coming in. No time slot has been booked yet.",

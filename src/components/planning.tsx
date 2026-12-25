@@ -311,7 +311,7 @@ export function Trial({ dedicated = false }: { dedicated?: boolean }) {
               : t("Écrire à la réception", "Contact reception")}
           </h2>
           <p>
-            {dedicated ? t("Le cours commence dans moins de 24 heures ? Appelez la réception pour vérifier les places disponibles.", "Does the class start within 24 hours? Call reception to check availability.") : trial
+            {dedicated ? t("Si le cours est imminent, appelez la réception pendant les heures d’ouverture. Si elle est fermée, choisissez une séance plus tardive.", "If the class starts soon, call during opening hours. If reception is closed, choose a later class.") : trial
               ? t(
                   "La réception vous confirme la possibilité d’un essai et son tarif.",
                   "Reception will confirm availability and the trial fee.",
@@ -478,7 +478,7 @@ export function Trial({ dedicated = false }: { dedicated?: boolean }) {
               <div hidden={missing}>
                 <p className="trialSummary">{trialRequest}</p>
                 <p className="fine">{t("Votre demande ne vaut pas réservation. Attendez que la réception confirme votre place et le tarif avant de venir.", "Your request is not a booking. Wait for reception to confirm your place and the fee before you come.")}</p>
-                <Enquiry key={choice} draft={draft} topic="essai" summary={trialRequest} />
+                <Enquiry key={choice} draft={draft} topic="essai" classLabel={selected} summary={trialRequest} />
                 {(!production || formsEnabled) && (
                   <Disclosure
                     className="trialPreview"

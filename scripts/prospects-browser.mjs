@@ -122,6 +122,8 @@ try {
     assert.ok(await submit.isDisabled(), "Pending trial lost its send lock");
     reply();
     await form.locator(".testResult strong").waitFor();
+    assert(await submit.isHidden());
+    assert.match(await form.locator(".testResult strong").innerText(), /Bike/);
     const prior = messages.at(-1);
     assert.match(prior.summary, /Bike/);
     await pick("U Sculpt");

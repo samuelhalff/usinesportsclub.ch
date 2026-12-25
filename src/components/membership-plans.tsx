@@ -8,7 +8,7 @@ import "@/components/plan-fit.css";
 import { memberships } from "@/lib/memberships";
 import { club, path } from "@/lib/club";
 import { en, t } from "@/lib/locale";
-import { joiningFee, priceSheet } from "@infra/price-sheet.mjs";
+import { joiningFee, priceSheet, money } from "@infra/price-sheet.mjs";
 import { maxAgeMs, validateRates } from "@infra/prices.mjs";
 
 type Prices = ReturnType<typeof validateRates>;
@@ -241,18 +241,23 @@ function Plan({ index, rates }: { index: number; rates: Prices | null | undefine
           t("Tarif sur demande à la réception", "Ask reception for the price")
         )}
       </div>
-      <p className="planFee">{t(`Première inscription : +${joiningFee} CHF`, `Joining fee: +CHF ${joiningFee}`)}</p>
+      <p className="planFee" aria-live="polite">
+        {offer
+          ? t(`Première inscription : ${money(offer.cents + joiningFee * 100, en)}, dont ${joiningFee} CHF de frais.`,
+              `New members: ${money(offer.cents + joiningFee * 100, en)} including the CHF ${joiningFee} joining fee.`)
+          : t(`Première inscription : +${joiningFee} CHF`, `Joining fee: +CHF ${joiningFee}`)}
+      </p>
       <a
         href={"#tarif-" + index + "-" + term}
         aria-label={
-          t("Vérifier le montant total", "Check total cost") +
+          t("Préparer mon inscription", "Enquire about joining") +
           " · " +
           plan.title +
           " · " +
           plan.lengths[plan.keys.indexOf(term)]
         }
       >
-        {t("Vérifier le montant total", "Check total cost")} <Arrow />
+        {t("Préparer mon inscription", "Enquire about joining")} <Arrow />
       </a>
     </article>
   );
