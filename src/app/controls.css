@@ -543,6 +543,12 @@ footer .measureChoice a {color:inherit;text-decoration:underline;}
 footer .measureChoice button {background:transparent;border:1px solid #cdb289; border-radius:2rem; min-height:44px; color:inherit; font:inherit;}
 footer .measureChoice button:hover { background:#fff1; }
 
+/* The same equally styled 44px consent choices, with a smaller first-visit footprint on phones. */
+@media (max-width: 530px) {
+  footer .measureChoice { bottom:max(.5rem,env(safe-area-inset-bottom)); right:.5rem; width:calc(100vw - 1rem); padding:.75rem; gap:.5rem; }
+  footer .measureChoice p { font:400 .9rem/1.35 system-ui; }
+}
+
 /* Keep a full row for selected class and coach names on narrow screens. */
 @media (min-width: 375px) and (max-width: 530px) {
   .planningFilters:not(:has([data-slot="select-trigger"]:not([data-value=""]))) {
