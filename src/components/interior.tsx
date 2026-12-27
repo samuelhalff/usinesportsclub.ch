@@ -50,6 +50,77 @@ const faqLabels: Record<string, string> = {
 };
 function Extra({ slug }: { slug: string }) {
   switch (slug) {
+    case "coaching":
+    case "bien-etre": {
+      const blocks = slug === "coaching" ? [
+        {
+          title: t("Réserver une séance individuelle", "Book personal training"),
+          body: t(
+            "La première séance comprend un entretien et un bilan InBody. Les séances suivantes peuvent se prendre à l’unité ou en pack. Indiquez votre objectif, vos horaires et la langue souhaitée à la réception.",
+            "The first session includes a consultation and an InBody assessment. Further sessions are available individually or in packs. Tell reception your goal, availability and preferred language.",
+          ),
+          href: path("coaching/individuel"),
+          link: t("Voir le déroulement", "See how it works"),
+        },
+        {
+          title: t("Choisir son coach", "Choose your coach"),
+          body: t(
+            "Préparation d’une course, reprise du sport, renforcement ou Pilates : consultez les spécialités, formations et langues des coachs. Pour une séance en petit groupe, précisez aussi le nombre de participants.",
+            "Race preparation, returning to exercise, strength training or Pilates: explore each coach’s specialties, qualifications and languages. For small-group training, also specify the number of participants.",
+          ),
+          href: path("equipe"),
+          link: t("L’équipe et ses spécialités", "Meet the coaching team"),
+        },
+        {
+          title: t("Tarif et abonnement", "Prices and membership"),
+          body: t(
+            "Le coaching individuel et le Reformer sont en supplément des abonnements Full Peak et Off Peak. La réception peut vous préciser le prix selon le format, le nombre de séances et les créneaux.",
+            "Personal training and Reformer Pilates cost extra with Full Peak and Off Peak memberships. Reception can confirm the price for your format, number of sessions and availability.",
+          ),
+          href: path("contact") + "?sujet=coaching#message",
+          link: t("Demander les tarifs", "Ask about prices"),
+        },
+      ] : [
+        {
+          title: t("Venir sans abonnement", "Visit without membership"),
+          body: t(
+            "Une entrée ponctuelle permet de venir pour le sauna et le hammam. Demandez à la réception le tarif et les horaires du jour avant de vous déplacer. Les draps de bain sont disponibles au club.",
+            "A single-entry pass lets you visit the sauna and steam room without a membership. Ask reception about the price and the day’s opening hours before travelling. Bath towels are available at the club.",
+          ),
+          href: path("contact") + "?sujet=bien-etre#message",
+          link: t("Demander une entrée spa", "Ask about a spa pass"),
+        },
+        {
+          title: t("Spa inclus pour les membres", "Spa access for members"),
+          body: t(
+            "Full Peak et Off Peak comprennent le sauna, le hammam et les linges, dans les plages d’accès de votre formule. Les soins se règlent séparément.",
+            "Full Peak and Off Peak include sauna, steam room and towels within your membership’s access hours. Treatments are charged separately.",
+          ),
+          href: path("abonnements"),
+          link: t("Comparer les formules", "Compare memberships"),
+        },
+        {
+          title: t("Réserver un soin", "Arrange a treatment"),
+          body: t(
+            "Le club propose notamment le Kobido et le cupping. Pour chacun, consultez la présentation du soin ci-dessous et demandez à la réception le tarif et les disponibilités. Vérifiez aussi les horaires des jours fériés.",
+            "Treatments include Kobido and cupping. See the treatment details below and ask reception for prices and availability. Check public-holiday opening hours before visiting.",
+          ),
+          href: path("contact") + "?sujet=bien-etre#message",
+          link: t("Contacter la réception", "Contact reception"),
+        },
+      ];
+      return (
+        <section className="tips" aria-label={slug === "coaching" ? t("Préparer une séance", "Plan a session") : t("Préparer votre visite au spa", "Plan your spa visit")}>
+          {blocks.map(({ title, body, href, link }) => (
+            <div key={title}>
+              <h2>{title}</h2>
+              <p>{body}</p>
+              <a href={href} className="line">{link}</a>
+            </div>
+          ))}
+        </section>
+      );
+    }
     case "entreprises":
     case "location":
       return (
