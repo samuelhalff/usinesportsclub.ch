@@ -53,6 +53,7 @@ jobs:
           curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:4991/fr/ >/dev/null
           BASE=http://127.0.0.1:4991 SESSION_CHECK=1 node scripts/grid-check.mjs "$RUNNER_TEMP/grid.json"
           BASE=http://127.0.0.1:4991 SESSION_CHECK=1 WEBKIT=1 node scripts/grid-check.mjs "$RUNNER_TEMP/grid-webkit.json"
+          node scripts/planning-spacing.mjs
           node scripts/measure-official.mjs
           node scripts/price-transition.mjs
           BASE=http://127.0.0.1:4991 node scripts/migration-check.mjs
