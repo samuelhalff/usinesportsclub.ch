@@ -2,6 +2,7 @@ import { chromium, webkit } from "playwright";
 import assert from "node:assert/strict";
 import http from "node:http";
 import routes from "../src/i18n/routes.json" with { type: "json" };
+import closures from "../src/lib/closures.json" with { type: "json" };
 import { link } from "./paths.mjs";
 import { readFileSync } from "node:fs";
 const tagFile = process.env.OFFLINE_GOOGLE_TAG;
@@ -243,6 +244,22 @@ for (const engine of [chromium, webkit]) {
         locale,
         "refus, acceptation, événements, retrait OK",
       );
+      // A static export may have been built days ago. Hydration must remove
+      // expired closures and reveal later ones as the Geneva date changes.
+      for (const [at, today, horizon] of [
+        ["2026-12-27T12:00:00Z", "2026-12-27", "2027-02-25"],
+        ["2027-01-04T12:00:00Z", "2027-01-04", "2027-03-05"],
+      ]) {
+        await page.clock.setFixedTime(new Date(at));
+        await page.goto(origin + "/" + locale + "/");
+        const expected = closures.filter(({ from, to }) => to >= today && from <= horizon).map(({ from }) => from);
+        await page.waitForFunction((dates) => {
+          const actual = [...document.querySelectorAll("footer [data-closure-from]")].map((n) => n.getAttribute("data-closure-from"));
+          return JSON.stringify(actual) === JSON.stringify(dates);
+        }, expected);
+      }
+      assert.deepEqual(errors, []);
+      console.log(engine.name(), locale, "fermetures à jour après changement de date");
       await page.close();
     }
   } finally {
