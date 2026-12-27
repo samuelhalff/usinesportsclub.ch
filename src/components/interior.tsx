@@ -82,15 +82,6 @@ function Extra({ slug }: { slug: string }) {
         },
       ] : [
         {
-          title: t("Venir sans abonnement", "Visit without membership"),
-          body: t(
-            "Une entrée ponctuelle permet de venir pour le sauna et le hammam. Demandez à la réception le tarif et les horaires du jour avant de vous déplacer. Les draps de bain sont disponibles au club.",
-            "A single-entry pass lets you visit the sauna and steam room without a membership. Ask reception about the price and the day’s opening hours before travelling. Bath towels are available at the club.",
-          ),
-          href: path("contact") + "?sujet=bien-etre#message",
-          link: t("Demander une entrée spa", "Ask about a spa pass"),
-        },
-        {
           title: t("Spa inclus pour les membres", "Spa access for members"),
           body: t(
             "Full Peak et Off Peak comprennent le sauna, le hammam et les linges, dans les plages d’accès de votre formule. Les soins se règlent séparément.",
@@ -105,8 +96,8 @@ function Extra({ slug }: { slug: string }) {
             "Le club propose notamment le Kobido et le cupping. Pour chacun, consultez la présentation du soin ci-dessous et demandez à la réception le tarif et les disponibilités. Vérifiez aussi les horaires des jours fériés.",
             "Treatments include Kobido and cupping. See the treatment details below and ask reception for prices and availability. Check public-holiday opening hours before visiting.",
           ),
-          href: path("contact") + "?sujet=bien-etre#message",
-          link: t("Contacter la réception", "Contact reception"),
+          href: "#soins",
+          link: t("Choisir un soin", "Choose a treatment"),
         },
       ];
       return (
