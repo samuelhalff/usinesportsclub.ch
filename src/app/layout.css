@@ -349,8 +349,14 @@ main .tips {
 .schedule.excerpt .format {
   font-size: 0.8em;
 }
-.today + .excerpt {
-  padding: var(--lead) 0 0;
+/* Keep the same rhythm before and after hydration, even when the
+   optional next-event card is rendered between the hours and the timetable. */
+.today ~ .schedule.excerpt,
+.today ~ .initialWeek .plainWeek {
+  padding-top: var(--lead);
+}
+.today + [data-next-event] a {
+  margin-bottom: 0;
 }
 main > .fallback + .tips {
   margin-top: var(--section);
@@ -1494,8 +1500,13 @@ main > .actionRow:last-child:has(h2) {
   border-block: 1px solid var(--rule);
   margin-bottom: .75rem;
 }
-.clubAgenda > .excerpt {
+.clubAgenda > .excerpt,
+.clubAgenda > .initialWeek:has(.plainWeek) {
   margin-block: var(--section);
+}
+.clubAgenda > .initialWeek .plainWeek {
+  padding-block: 0;
+  margin-bottom: 0;
 }
 
 .trialInvite {
