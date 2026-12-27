@@ -65,6 +65,7 @@ for (const lang of ["fr", "en"]) {
     contact: link(lang, "contact"),
     trial: link(lang, "essai"),
     planning: link(lang, "planning"),
+    agenda: link(lang, "agenda"),
     courses,
   };
 }
