@@ -251,7 +251,8 @@ for (const engine of [chromium, webkit]) {
         ["2027-01-04T12:00:00Z", "2027-01-04", "2027-03-05"],
       ]) {
         await page.clock.setFixedTime(new Date(at));
-        await page.goto(origin + "/" + locale + "/");
+        await page.goto(origin + link(locale, "abonnements"));
+        await page.locator("footer").waitFor();
         const expected = closures.filter(({ from, to }) => to >= today && from <= horizon).map(({ from }) => from);
         await page.waitForFunction((dates) => {
           const actual = [...document.querySelectorAll("footer [data-closure-from]")].map((n) => n.getAttribute("data-closure-from"));
