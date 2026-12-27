@@ -1,6 +1,6 @@
 import { visitWeeks } from "../src/lib/visit.ts";
 import assert from "node:assert/strict";
-import { closedDays as closed } from "../src/lib/calendar.ts";
+import { closedDays as closed, genevaDate, upcomingClosures } from "../src/lib/calendar.ts";
 for (const locale of ["fr-CH", "en-GB"]) {
   const weeks = visitWeeks(new Date("2026-12-22T23:30:00Z"), closed, locale);
   assert.equal(weeks[0].tomorrowIndex, 3);
@@ -37,3 +37,19 @@ for (const locale of ["fr-CH", "en-GB"]) {
     "· Genève, changements d’heure, fermeture, dimanche et passage à la nouvelle année vérifiés.",
   );
 }
+
+const ranges = [
+  { from: "2026-12-25", to: "2026-12-25" },
+  { from: "2026-12-31", to: "2027-01-03" },
+  { from: "2027-08-01", to: "2027-08-01" },
+];
+assert.equal(genevaDate(new Date("2026-12-31T23:00:00Z")), "2027-01-01");
+assert.equal(genevaDate(new Date("2027-03-28T22:00:00Z")), "2027-03-29");
+assert.deepEqual(upcomingClosures("2026-12-27", false, ranges), [ranges[1]]);
+assert.deepEqual(upcomingClosures("2027-01-03", false, ranges), [ranges[1]]);
+assert.deepEqual(upcomingClosures("2027-01-04", false, ranges), []);
+assert.deepEqual(upcomingClosures("2027-01-04", true, ranges), [ranges[2]]);
+const edge = [{ from: "2027-05-01", to: "2027-05-01" }];
+assert.deepEqual(upcomingClosures("2027-03-02", false, edge), edge);
+assert.deepEqual(upcomingClosures("2027-03-01", false, edge), []);
+console.log("Geneva closure dates: past dates, inclusive end and calendar-day horizon verified.");
