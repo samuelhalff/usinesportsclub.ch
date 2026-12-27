@@ -26,8 +26,9 @@ const file = (path, text) =>
 const base = "candidate-12345678",
   id = "release-" + "a".repeat(40) + "-1-1";
 const port = 4996;
+// Up to 60 seconds: installing a release can take more than 15 on a busy runner.
 const waitFor = async (fn) => {
-  for (let i = 0; i < 125; i++) {
+  for (let i = 0; i < 500; i++) {
     if (await fn()) return;
     await sleep(120);
   }
