@@ -27,6 +27,9 @@ const routes = new Map();
 for (const [lang, site] of Object.entries(catalog)) {
   routes.set("/" + lang + "/", "home");
   routes.set(site.planning, undefined);
+  // The agenda renders the same three-session excerpt as the homepage.
+  // Seed it in the initial response instead of inserting it after hydration.
+  if (site.agenda) routes.set(site.agenda, "home");
   for (const [slug, c] of Object.entries(site.courses))
     routes.set(c.path, slug);
 }
