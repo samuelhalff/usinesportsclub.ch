@@ -90,7 +90,7 @@ try {
       await page.locator(".intro .actions a").evaluateAll(links => links.map(a => a.getAttribute("href"))),
       coaching.map(slug => link(locale, slug)),
     );
-    for (const topic of ["faq", ...coaching, ...Object.keys(routes).filter(x => x.startsWith("cours/"))]) {
+    for (const topic of ["faq", "bien-etre", "coaching", ...coaching, ...Object.keys(routes).filter(x => x.startsWith("cours/"))]) {
       await page.goto(url + "?sujet=" + encodeURIComponent(topic) + "#message");
       await page.locator('#message [data-value="' + topic + '"]').waitFor();
       await form.locator('[name="name"]').fill("Exemple");

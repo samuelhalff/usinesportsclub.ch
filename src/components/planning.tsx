@@ -219,6 +219,10 @@ const drafts: Record<string, string> = {
     "Je souhaite organiser une séance de cupping. Quelles sont les disponibilités et la durée du soin ?",
     "I’d like to book a cupping session. When are you available and how long does a session last?",
   ),
+  coaching: t(
+    "Quels sont les tarifs du coaching, à l’unité et en pack ?\n\nIndividuel ou petit groupe …\nMon objectif …\nMes horaires …",
+    "How much does coaching cost, per session and in packs?\n\nPersonal or small group …\nMy goal …\nAvailability …",
+  ),
   "coaching/petit-groupe": t(
     "Nous souhaitons nous entraîner à plusieurs. Quels créneaux sont encadrés et combien de personnes peuvent participer ?",
     "We’d like to train as a group. When are coached sessions available and how many people can join?",
