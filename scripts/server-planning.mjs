@@ -2,7 +2,7 @@ import { bookingSelection } from "../infra/events.mjs";
 import { link } from "./paths.mjs";
 const lang = process.env.SITE_LANG === "en" ? "en" : "fr";
 import { readFileSync } from "node:fs";
-import { render } from "../infra/planning.mjs";
+import { isPlanningRoute, render } from "../infra/planning.mjs";
 import assert from "node:assert/strict";
 import { chromium, webkit } from "playwright";
 const html = readFileSync(
@@ -226,6 +226,15 @@ try {
 } finally {
   await b.close();
 }
+const agendaPath = link(lang, "agenda");
+assert(isPlanningRoute(agendaPath), "Agenda must use the live initial renderer");
+const agenda = local
+  ? render(readFileSync("out" + agendaPath + "index.html", "utf8"), feed, Date.now(), "home")
+  : await (await fetch(base + agendaPath)).text();
+const agendaSeed = JSON.parse(agenda.match(/<script type="application\/json" id="schedule-seed">([^<]+)<\/script>/)[1]);
+assert(agendaSeed.sessions.length > 0 && agendaSeed.sessions.length <= 3);
+assert(agenda.includes('class="plainWeek"'), "Agenda lacks initial schedule markup");
+
 const home = local
   ? render(
       readFileSync("out/" + lang + "/index.html", "utf8"),
