@@ -240,6 +240,7 @@ export function Foot({ p }: { p?: Page }) {
           </p>
           <a href={tel}>{internationalPhone}</a>
           <a href={write("Contact")}>{club.email}</a>
+          <a href={path("mentions-legales")}>{t("Exploitant : EXIAL SA (CHE-113.949.718)", "Operator: EXIAL SA (CHE-113.949.718)")}</a>
         </div>
         <div>
           <b>{t("Horaires habituels", "Opening hours")}</b>
