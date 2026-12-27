@@ -1,62 +1,9 @@
 {
-  "Usine": {
-    "origin": "https://www.usinesportsclub.ch",
-    "paths": [
-      "/fr/",
-      "/fr/abonnements/",
-      "/fr/planning/",
-      "/fr/cours/",
-      "/fr/cours/force/",
-      "/fr/coaching/",
-      "/fr/bien-etre/",
-      "/fr/equipe/",
-      "/fr/agenda/",
-      "/fr/contact/"
-    ]
-  },
-  "Guide-Assurance": {
-    "origin": "https://guide-assurance.ch",
-    "paths": [
-      "/",
-      "/assurance-maladie/comparateur/",
-      "/simulateur-frontalier/",
-      "/assurance-maladie/subsides/",
-      "/lettre-resiliation/",
-      "/assurance-maladie/barometre-primes/",
-      "/assurance-maladie/caisses-maladie-chiffres/",
-      "/outils/",
-      "/guides/",
-      "/donnees/"
-    ]
-  },
   "Ridger": {
     "origin": "https://ridger.ch",
     "paths": [
-      "/fr/",
-      "/fr/services/",
-      "/fr/services/reporting-consolide/",
       "/fr/services/coordination-family-office/",
-      "/fr/services/surveillance-investissements/",
-      "/fr/services/gouvernance-succession/",
-      "/fr/platform/",
-      "/fr/approche/",
-      "/fr/advisers/",
-      "/fr/contact/"
-    ]
-  },
-  "Switzerland-Residency": {
-    "origin": "https://switzerlandresidency.ch",
-    "paths": [
-      "/fr/",
-      "/fr/eligibility-check/",
-      "/fr/services/",
-      "/fr/how-it-works/",
-      "/fr/cantons/",
-      "/fr/moving-from/",
-      "/fr/guides/",
-      "/fr/for-advisers/",
-      "/fr/about/",
-      "/fr/contact/"
+      "/fr/platform/"
     ]
   }
 }
