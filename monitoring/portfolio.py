@@ -17,7 +17,7 @@ sites.update(
     {
         "episto.ch": dict(ga4_property="546701401", gsc="sc-domain:episto.ch"),
         "usinesportsclub.ch": dict(
-            ga4_property="571502002", gsc="https://www.usinesportsclub.ch/"
+            ga4_property="571502002", gsc="https://www.usinesportsclub.ch/", project=422418
         ),
     }
 )
@@ -195,7 +195,7 @@ def audit(site, c):
         def events():
             data = ph.hogql(
                 c["project"],
-                f"""SELECT event,count() FROM events WHERE timestamp>=toDateTime('{period["startDate"]} 00:00:00','Europe/Zurich') AND timestamp<toDateTime('{end + timedelta(days=1)} 00:00:00','Europe/Zurich') AND event IN ('$pageview','contact_form_start','demande_ouverte','rappel_vu','generate_lead','demande_envoyee','sign_up','purchase') GROUP BY event""",
+                f"""SELECT event,count() FROM events WHERE timestamp>=toDateTime('{period["startDate"]} 00:00:00','Europe/Zurich') AND timestamp<toDateTime('{end + timedelta(days=1)} 00:00:00','Europe/Zurich') AND event IN ('$pageview','contact_form_start','demande_ouverte','rappel_vu','generate_lead','demande_envoyee','sign_up','purchase','enquiry_start','enquiry_error','contact_email','contact_phone','trial_open','visit_open','timetable_open','directions_open','booking_open','membership_open','store_open','app_open','contact_open') GROUP BY event""",
             )
             return dict(data)
 
