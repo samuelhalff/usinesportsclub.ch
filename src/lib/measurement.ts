@@ -14,14 +14,22 @@ const paths = new Map(
 );
 export const allowed = () =>
   production && location.origin === origin && paths.has(location.pathname);
-const choice = "usine-measure-v1";
-export function preference() {
+const legacyChoice = "usine-measure-v1";
+// Accepting Google Analytics alone must never silently enable a new provider.
+export const choice = posthog ? "usine-measure-v2" : legacyChoice;
+function savedPreference(key: string) {
   try {
-    const saved = JSON.parse(localStorage.getItem(choice) || "null");
+    const saved = JSON.parse(localStorage.getItem(key) || "null");
     if (saved && Date.now() < saved.until && typeof saved.yes === "boolean")
       return saved.yes as boolean;
   } catch {}
   return null;
+}
+export function preference() {
+  const saved = savedPreference(choice);
+  if (saved !== null) return saved;
+  // Respect an earlier refusal. An earlier acceptance requires a new choice.
+  return posthog && savedPreference(legacyChoice) === false ? false : null;
 }
 type EventName =
   | "page_view"
@@ -148,10 +156,10 @@ export function enable() {
 }
 export function choose(yes: boolean) {
   try {
-    localStorage.setItem(
-      choice,
-      JSON.stringify({ yes, until: Date.now() + 15552000000 }),
-    );
+    const saved = JSON.stringify({ yes, until: Date.now() + 15552000000 });
+    localStorage.setItem(choice, saved);
+    // A rollback must also respect a refusal made in the newer version.
+    if (!yes && posthog) localStorage.setItem(legacyChoice, saved);
   } catch {}
   if (yes) {
     enable();

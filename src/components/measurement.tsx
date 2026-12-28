@@ -4,6 +4,7 @@ import {
   action,
   allowed,
   choose,
+  choice,
   enable,
   preference,
   record,
@@ -39,7 +40,7 @@ export function Measurement() {
         );
     }
     const onStorage = (e: StorageEvent) => {
-      if (e.key === "usine-measure-v1") location.reload();
+      if (e.key === choice || e.key === "usine-measure-v1") location.reload();
     };
     window.addEventListener("storage", onStorage);
     document.addEventListener("click", click);

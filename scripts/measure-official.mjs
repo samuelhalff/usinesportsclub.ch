@@ -6,6 +6,8 @@ import closures from "../src/lib/closures.json" with { type: "json" };
 import { link } from "./paths.mjs";
 import { readFileSync } from "node:fs";
 const tagFile = process.env.OFFLINE_GOOGLE_TAG;
+const posthogKey = process.env.NEXT_PUBLIC_USINE_POSTHOG_KEY || "";
+const choiceKey = posthogKey ? "usine-measure-v2" : "usine-measure-v1";
 const host = "www.usinesportsclub.ch",
   origin = "https://" + host;
 const base = "http://127.0.0.1:" + Number(process.env.PORT || 4991);
@@ -35,6 +37,8 @@ for (const locale of ["fr", "en"]) {
     assert(profile.body.toString().includes(origin + link(locale, id)));
   }
 }
+const csp = (await get("/fr/")).headers["content-security-policy"] || "";
+assert.equal(csp.includes("https://eu.i.posthog.com"), Boolean(posthogKey), "PostHog CSP must match the official build configuration");
 const sitemap = (await get("/sitemap.xml")).body.toString();
 assert.match((await get("/robots.txt")).body.toString(), /Allow: \/\nSitemap:/);
 assert.equal((await get("/sitemap.xml", "test.invalid")).status, 404);
@@ -89,13 +93,17 @@ for (const engine of [chromium, webkit]) {
         viewport: { width: 390, height: 780 },
       });
       page.setDefaultTimeout(6000);
-      const payloads = [];
+      const payloads = [], phPayloads = [];
       const external = [],
         errors = [];
       page.on("pageerror", (e) => errors.push(e.message));
       await page.route("**/*", async (route) => {
         const u = new URL(route.request().url());
         if (u.origin !== origin) {
+          if (u.origin === "https://eu.i.posthog.com" && u.pathname === "/capture/") {
+            phPayloads.push(JSON.parse(route.request().postData() || "{}"));
+            return route.fulfill({ status: 204, headers: { "access-control-allow-origin": origin } });
+          }
           if (tagFile && u.hostname !== "www.googletagmanager.com") {
             payloads.push(
               decodeURIComponent(
@@ -125,6 +133,21 @@ for (const engine of [chromium, webkit]) {
       const buttons = page.locator(".measureChoice button");
       await buttons.first().waitFor();
       assert.deepEqual(external, []);
+      assert.deepEqual(phPayloads, []);
+      if (posthogKey) {
+        // Honor old refusals, and do not silently upgrade an old acceptance.
+        await page.evaluate(() => localStorage.setItem("usine-measure-v1", JSON.stringify({ yes: false, until: Date.now() + 86400000 })));
+        await page.reload();
+        await page.locator(".measureSettings").waitFor();
+        assert.equal(await buttons.count(), 0);
+        assert.deepEqual(external, []);
+        assert.deepEqual(phPayloads, []);
+        await page.evaluate(() => localStorage.setItem("usine-measure-v1", JSON.stringify({ yes: true, until: Date.now() + 86400000 })));
+        await page.reload();
+        await buttons.first().waitFor();
+        assert.deepEqual(external, []);
+        assert.deepEqual(phPayloads, []);
+      }
       await buttons.first().click();
       await page.reload();
       await page.locator(".measureSettings").waitFor();
@@ -138,9 +161,17 @@ for (const engine of [chromium, webkit]) {
         );
         assert.deepEqual(violations, [], locale);
       }
+      const captureResponse = (event) => page.waitForResponse((response) =>
+        response.url() === "https://eu.i.posthog.com/capture/" &&
+        JSON.parse(response.request().postData() || "{}").event === event);
       await page.locator(".measureSettings").click();
+      const phView = posthogKey ? captureResponse("$pageview") : null;
       await buttons.last().click();
       await page.waitForFunction(() => !!window.dataLayer);
+      if (phView) await phView;
+      const phActions = posthogKey ? Promise.all(
+        ["contact_email", "contact_phone", "booking_open", "trial_open", "store_open", "directions_open"].map(captureResponse)
+      ) : null;
       await page.evaluate(() => {
         window.addEventListener("click", (e) => e.preventDefault());
         for (const href of [
@@ -160,6 +191,17 @@ for (const engine of [chromium, webkit]) {
           a.remove();
         }
       });
+      if (phActions) await phActions;
+      if (posthogKey) {
+        assert.deepEqual(phPayloads.map((p) => p.event).sort(),
+          ["$pageview", "contact_email", "contact_phone", "booking_open", "trial_open", "store_open", "directions_open"].sort());
+        assert(phPayloads.every((p) => p.api_key === posthogKey && p.distinct_id &&
+          p.properties.$process_person_profile === false && p.properties.$geoip_disable === true &&
+          p.properties.site_language === locale && !JSON.stringify(p.properties).includes("PRIVATETEST")));
+        assert.equal(new Set(phPayloads.map((p) => p.distinct_id)).size, 1);
+      } else {
+        assert.deepEqual(phPayloads, []);
+      }
       if (tagFile) {
         await page.waitForTimeout(6000);
         const combined = payloads.join(" ");
@@ -234,11 +276,15 @@ for (const engine of [chromium, webkit]) {
       );
       await page.locator(".measureSettings").waitFor();
       assert.equal(
-        await page.evaluate(() =>
-          localStorage.getItem("usine-measure-v1")?.includes('"yes":false'),
+        await page.evaluate((key) =>
+          localStorage.getItem(key)?.includes('"yes":false'),
+          choiceKey,
         ),
         true,
       );
+      if (posthogKey) {
+        assert.equal(await page.evaluate(() => localStorage.getItem("usine-measure-v1")?.includes('"yes":false')), true);
+      }
       console.log(
         engine.name(),
         locale,
