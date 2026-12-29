@@ -117,6 +117,31 @@ try {
   writeFileSync(join(root, ".deploy", good.id + ".tgz"), original);
   request(good);
   await waitFor(async () => (await check()) === id);
+  const bingProof = (host) =>
+    new Promise((resolve, reject) => {
+      get(
+        {
+          host: "127.0.0.1",
+          port,
+          path: "/BingSiteAuth.xml",
+          headers: { Host: host },
+          agent: false,
+        },
+        (r) => {
+          let body = "";
+          r.setEncoding("utf8");
+          r.on("data", (chunk) => (body += chunk));
+          r.on("end", () => resolve({ status: r.statusCode, contentType: r.headers["content-type"], body }));
+          r.on("error", reject);
+        },
+      ).on("error", reject);
+    });
+  const proof = await bingProof("www.usinesportsclub.ch");
+  assert.equal(proof.status, 200);
+  assert.match(proof.contentType, /xml/i);
+  assert.equal(proof.body, readFileSync(join(pkg, "site", "BingSiteAuth.xml"), "utf8"));
+  assert.match(proof.body, /<user>[a-fA-F0-9]{32}<\/user>/);
+  assert.equal((await bingProof("localhost")).status, 404);
   file(base + "/start-configured.mjs", "process.exit(2)");
   const bad = build(id + "2");
   cpSync(
