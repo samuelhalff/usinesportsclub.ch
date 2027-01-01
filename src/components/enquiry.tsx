@@ -124,7 +124,7 @@ export function Enquiry({
           const { id, campaign, measured } = attempt;
           const setStage = (stage: Stage) => update({ key, stage, ...attempt });
           const lead_type = leadType(topic);
-          if (!same) record("enquiry_submit", "body", { lead_type });
+          if (!same && measured) record("enquiry_submit", "body", { lead_type }, campaign);
           setStage("sending");
           try {
             const result = await fetch("/api/contact", {
@@ -143,10 +143,10 @@ export function Enquiry({
             });
             if (result.status === 204 && draft) delete draft.data.current.notes[topic];
             if (result.status !== 204) {
-              if (measured) record("enquiry_error", "body", { lead_type, error_reason: statusReason(result.status) });
+              if (measured) record("enquiry_error", "body", { lead_type, error_reason: statusReason(result.status) }, campaign);
             } else if (!confirmed.has(id)) {
               confirmed.add(id);
-              if (measured) record("generate_lead", "body", { lead_type });
+              if (measured) record("generate_lead", "body", { lead_type }, campaign);
             }
             setStage(
               result.status === 204
@@ -160,7 +160,7 @@ export function Enquiry({
                       : "error",
             );
           } catch (error) {
-            if (measured) record("enquiry_error", "body", { lead_type, error_reason: failureReason(error) });
+            if (measured) record("enquiry_error", "body", { lead_type, error_reason: failureReason(error) }, campaign);
             setStage("error");
           }
           requestAnimationFrame(() => feedback.current?.focus());

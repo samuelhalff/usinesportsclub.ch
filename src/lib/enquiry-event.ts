@@ -31,12 +31,9 @@ export function nextAttempt(
   now: { campaign: string; measured: boolean },
   newId: () => string,
 ): Attempt {
-  if (!previous) return { id: newId(), ...now };
-  return {
-    id: previous.id,
-    campaign: previous.campaign === now.campaign ? now.campaign : "",
-    measured: previous.measured && now.measured,
-  };
+  if (!previous) return { id: newId(), campaign: now.measured ? now.campaign : "", measured: now.measured };
+  const measured = previous.measured && now.measured && previous.campaign === now.campaign;
+  return { id: previous.id, campaign: measured ? now.campaign : "", measured };
 }
 
 export type ErrorReason =

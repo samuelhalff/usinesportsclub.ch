@@ -208,7 +208,7 @@ function active() {
 }
 export function campaignLabel() {
   const pilot = active() && currentPilot();
-  return pilot ? pilotLabel(pilot) : "";
+  return pilot && active() ? pilotLabel(pilot) : "";
 }
 type EventName =
   | "page_view"
@@ -293,10 +293,14 @@ export function record(
   name: EventName,
   area: "footer" | "menu" | "body" = "body",
   detail: { lead_type?: LeadType; error_reason?: ErrorReason } = {},
+  expectedCampaign?: string,
 ) {
   if (!active()) return;
   const page = location.pathname;
-  const source = campaign(currentPilot());
+  const pilot = currentPilot();
+  // Do not attribute a delayed response to a different campaign, or after withdrawal.
+  if (!active() || (expectedCampaign !== undefined && expectedCampaign !== (pilot ? pilotLabel(pilot) : ""))) return;
+  const source = campaign(pilot);
   const meta = {
     ...source,
     ...detail,

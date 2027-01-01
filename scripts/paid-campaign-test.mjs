@@ -43,15 +43,18 @@ for (const [from, to] of [
 }
 
 // Retry contract: same identifier, never a new campaign, never a late measurement.
-const ids = ["first", "second"], newId = () => ids.shift();
+const ids = ["first", "second", "third"], newId = () => ids.shift();
 const none = { campaign: "", measured: false }, both = { campaign: "A", measured: true };
 const consented = nextAttempt(undefined, both, newId);
 assert.deepEqual(consented, { id: "first", ...both });
 assert.deepEqual(nextAttempt(consented, both, newId), consented);
 assert.deepEqual(nextAttempt(consented, none, newId), { id: "first", ...none });
-assert.deepEqual(nextAttempt(consented, { campaign: "", measured: true }, newId), { id: "first", campaign: "", measured: true });
+assert.deepEqual(nextAttempt(consented, { campaign: "", measured: true }, newId), { id: "first", ...none });
+assert.deepEqual(nextAttempt(consented, { campaign: "B", measured: true }, newId), { id: "first", ...none });
+assert.deepEqual(nextAttempt(consented, { campaign: "A", measured: false }, newId), { id: "first", ...none });
 const refused = nextAttempt(undefined, none, newId);
 assert.deepEqual(nextAttempt(refused, both, newId), { id: "second", ...none }, "Accepted after the first attempt");
+assert.deepEqual(nextAttempt(undefined, { campaign: "A", measured: false }, newId), { id: "third", ...none });
 assert.equal(labelledSummary("Visite", "Origine"), "Visite\n\nOrigine");
 assert.equal(labelledSummary("x".repeat(1500), "Origine").length, 1500);
 assert.equal(pilotLabel(parsePilot(google + "&utm_content=club")), "Origine déclarée par le lien publicitaire : usine_search_jan2027 / google / club");

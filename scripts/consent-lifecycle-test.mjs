@@ -397,5 +397,31 @@ for (const [query, source, medium] of [
   const page = await b.tab().open("/fr/" + paid, { gpc: true });
   assert.deepEqual([page.layer(), page.scripts], [[], 0]);
 }
+// A response or retry after a newer paid arrival must not credit that arrival.
+{
+  const {nextAttempt} = await import("../src/lib/enquiry-event.ts");
+  const b = browser(), tab = b.tab(), p = await tab.open("/fr/contact/" + paid);
+  p.m.choose(true);
+  const first = nextAttempt(undefined, {campaign:p.m.campaignLabel(), measured:p.m.measuring()}, () => "one");
+  mock.timers.tick(1000);
+  await tab.open("/fr/?utm_source=instagram&utm_medium=cpc&utm_campaign=usine_meta_jan2027&utm_content=routine");
+  p.restored();
+  const retry = nextAttempt(first, {campaign:p.m.campaignLabel(), measured:p.m.measuring()}, () => "two");
+  assert.deepEqual(retry, {id:"one", campaign:"", measured:false});
+  const captureCount = b.captures.length;
+  p.m.record("generate_lead", "body", {lead_type:"visit"}, first.campaign);
+  assert.equal(p.events("generate_lead").length, 0);
+  assert.equal(b.captures.length, captureCount);
+}
+// Withdrawal while reading the campaign must not return a campaign to the CRM.
+{
+  const {nextAttempt} = await import("../src/lib/enquiry-event.ts");
+  const b = browser(), tab = b.tab(), p = await tab.open("/fr/contact/" + paid);
+  p.m.choose(true);
+  const read = tab.session.getItem;
+  tab.session.getItem = k => {const v = read(k); if(k === pilotKey) b.local.removeItem(keys[2]); return v;};
+  const send = nextAttempt(undefined, {campaign:p.m.campaignLabel(), measured:p.m.measuring()}, () => "one");
+  assert.deepEqual(send, {id:"one", campaign:"", measured:false});
+}
 mock.timers.reset();
 console.log("Consent lifecycle OK: expiry, sleep, back/forward cache, renewed acceptance, arrivals, exact pilots, fragments, GPC (simulated pages)");
