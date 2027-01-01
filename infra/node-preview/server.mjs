@@ -72,7 +72,10 @@ const server = createServer({ requestTimeout: 15000 }, (req, res) => {
     res.setHeader("Content-Type", "text/plain");
     return res.end("User-agent: *\nDisallow: /\n");
   }
-  if ((path === "/sitemap.xml" || path === "/llms.txt") && publicHost) return serve(req, res, fail);
+  if (
+    publicHost &&
+    ["/sitemap.xml", "/llms.txt", "/BingSiteAuth.xml"].includes(path)
+  ) return serve(req, res, fail);
   const query = req.url.slice(path.length);
   if (!/^\/(?!\/)/.test(path) || path.includes("\\")) return fail();
   const redirect = (url, q = query) => {
