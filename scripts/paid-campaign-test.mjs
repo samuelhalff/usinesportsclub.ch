@@ -49,7 +49,7 @@ const consented = nextAttempt(undefined, both, newId);
 assert.deepEqual(consented, { id: "first", ...both });
 assert.deepEqual(nextAttempt(consented, both, newId), consented);
 assert.deepEqual(nextAttempt(consented, none, newId), { id: "first", ...none });
-assert.deepEqual(nextAttempt(consented, { campaign: "", measured: true }, newId), { id: "first", ...none });
+assert.deepEqual(nextAttempt(consented, { campaign: "", measured: true }, newId), { id: "first", campaign: "", measured: true });
 assert.deepEqual(nextAttempt(consented, { campaign: "B", measured: true }, newId), { id: "first", ...none });
 assert.deepEqual(nextAttempt(consented, { campaign: "A", measured: false }, newId), { id: "first", ...none });
 const refused = nextAttempt(undefined, none, newId);

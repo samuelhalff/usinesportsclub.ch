@@ -32,7 +32,9 @@ export function nextAttempt(
   newId: () => string,
 ): Attempt {
   if (!previous) return { id: newId(), campaign: now.measured ? now.campaign : "", measured: now.measured };
-  const measured = previous.measured && now.measured && previous.campaign === now.campaign;
+  // An expired attribution can still yield an unassigned lead, but a different
+  // active campaign must never receive credit for the previous request.
+  const measured = previous.measured && now.measured && (!now.campaign || previous.campaign === now.campaign);
   return { id: previous.id, campaign: measured ? now.campaign : "", measured };
 }
 
