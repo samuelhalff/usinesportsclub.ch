@@ -21,6 +21,24 @@ export function leadType(topic: string): LeadType {
   return "other";
 }
 
+// A retry keeps the identifier of the first attempt: its answer may have been lost after
+// the request was saved. It keeps the campaign only while that campaign is still valid,
+// and never gains one. Only an enquiry first sent with consent is measured: accepting
+// while it travels must not create a lead that reception sees without its campaign.
+export type Attempt = { id: string; campaign: string; measured: boolean };
+export function nextAttempt(
+  previous: Attempt | undefined,
+  now: { campaign: string; measured: boolean },
+  newId: () => string,
+): Attempt {
+  if (!previous) return { id: newId(), ...now };
+  return {
+    id: previous.id,
+    campaign: previous.campaign === now.campaign ? now.campaign : "",
+    measured: previous.measured && now.measured,
+  };
+}
+
 export type ErrorReason =
   | "conflict"
   | "invalid"

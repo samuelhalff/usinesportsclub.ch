@@ -4,16 +4,18 @@
 
 ## Ordre et budget
 
-1. Google Search : CHF 250 au total sur 7 jours.
-2. Meta ensuite, seulement si les résultats Google et la qualité des demandes le justifient. Décision et budget séparés.
+1. Google Search : CHF 250 au total sur 7 jours à partir du 5 janvier, ou sept jours glissants dès validation. Objectif janvier : « Retrouvez votre rythme », visite du club, sans remise ni essai gratuit non validés.
+2. Tranche Search complémentaire : jusqu’à CHF 150 supplémentaires (solde exact à ajuster si sous-diffusion), conditionnée à la qualité du trafic, au contrôle de la mesure et à la facturation. Cible CHF 400 de dépenses admissibles avant le 2 mars 2027, contrôle au 25 février. Google Ads affiche un avoir conditionnel de CHF 400 pour atteindre CHF 400 de dépenses ; appliquer seulement après crédit effectivement attribué, avec dates et plafond vérifiés. Ne pas dépasser CHF 400 en débours Google pour obtenir cet avoir sans nouvel accord.
+3. Meta : CHF 250 au total sur 7 jours, en parallèle dès accès au portefeuille officiel et validation indépendante du compte, des droits visuels et de l’objectif. Un seul ensemble de prospection locale Instagram, 18+, rayon initial 3 km à valider selon portée, sans ciblage supposé de richesse. Deux angles : reprise (photo plateau, `routine`) et sport/récupération (photo studio, `wellness`, sauna secondaire). FR prioritaire, EN uniquement si routage de destination correct. Objectif trafic optimisé pour vues de destination si possible sans pixel ; sinon ne pas lancer en clics simples par défaut.
+4. Plafond prévisionnel cash CHF 650 (CHF 400 Google + CHF 250 Meta), avant TVA/frais éventuels. Valeur potentielle CHF 1'050 avec l’avoir. Pas de rechargement après avoir épuisé. Aucun compte secondaire, aucun lancement sans validation explicite.
 
-Compte Google Ads : `543-145-6245`, en CHF, profil de facturation organisation EXIAL SA. Liaison GA4 confirmée le 1er janvier 2027, sans personnalisation, accès d’édition ni import automatique des conversions. Le brouillon `322-555-4023` n’est pas utilisé. Ne pas lier l’ancien compte en EUR, ni à ce site ni à GA4. Le lancement demande la facturation active, le contrôle de la mesure décrit plus bas et un accord explicite.
+Compte Google Ads : `543-145-6245`, en CHF, profil de facturation organisation EXIAL SA. Liaison GA4 confirmée le 1er janvier 2027, sans personnalisation, accès d’édition ni import automatique des conversions. Destination Google Ads exacte vérifiée dans le compte : `AW-18669724647` (non installée ; ne pas confondre avec `AW-18669722519`). Le brouillon `322-555-4023` n’est pas utilisé. Ne pas lier l’ancien compte en EUR, ni à ce site ni à GA4. Le lancement demande la facturation active, le contrôle de la mesure décrit plus bas et un accord explicite.
 
 ## Réglages Google Search
 
 | Réglage | Valeur |
 | --- | --- |
-| Budget | CHF 250 au total, 7 jours |
+| Budget | CHF 250 au total sur 7 jours ; deuxième tranche conditionnelle, maximum CHF 400 cash cumulés et crédit séparé |
 | Clic maximal | CHF 2.15, provisoire, à revoir sur les premiers clics réels |
 | Zone | Rayon de 3 km autour du club, option « Présence » seulement (pas « Présence ou intérêt ») |
 | Partenaires du Réseau de Recherche | Désactivés |
@@ -27,7 +29,7 @@ Ne pas passer à une stratégie fondée sur les conversions (Maximiser les conve
 ## Liens
 
 - Google Search : `utm_source=google&utm_medium=cpc&utm_campaign=usine_search_jan2027&utm_content=club`.
-- Meta, si validé : `utm_source=instagram` ou `facebook`, `utm_medium=cpc&utm_campaign=usine_meta_jan2027&utm_content=architecture`.
+- Meta, si validé : `utm_source=instagram&utm_medium=cpc&utm_campaign=usine_meta_jan2027&utm_content=routine` ou `wellness`. Si Facebook est testé distinctement, source `facebook` (pas de source Instagram sur rediffusion Facebook).
 - Utiliser le véritable lien final (www, FR/EN). Les paramètres sont fixes et ne contiennent aucune donnée personnelle. Les valeurs acceptées sont dans `src/lib/paid-campaign.ts`. Une campagne inconnue est ignorée, un contenu inconnu est retiré.
 - Aucun pixel Meta, aucune balise Google Ads. Désactiver le marquage automatique (gclid) dans Google Ads. Le site retire aussi les identifiants de clic de l’adresse avant de démarrer la mesure.
 

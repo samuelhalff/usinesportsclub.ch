@@ -4,15 +4,13 @@ import {
   action,
   allowed,
   choose,
-  choices,
-  enable,
   forgetMeasurement,
   globalPrivacyControl,
-  measuring,
   preference,
   record,
   posthog,
   syncChoice,
+  watchConsent,
 } from "@/lib/measurement";
 import { t } from "@/lib/locale";
 import { path } from "@/lib/club";
@@ -26,14 +24,9 @@ export function Measurement() {
       return;
     }
     setReady(true);
-    const start = () => {
-      const p = preference();
-      setOpen(p === null);
-      if (p) enable();
-      else forgetMeasurement();
-    };
-    if (document.readyState === "complete") start();
-    else window.addEventListener("load", start);
+    const unwatch = watchConsent(() => setOpen(preference() === null));
+    if (document.readyState === "complete") syncChoice();
+    else window.addEventListener("load", syncChoice);
     function click(e: MouseEvent) {
       const a = e.target instanceof Element ? e.target.closest("a") : null;
       if (!a || !a.href || e.defaultPrevented) return;
@@ -48,26 +41,11 @@ export function Measurement() {
               : "body",
         );
     }
-    const sync = () => {
-      syncChoice();
-      setOpen(preference() === null);
-    };
-    const onStorage = (e: StorageEvent) => {
-      // A null key means the whole storage was cleared.
-      if (e.key === null || choices.includes(e.key)) sync();
-    };
-    // A page restored by the Back button missed the storage events.
-    const onShow = (e: PageTransitionEvent) => {
-      if (e.persisted && measuring() && preference() !== true) sync();
-    };
-    window.addEventListener("storage", onStorage);
-    window.addEventListener("pageshow", onShow);
     document.addEventListener("click", click);
     return () => {
-      window.removeEventListener("load", start);
+      unwatch();
+      window.removeEventListener("load", syncChoice);
       document.removeEventListener("click", click);
-      window.removeEventListener("storage", onStorage);
-      window.removeEventListener("pageshow", onShow);
     };
   }, []);
   if (!ready) return null;

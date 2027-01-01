@@ -19,18 +19,35 @@ export function parsePilot(search: string): Pilot | null {
   const content = one("utm_content");
   return { name: name as PilotName, source, content: contents.includes(content) ? content : "" };
 }
+// Paid traffic is attributed through an exact pilot or not at all.
+export const paidMedium = (medium: string) => /^(cpc|ppc|paid.*)$/i.test(medium);
+
+const adIds = /^(gclid|gclsrc|gbraid|wbraid|gad_source|gad_campaignid|_gl|srsltid|dclid|msclkid|fbclid|igshid|ttclid|li_fat_id)$/i;
+// Remove advertising identifiers and raw campaign parameters from an address.
+// Anchors on this site never contain "=". Any fragment that does may carry an
+// identifier: keep only the anchor in front of it, whatever the parameter is called.
+export function withoutAdIds(href: string): string {
+  const url = new URL(href);
+  for (const key of [...url.searchParams.keys()])
+    if (adIds.test(key) || key.toLowerCase().startsWith("utm_")) url.searchParams.delete(key);
+  let fragment = "=";
+  try { fragment = decodeURIComponent(url.hash); } catch {}
+  if (fragment.includes("=")) url.hash = /^#[\w-]+(?=[?&;/#])/.exec(fragment)?.[0] ?? "";
+  return url.href;
+}
+
 // A campaign explains an enquiry for 24 hours after the visitor arrived, never longer.
 const lifetime = 24 * 3600000;
 export type DatedPilot = Pilot & { at: number };
 export const current = (at: unknown, now: number) =>
   typeof at === "number" && at <= now && now - at < lifetime;
-export const samePilot = (a: Pilot, b: Pilot | null) =>
-  a.name === b?.name && a.source === b.source && a.content === b.content;
-export function restorePilot(value: string | null, now: number): DatedPilot | null {
+// A stored campaign belongs to the acceptance it was stored under. Another acceptance,
+// after a withdrawal or an expiry this tab may have missed, must not bring it back.
+export function restorePilot(value: string | null, now: number, grant: string | number): DatedPilot | null {
   if (!value) return null;
   try {
     const data = JSON.parse(value);
-    if (!current(data.at, now)) return null;
+    if (data.grant !== grant || !current(data.at, now)) return null;
     const params = new URLSearchParams({
       utm_campaign: data.name,
       utm_source: data.source,

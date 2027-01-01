@@ -1,6 +1,6 @@
 "use client";
-import { campaignLabel, production, record } from "@/lib/measurement";
-import { failureReason, leadType, statusReason } from "@/lib/enquiry-event";
+import { campaignLabel, measuring, production, record } from "@/lib/measurement";
+import { failureReason, leadType, nextAttempt, statusReason, type Attempt } from "@/lib/enquiry-event";
 import { labelledSummary } from "@/lib/paid-campaign";
 import { Arrow } from "@/components/ui/arrow";
 import { useEffect, useRef, useState } from "react";
@@ -15,7 +15,7 @@ const confirmed = new Set<string>();
 // message with its own topic. No persistence across page navigations.
 type Stage = "idle" | "sending" | "sent" | "conflict" | "invalid" | "error" | "limited";
 function useSubmission() {
-  return useState<{key: string; stage: Stage; id: string; campaign: string}>();
+  return useState<Attempt & { key: string; stage: Stage }>();
 }
 export function useEnquiryDraft() {
   const data = useRef<{ fields: Record<string, string>; notes: Record<string, string> }>({
@@ -116,14 +116,13 @@ export function Enquiry({
         const { name, email, phone, note } = values;
         if (formsEnabled) {
           if (stage === "sending" || stage === "sent") return;
-          const id = same?.id ?? crypto.randomUUID();
-          // Keep the idempotency key and the original attribution only while it is
-          // still valid and consented. Never attribute an old retry to a new campaign.
-          const validCampaign = campaignLabel();
-          const campaign = same
-            ? same.campaign === validCampaign ? validCampaign : ""
-            : validCampaign;
-          const setStage = (stage: Stage) => update({ key, stage, id, campaign });
+          const attempt = nextAttempt(
+            same,
+            { campaign: campaignLabel(), measured: measuring() },
+            () => crypto.randomUUID(),
+          );
+          const { id, campaign, measured } = attempt;
+          const setStage = (stage: Stage) => update({ key, stage, ...attempt });
           const lead_type = leadType(topic);
           if (!same) record("enquiry_submit", "body", { lead_type });
           setStage("sending");
@@ -143,11 +142,11 @@ export function Enquiry({
               signal: AbortSignal.timeout(28000),
             });
             if (result.status === 204 && draft) delete draft.data.current.notes[topic];
-            if (result.status !== 204)
-              record("enquiry_error", "body", { lead_type, error_reason: statusReason(result.status) });
-            else if (!confirmed.has(id)) {
+            if (result.status !== 204) {
+              if (measured) record("enquiry_error", "body", { lead_type, error_reason: statusReason(result.status) });
+            } else if (!confirmed.has(id)) {
               confirmed.add(id);
-              record("generate_lead", "body", { lead_type });
+              if (measured) record("generate_lead", "body", { lead_type });
             }
             setStage(
               result.status === 204
@@ -161,7 +160,7 @@ export function Enquiry({
                       : "error",
             );
           } catch (error) {
-            record("enquiry_error", "body", { lead_type, error_reason: failureReason(error) });
+            if (measured) record("enquiry_error", "body", { lead_type, error_reason: failureReason(error) });
             setStage("error");
           }
           requestAnimationFrame(() => feedback.current?.focus());
@@ -399,8 +398,8 @@ export function Enquiry({
           {stage === "conflict" && (
             <p>
               {t(
-                "Votre modification n’a pas été envoyée. Pour vérifier votre demande avec la réception, appelez le ",
-                "Your changes were not sent. To check your request with reception, call ",
+                "Une première version de votre demande semble déjà avoir été reçue. Les éventuelles modifications n’ont pas été transmises. Pour vérifier, appelez le ",
+                "An earlier version of your request appears to have been received. Any changes were not sent. To check, call ",
               )}
               <a href={tel}>{club.phone}</a>.
             </p>

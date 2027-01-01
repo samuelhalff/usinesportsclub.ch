@@ -1,12 +1,18 @@
 // Run against an isolated official export with NEXT_PUBLIC_SITE_LEADS=1.
 // Every request is answered here. No CRM, analytics, advertising or production call.
 // Set NEXT_PUBLIC_USINE_POSTHOG_KEY to the value used for the build, if any.
+// Set OFFLINE_GOOGLE_TAG to a local copy of the real Google script to check its own
+// requests too. They are read and answered here: none leaves the machine.
 import { link } from "./paths.mjs";
+import { readFileSync } from "node:fs";
 import { chromium, webkit } from "playwright";
 import { resolve, sep } from "node:path";
 import assert from "node:assert/strict";
 const root = resolve(process.argv[2] ?? "out");
 const key = process.env.NEXT_PUBLIC_USINE_POSTHOG_KEY || "";
+const tagFile = process.env.OFFLINE_GOOGLE_TAG;
+const realTag = tagFile ? readFileSync(tagFile, "utf8") : "";
+if (tagFile) assert(realTag.includes("G-GNP2DRDTMS"), "OFFLINE_GOOGLE_TAG is not this site's Google script");
 const origin = "https://www.usinesportsclub.ch";
 const google = "https://www.google.com/";
 const choices = ["usine-measure-v1", "usine-measure-v2", "usine-measure-v3"];
@@ -25,13 +31,14 @@ async function until(check, message) {
   assert.fail(message);
 }
 // A context stands for one visitor. Its tabs share storage and recorded requests.
-async function visitor(browser) {
+async function visitor(browser, script = "") {
   const context = await browser.newContext({
     viewport: { width: 390, height: 780 },
     serviceWorkers: "block",
   });
   context.setDefaultTimeout(6000);
-  const seen = { posthog: [], google: [], contact: [], replies: [], unexpected: [], errors: [] };
+  // hold: a promise that delays the answer to an enquiry. hits: requests of the real tag.
+  const seen = { posthog: [], google: [], hits: [], contact: [], replies: [], hold: null, unexpected: [], errors: [] };
   context.on("page", (page) => page.on("pageerror", (e) => seen.errors.push(e.message)));
   await context.route("**/*", async (route) => {
     const request = route.request(), url = new URL(request.url());
@@ -41,7 +48,12 @@ async function visitor(browser) {
     }
     if (url.origin === "https://www.googletagmanager.com") {
       seen.google.push(url.href);
-      return route.fulfill({ contentType: "application/javascript", body: "" });
+      return route.fulfill({ contentType: "application/javascript", body: script });
+    }
+    // Any other Google host, advertising included, ends up in "unexpected".
+    if (script && /(^|\.)(google-analytics\.com|analytics\.google\.com)$/.test(url.hostname)) {
+      seen.hits.push(decodeURIComponent(url.search + "\n" + (request.postData() || "")));
+      return route.fulfill({ status: 204 });
     }
     if (url.origin !== origin) {
       seen.unexpected.push(url.href);
@@ -49,6 +61,7 @@ async function visitor(browser) {
     }
     if (url.pathname === "/api/contact") {
       seen.contact.push(request.postDataJSON());
+      await seen.hold;
       return route.fulfill({ status: seen.replies.shift() ?? 204 });
     }
     if (url.pathname === "/planning.json")
@@ -239,7 +252,8 @@ for (const engine of [chromium, webkit]) {
       }
 
       // A choice made in another tab must reach this one without losing a half-written enquiry.
-      {
+      // Cover both an acknowledged retry and a conflict after an ambiguous response.
+      for (const retryStatus of [204, 409]) {
         const visit = await visitor(browser), { context, seen } = visit;
         const writing = await context.newPage();
         await writing.goto(contact + paid, { referer: google });
@@ -261,7 +275,7 @@ for (const engine of [chromium, webkit]) {
         await until(async () => (await banner(writing).count()) === 0, "The banner stayed open");
         await kept();
         assert.equal((await named(writing, "campaign_landing")).length, 1);
-        seen.replies.push(503, 204);
+        seen.replies.push(503, retryStatus);
         await submit.click();
         await form.getByText(/Envoi non confirmé|Delivery unconfirmed/).waitFor();
         assert(seen.contact[0].summary.endsWith(label));
@@ -274,7 +288,10 @@ for (const engine of [chromium, webkit]) {
         await cleaned(writing, context, false);
         const counts = [(await events(writing)).length, seen.posthog.length, seen.google.length];
         await submit.click();
-        await sent(form);
+        if (retryStatus === 409) {
+          await form.getByText(/Une première version de votre demande semble déjà avoir été reçue|An earlier version of your request appears to have been received/).waitFor();
+          assert.equal((await named(writing, "generate_lead")).length, 0);
+        } else await sent(form);
         assert.equal(seen.contact.length, 2);
         assert.equal(seen.contact[1].id, seen.contact[0].id);
         assert.doesNotMatch(seen.contact[1].summary, /Origine déclarée|usine_search/);
@@ -495,6 +512,193 @@ for (const engine of [chromium, webkit]) {
         await answer(page, true);
         await measured(page);
         await done(visit);
+      }
+
+      // Consent ends in an open page: by its own timer, then after a sleep that froze timers.
+      for (const wake of ["timer", "sleep"]) {
+        const visit = await visitor(browser), { context, seen } = visit;
+        const page = await context.newPage();
+        await page.goto(contact);
+        await banner(page).first().waitFor();
+        const timerMs = 8000;
+        await page.evaluate(([name, ms]) => localStorage.setItem(name, JSON.stringify({ yes: true, until: Date.now() + ms })),
+          [choices[2], wake === "timer" ? timerMs : 86400000]);
+        await page.goto(contact + paid, { referer: google });
+        await measured(page);
+        const form = await fill(page);
+        await context.addCookies([{ name: "_ga", value: "TEST", domain: ".www.usinesportsclub.ch", path: "/", secure: true }]);
+        if (wake === "sleep") {
+          const off = await page.evaluate(() => {
+            const realNow = Date.now.bind(Date);
+            Date.now = () => realNow() + 86400001;
+            return window["ga-disable-G-GNP2DRDTMS"];
+          });
+          assert.equal(off, true, "Google enabled after expiry, before any wake-up event");
+          await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+        }
+        // Allow the full consent timer plus the usual UI wait, even on fast machines.
+        await banner(page).nth(1).waitFor({ timeout: (wake === "timer" ? timerMs : 0) + 6000 });
+        assert.equal(await banner(page).count(), 2, "The expired choice was not asked again");
+        await halted(page);
+        await cleaned(page, context, false);
+        const counts = [(await events(page)).length, seen.posthog.length];
+        // Accepted again on this page: still silent, and the enquiry carries no campaign.
+        await answer(page, true);
+        await form.locator("button[type=submit]").click();
+        await sent(form);
+        assert.doesNotMatch(seen.contact[0].summary, /Origine déclarée|usine_search/);
+        assert.deepEqual([(await events(page)).length, seen.posthog.length], counts, wake);
+        await done(visit);
+      }
+
+      // Withdrawn and accepted again while this page sat in the back/forward cache.
+      // Automated browsers disable that cache: replay the event it sends on return.
+      {
+        const visit = await visitor(browser), { context, seen } = visit;
+        const page = await context.newPage();
+        await page.goto(contact + paid, { referer: google });
+        await banner(page).first().waitFor();
+        await answer(page, true);
+        await measured(page);
+        const form = await fill(page);
+        const count = (await events(page)).length;
+        const off = await page.evaluate((names) => {
+          const now = Date.now(), lifetime = 15552000000;
+          for (const name of names) localStorage.setItem(name, JSON.stringify({ yes: false, until: now + lifetime }));
+          localStorage.setItem("usine-measure-v3", JSON.stringify({ yes: true, until: now + lifetime + 5 }));
+          const before = window["ga-disable-G-GNP2DRDTMS"];
+          window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+          return before;
+        }, choices);
+        assert.equal(off, true, "The old page reuses the new acceptance");
+        await cleaned(page, context, false);
+        await form.locator("button[type=submit]").click();
+        await sent(form);
+        assert.doesNotMatch(seen.contact[0].summary, /Origine déclarée|usine_search/);
+        assert.equal((await events(page)).length, count);
+        // The next page measures again, without the earlier campaign.
+        await page.reload();
+        await measured(page);
+        assert.equal((await named(page, "page_view"))[0][1].campaign_name, undefined);
+        await done(visit);
+      }
+
+      // Accepted while the enquiry is on its way: reception sees no campaign, so no lead either.
+      {
+        const visit = await visitor(browser), { context, seen } = visit;
+        const page = await context.newPage();
+        await page.goto(contact + paid, { referer: google });
+        await banner(page).first().waitFor();
+        const form = await fill(page), submit = form.locator("button[type=submit]");
+        const pause = () => { let go; seen.hold = new Promise((ok) => { go = ok; }); return go; };
+        seen.replies.push(503, 204);
+        const go = pause();
+        await submit.click();
+        await until(() => seen.contact.length === 1, "No enquiry");
+        await answer(page, true);
+        await measured(page);
+        go();
+        await form.getByText(/Envoi non confirmé|Delivery unconfirmed/).waitFor();
+        await submit.click();
+        await sent(form);
+        assert.equal(seen.contact.length, 2);
+        assert.deepEqual(seen.contact[0], seen.contact[1]);
+        assert.doesNotMatch(seen.contact[0].summary, /Origine déclarée|usine_search/);
+        for (const name of ["enquiry_submit", "enquiry_error", "generate_lead"])
+          assert.equal((await named(page, name)).length, 0, name);
+        assert(!seen.posthog.some((p) => ["enquiry_error", "generate_lead"].includes(p.event)));
+        await done(visit);
+      }
+
+      // The same ad opened twice is two landings. Reloading is not one. Anchors survive.
+      {
+        const visit = await visitor(browser), { context } = visit;
+        const page = await context.newPage();
+        await page.goto(contact);
+        await banner(page).first().waitFor();
+        await answer(page, true);
+        await measured(page);
+        const landings = async () => (await named(page, "campaign_landing")).length;
+        for (const fragment of ["#contact&gclid=CLICKTEST", "#gclid=CLICKTEST", ""]) {
+          await page.goto(contact + paid + fragment, { referer: google });
+          await measured(page);
+          assert.equal(await landings(), 1, "Real arrival " + fragment);
+          assert.equal(new URL(page.url()).hash, fragment.startsWith("#contact") ? "#contact" : "");
+          assert.doesNotMatch(page.url(), /CLICKTEST|utm_/);
+          await page.reload();
+          await measured(page);
+          assert.equal(await landings(), 0, "Reload counted");
+          assert.equal((await named(page, "page_view"))[0][1].campaign_name, "usine_search_jan2027");
+        }
+        // A paid link that is not exactly a published pilot stays out of the figures.
+        await page.goto(contact + "?utm_source=google&utm_medium=cpc&utm_campaign=usine_search_jan2028", { referer: google });
+        await measured(page);
+        const [[, view]] = await named(page, "page_view");
+        assert.deepEqual([view.campaign_source, view.campaign_name, await landings()], [undefined, undefined, 0]);
+        await done(visit);
+      }
+
+      // The real Google script: what it sends by itself, and its silence without consent.
+      if (realTag) {
+        const batch = (page) => page.waitForTimeout(6000);
+        {
+          const visit = await visitor(browser, realTag), { context, seen } = visit;
+          const page = await context.newPage();
+          await page.goto(contact + paid + "#gclid=CLICKTEST", { referer: google });
+          await banner(page).first().waitFor();
+          assert.deepEqual([seen.google, seen.hits], [[], []]);
+          await answer(page, true);
+          const form = await fill(page);
+          await form.locator("button[type=submit]").click();
+          await sent(form);
+          await batch(page);
+          const all = seen.hits.join("\n");
+          assert.equal((all.match(/\ben=page_view\b/g) || []).length, 1);
+          assert.equal((all.match(/\ben=campaign_landing\b/g) || []).length, 1);
+          assert.equal((all.match(/\ben=generate_lead\b/g) || []).length, 1);
+          for (const field of [/\bcs=google\b/, /\bcm=cpc\b/, /\bcn=usine_search_jan2027\b/, /\bcc=club\b/, /\bgcs=G101\b/])
+            assert.match(all, field);
+          assert.doesNotMatch(all, secrets);
+
+          // Consent ends while the page stays open. Leaving the page is what makes
+          // Google send its own engagement event: nothing may go out any more.
+          const before = seen.hits.length;
+          await page.evaluate(() => {
+            const realNow = Date.now.bind(Date);
+            Date.now = () => realNow() + 15552000001;
+            scrollTo(0, document.body.scrollHeight);
+            Object.defineProperty(document, "visibilityState", { configurable: true, get: () => "hidden" });
+            document.dispatchEvent(new Event("visibilitychange"));
+            window.dispatchEvent(new PageTransitionEvent("pagehide", { persisted: true }));
+          });
+          await batch(page);
+          await page.evaluate(() => {
+            delete document.visibilityState;
+            document.dispatchEvent(new Event("visibilitychange"));
+          });
+          await halted(page);
+          await batch(page);
+          assert.equal(seen.hits.length, before, "Google request after expiry");
+          await cleaned(page, context, false);
+          await done(visit);
+        }
+        {
+          const visit = await visitor(browser, realTag), { context, seen } = visit;
+          const page = await context.newPage();
+          await page.goto(contact + paid, { referer: google });
+          await banner(page).first().waitFor();
+          await answer(page, false);
+          const form = await fill(page);
+          await form.locator("button[type=submit]").click();
+          await sent(form);
+          await batch(page);
+          silent(seen);
+          assert.deepEqual(seen.hits, [], "Google request after a refusal");
+          assert.doesNotMatch(seen.contact[0].summary, /Origine déclarée|usine_search/);
+          await cleaned(page, context);
+          await done(visit);
+        }
+        console.log(engine.name(), locale, "· vrai script Google : campagne, demande simulée, expiration, refus OK");
       }
 
       // Global Privacy Control overrides an acceptance and removes what it left.

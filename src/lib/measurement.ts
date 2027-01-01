@@ -1,7 +1,7 @@
 import routes from "@/i18n/routes.json";
 import { continueSession } from "@/lib/anonymous-session";
 import type { ErrorReason, LeadType } from "@/lib/enquiry-event";
-import { current, parsePilot, pilotLabel, restorePilot, samePilot, type DatedPilot } from "@/lib/paid-campaign";
+import { current, paidMedium, parsePilot, pilotLabel, restorePilot, withoutAdIds, type DatedPilot } from "@/lib/paid-campaign";
 export const production = process.env.NEXT_PUBLIC_SITE_MODE === "official";
 export const ga = "G-GNP2DRDTMS";
 export const posthog = process.env.NEXT_PUBLIC_USINE_POSTHOG_KEY || "";
@@ -27,20 +27,53 @@ export const choices = [choice, ...earlierChoices];
 function savedPreference(key: string) {
   try {
     const saved = JSON.parse(localStorage.getItem(key) || "null");
-    if (saved && Date.now() < saved.until && typeof saved.yes === "boolean")
-      return { yes: saved.yes as boolean, until: Number(saved.until) };
+    if (saved && Number.isFinite(saved.until) && Date.now() < saved.until && typeof saved.yes === "boolean")
+      return {
+        yes: saved.yes as boolean,
+        until: Number(saved.until),
+        // Existing v3 choices used their expiry as the grant identifier.
+        id: typeof saved.grant === "string" && saved.grant ? saved.grant : Number(saved.until),
+      };
   } catch {}
   return null;
 }
-export function preference() {
+function decision() {
   const saved = savedPreference(choice);
   // Respect an earlier refusal, including one made in an older version restored
   // by a rollback after v3 was accepted. An earlier acceptance requires a new choice.
   for (const key of earlierChoices) {
     const earlier = savedPreference(key);
-    if (earlier?.yes === false && (!saved || earlier.until > saved.until)) return false;
+    if (earlier?.yes === false && (!saved || earlier.until > saved.until)) return earlier;
   }
-  return saved ? saved.yes : null;
+  return saved;
+}
+export function preference() {
+  return decision()?.yes ?? null;
+}
+const choiceLifetime = 15552000000;
+function acceptance() {
+  const saved = decision();
+  return saved?.yes && !globalPrivacyControl() ? saved : null;
+}
+// A refusal stays recorded in the earlier versions even after a new acceptance.
+const refusedAt = () =>
+  Math.max(0, ...earlierChoices.map((key) => {
+    const earlier = savedPreference(key);
+    return earlier?.yes === false ? earlier.until - choiceLifetime : 0;
+  }));
+// The acceptance this page measures under. A page left open, asleep or in the
+// back/forward cache may miss a withdrawal followed by another acceptance: that
+// new acceptance never covers what this page already holds.
+let grant: string | number = 0;
+const granted = () => grant !== 0 && acceptance()?.id === grant;
+let consentTimer: ReturnType<typeof setTimeout> | undefined;
+function watchConsentEnd(until: number) {
+  clearTimeout(consentTimer);
+  // Browsers fire at once any timer longer than 2^31 - 1 ms, about 25 days.
+  consentTimer = setTimeout(
+    () => (granted() ? watchConsentEnd(until) : syncChoice()),
+    Math.min(2147483647, Math.max(1, until - Date.now())),
+  );
 }
 const pilotKey = "usine-paid-campaign-v1";
 const sessionKey = "usine-session";
@@ -48,20 +81,24 @@ let pilot: DatedPilot | null = null;
 let pilotTimer: ReturnType<typeof setTimeout> | undefined;
 const campaignLifetime = 24 * 3600000;
 const emptyCampaign = { campaign_source: "", campaign_medium: "", campaign_name: "", campaign_content: "" };
-// The page may stay open longer than the campaign may be used. Clear explicit
-// tag defaults too, without claiming to override Google's native session attribution.
+// Another visit in this tab may have replaced or ended the campaign while this
+// document was cached. Reconcile before use, including when an old timer wakes.
 function currentPilot() {
-  if (pilot && !current(pilot.at, Date.now())) {
-    pilot = null;
-    clearTimeout(pilotTimer);
-    pilotTimer = undefined;
-    try {
+  let next: DatedPilot | null = null;
+  try {
+    const stored = sessionStorage.getItem(pilotKey);
+    next = restorePilot(stored, Date.now(), grant);
+    if (!next && stored && JSON.parse(stored)?.grant === grant)
       sessionStorage.removeItem(pilotKey);
-    } catch {}
-    if (enabled) {
-      tag("set", emptyCampaign);
-      tag("config", ga, { ...emptyCampaign, send_page_view: false });
-    }
+  } catch {}
+  if (pilot?.at !== next?.at || pilot?.name !== next?.name ||
+      pilot?.source !== next?.source || pilot?.content !== next?.content) {
+    pilot = next;
+    watchPilotExpiry();
+    // Explicitly clear any fields missing from the replacement campaign.
+    const defaults = { ...emptyCampaign, ...campaign(pilot) };
+    tag("set", defaults);
+    tag("config", ga, { ...defaults, send_page_view: false });
   }
   return pilot;
 }
@@ -69,12 +106,16 @@ function watchPilotExpiry() {
   clearTimeout(pilotTimer);
   if (!pilot) return;
   pilotTimer = setTimeout(() => {
-    if (currentPilot()) watchPilotExpiry();
+    if (active() && currentPilot()) watchPilotExpiry();
   }, Math.max(1, pilot.at + campaignLifetime - Date.now()));
 }
 let session = "";
-// Remove everything measurement may have left on this device, except the choice itself.
-export function forgetMeasurement() {
+// A restored page shares tab storage with newer pages and cookies with other tabs.
+// When a new grant exists, only remove records belonging to the outgoing grant.
+export function forgetMeasurement(keepNewer = false) {
+  const previous = grant;
+  grant = 0;
+  clearTimeout(consentTimer);
   pilot = null;
   clearTimeout(pilotTimer);
   pilotTimer = undefined;
@@ -82,8 +123,10 @@ export function forgetMeasurement() {
   originalCampaign = {};
   for (const key of [pilotKey, sessionKey])
     try {
-      sessionStorage.removeItem(key);
+      if (!keepNewer || (previous && JSON.parse(sessionStorage.getItem(key) || "null")?.grant === previous))
+        sessionStorage.removeItem(key);
     } catch {}
+  if (keepNewer) return;
   for (const key of ["_ga", "_ga_" + ga.slice(2)])
     for (const domain of ["", "; Domain=www.usinesportsclub.ch"])
       document.cookie =
@@ -92,9 +135,15 @@ export function forgetMeasurement() {
 function sessionId() {
   let saved = session;
   try {
-    saved = sessionStorage.getItem(sessionKey) || session;
+    saved = sessionStorage.getItem(sessionKey) || "";
   } catch {}
-  const current = continueSession(saved, Date.now());
+  // Never link what was measured under two different acceptances.
+  try {
+    if (JSON.parse(saved).grant !== grant) saved = "";
+  } catch {
+    saved = "";
+  }
+  const current = { ...continueSession(saved, Date.now()), grant };
   session = JSON.stringify(current);
   try {
     sessionStorage.setItem(sessionKey, session);
@@ -102,46 +151,61 @@ function sessionId() {
   return current.id;
 }
 // A reload keeps the original external referrer although the visit continues.
-function continuing() {
+let restoredDocument = false;
+function replayed() {
   const [entry] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
-  if (entry?.type === "reload" || entry?.type === "back_forward") return true;
-  if (!document.referrer) return true;
+  return restoredDocument || entry?.type === "reload" || entry?.type === "back_forward";
+}
+function internal() {
   try {
     return [origin, "https://app.usinesportsclub.ch"].includes(new URL(document.referrer).origin);
   } catch {
     return false;
   }
 }
+// The address is a real arrival only when the visitor just opened it. Its date is
+// unknown after a reload or the Back button. A refusal also ends the campaign it
+// follows, even when a language link carried the address to another page.
+function arrival(now: number) {
+  const landed = parsePilot(location.search);
+  const at = Math.floor(performance.timeOrigin);
+  const refused = refusedAt();
+  if (!landed || replayed() || !current(at, now)) return null;
+  if (refused && (at <= refused || internal())) return null;
+  return { ...landed, at };
+}
 function attribute() {
-  const url = new URL(location.href);
-  const landed = parsePilot(url.search);
-  const tagged = [...url.searchParams.keys()].some((key) => key.toLowerCase().startsWith("utm_"));
+  const recognised = Boolean(parsePilot(location.search));
+  const tagged = [...new URLSearchParams(location.search).keys()].some((key) => key.toLowerCase().startsWith("utm_"));
   const now = Date.now();
-  const arrived = Math.floor(performance.timeOrigin);
+  let landed = arrival(now);
   let saved: DatedPilot | null = null;
-  try { saved = restorePilot(sessionStorage.getItem(pilotKey), now); } catch {}
-  pilot = landed
-    ? current(arrived, now) ? { ...landed, at: arrived } : null
-    : !tagged && continuing() ? saved : null;
+  try { saved = restorePilot(sessionStorage.getItem(pilotKey), now, grant); } catch {}
+  // An older document must not replace a more recent, measured campaign.
+  if (landed && saved && saved.at > landed.at) landed = null;
+  const continuing = replayed() || !document.referrer || internal();
+  const newer = saved && saved.at > Math.floor(performance.timeOrigin);
+  const selected = restoredDocument || newer ? saved : landed ?? (!tagged && continuing ? saved : null);
   // Remove advertising identifiers and raw campaign parameters before Analytics boots.
   // If the history operation fails, neither analytics provider may start on this page.
-  const adIds = /^(gclid|gclsrc|gbraid|wbraid|gad_source|gad_campaignid|_gl|srsltid|dclid|msclkid|fbclid|igshid|ttclid|li_fat_id)$/i;
-  const sensitive = (key: string) => adIds.test(key) || key.toLowerCase().startsWith("utm_");
-  const remove = [...url.searchParams.keys()].filter(sensitive);
-  for (const key of remove) url.searchParams.delete(key);
-  if (remove.length) {
-    try { history.replaceState(history.state, "", url); }
+  const clean = withoutAdIds(location.href);
+  if (clean !== location.href) {
+    try { history.replaceState(history.state, "", clean); }
     catch { return null; }
-    if ([...new URL(location.href).searchParams.keys()].some(sensitive)) return null;
+    if (withoutAdIds(location.href) !== location.href) return null;
   }
+  if (!granted()) return null;
+  pilot = selected;
   try {
-    if (pilot) sessionStorage.setItem(pilotKey, JSON.stringify(pilot));
+    if (pilot) sessionStorage.setItem(pilotKey, JSON.stringify({ ...pilot, grant }));
     else sessionStorage.removeItem(pilotKey);
   } catch {}
-  return { recognised: Boolean(landed), landed: Boolean(pilot && landed && !samePilot(landed, saved)) };
+  return { recognised, landed: Boolean(landed) };
 }
-const active = () =>
-  enabled && allowed() && preference() === true && !globalPrivacyControl();
+function active() {
+  if (enabled && !granted()) stop();
+  return enabled && allowed();
+}
 export function campaignLabel() {
   const pilot = active() && currentPilot();
   return pilot ? pilotLabel(pilot) : "";
@@ -165,7 +229,7 @@ type EventName =
   | "app_open"
   | "contact_open";
 let enabled = false;
-export const measuring = () => enabled;
+export const measuring = () => active();
 function tag(..._args: unknown[]) {
   const w = window as Window & { dataLayer?: unknown[] };
   (w.dataLayer ??= []).push(arguments);
@@ -177,8 +241,7 @@ type Campaign = {
   campaign_content?: string;
 };
 let originalCampaign: Campaign = {};
-function campaign(): Campaign {
-  const pilot = currentPilot();
+function campaign(pilot: DatedPilot | null): Campaign {
   if (pilot) return {
     campaign_source: pilot.source,
     campaign_medium: "cpc",
@@ -191,15 +254,17 @@ function readCampaign(): Campaign {
   const query = new URLSearchParams(location.search);
   const source = query.get("utm_source")?.toLowerCase() || "";
   const medium = query.get("utm_medium")?.toLowerCase() || "";
+  // An unknown or altered paid link must not enter the pilot's google / cpc figures.
+  if (paidMedium(medium)) return {};
   if (
-    !/^(google|bing|chatgpt|chatgpt.com|claude|perplexity|gemini|instagram|facebook|whatsapp|newsletter|qr|club)$/.test(
+    !/^(google|bing|chatgpt|chatgpt\.com|claude|perplexity|gemini|instagram|facebook|whatsapp|newsletter|qr|club)$/.test(
       source,
     )
   )
     return {};
   return {
     campaign_source: source,
-    campaign_medium: /^(social|organic|cpc|email|referral|qr|print)$/.test(
+    campaign_medium: /^(social|organic|email|referral|qr|print)$/.test(
       medium,
     )
       ? medium
@@ -231,7 +296,7 @@ export function record(
 ) {
   if (!active()) return;
   const page = location.pathname;
-  const source = campaign();
+  const source = campaign(currentPilot());
   const meta = {
     ...source,
     ...detail,
@@ -275,22 +340,35 @@ export function record(
   }
 }
 export function enable() {
-  if (enabled || stopped || !allowed() || globalPrivacyControl() || preference() !== true)
+  if (enabled || !allowed()) return;
+  const accepted = acceptance();
+  if (!accepted) {
+    stop();
     return;
-  const arrival = readCampaign();
+  }
+  if (stopped) return;
+  grant = accepted.id;
+  const declared = readCampaign();
   const attribution = attribute();
-  if (!attribution) {
+  if (!attribution || !granted()) {
     stopped = true;
-    forgetMeasurement();
+    stop();
     return;
   }
   enabled = true;
+  // Google reads this switch before every request. A getter closes it at the very
+  // moment consent ends, even if timers sleep and no event has reached the page.
+  Object.defineProperty(window, "ga-disable-" + ga, {
+    configurable: true,
+    get: () => !enabled || !granted(),
+  });
   // A recognised pilot must not fall back to its own undated source once it expires.
-  originalCampaign = pilot || attribution.recognised ? {} : arrival;
+  originalCampaign = pilot || attribution.recognised ? {} : declared;
   watchPilotExpiry();
+  watchConsentEnd(accepted.until);
   const config = {
     // page_location carries no utm_ parameter: name the campaign for the tag's own events too.
-    ...campaign(),
+    ...campaign(pilot),
     send_page_view: false,
     allow_google_signals: false,
     allow_ad_personalization_signals: false,
@@ -318,7 +396,7 @@ export function enable() {
   script.async = true;
   script.referrerPolicy = "no-referrer";
   script.src = "https://www.googletagmanager.com/gtag/js?id=" + ga;
-  document.head.append(script);
+  if (active()) document.head.append(script);
 }
 // Stop before cleaning: a running Google tag could write its cookies again.
 // Once stopped, this page stays silent: the Google tag is already loaded and cannot be
@@ -327,21 +405,66 @@ let stopped = false;
 function stop() {
   const running = enabled;
   enabled = false;
-  if (running) {
-    stopped = true;
-    Reflect.set(window, "ga-disable-" + ga, true);
-  }
-  forgetMeasurement();
+  if (running) stopped = true;
+  forgetMeasurement(Boolean(acceptance()));
+  changed();
   return running;
 }
-// The choice changed in another tab, or while this page was in the back/forward cache.
-// Never reload here: the visitor may be writing an enquiry in this tab.
+let changed = () => {};
+// The choice ended or changed in another tab, or while this page was asleep or in the
+// back/forward cache. Never reload here: the visitor may be writing an enquiry.
 export function syncChoice() {
-  if (preference() === true) enable();
-  else stop();
+  if (document.readyState !== "complete") return;
+  if (enabled) {
+    if (granted()) currentPilot();
+    else stop();
+  } else {
+    enable();
+    changed();
+  }
+}
+// Calls back whenever the choice may have changed. Returns the cleanup.
+export function watchConsent(callback: () => void) {
+  changed = callback;
+  const onStorage = (e: StorageEvent) => {
+    // A null key means the whole storage was cleared.
+    if (e.key === null || choices.includes(e.key)) syncChoice();
+  };
+  // A page restored by the Back button missed the storage events.
+  const onHide = (e: PageTransitionEvent) => {
+    if (e.persisted) restoredDocument = true;
+  };
+  const onShow = (e: PageTransitionEvent) => {
+    if (e.persisted) {
+      restoredDocument = true;
+      syncChoice();
+    }
+  };
+  // Leave the banner as the visitor left it when there is nothing to apply.
+  const onVisible = () => {
+    if (document.visibilityState === "visible" && (enabled || (!stopped && acceptance())))
+      syncChoice();
+  };
+  window.addEventListener("storage", onStorage);
+  window.addEventListener("pagehide", onHide);
+  window.addEventListener("pageshow", onShow);
+  document.addEventListener("visibilitychange", onVisible);
+  return () => {
+    changed = () => {};
+    window.removeEventListener("storage", onStorage);
+    window.removeEventListener("pagehide", onHide);
+    window.removeEventListener("pageshow", onShow);
+    document.removeEventListener("visibilitychange", onVisible);
+  };
 }
 export function choose(yes: boolean) {
-  const saved = JSON.stringify({ yes, until: Date.now() + 15552000000 });
+  // An acceptance given after an expiry starts on the next page, never on this one.
+  if (enabled && !granted()) stop();
+  // Accepting twice neither extends the choice nor cuts the other tabs.
+  if (yes && preference() === true) return enable();
+  // A refusal and renewed acceptance can share a timestamp. This identifier
+  // stays in browser storage and is never sent to either provider or the CRM.
+  const saved = JSON.stringify({ yes, until: Date.now() + choiceLifetime, grant: yes ? crypto.randomUUID() : undefined });
   // A rollback must also respect a refusal made in the newer version.
   for (const key of yes ? [choice] : choices)
     try {
