@@ -1,11 +1,15 @@
 "use client";
-import { campaignLabel, production, record } from "@/lib/measurement";
+import { campaignLabel, measuring, production, record } from "@/lib/measurement";
+import { failureReason, leadType, statusReason } from "@/lib/enquiry-event";
 import { labelledSummary } from "@/lib/paid-campaign";
 import { Arrow } from "@/components/ui/arrow";
 import { useEffect, useRef, useState } from "react";
 import { locale, t } from "@/lib/locale";
 import { write, formsEnabled, tel, club, path } from "@/lib/club";
 import { Button } from "@/components/ui/button";
+
+// A confirmed request counts as one lead, however many times it was sent.
+const confirmed = new Set<string>();
 
 // In-memory only. Keep contact details across edits, and keep each
 // message with its own topic. No persistence across page navigations.
@@ -84,7 +88,7 @@ export function Enquiry({
         }
         if (formsEnabled && !started.current) {
           started.current = true;
-          record("enquiry_start");
+          record("enquiry_start", "body", { lead_type: leadType(topic) });
         }
         setChecked(null);
         // A timeout may hide a successful creation. Keep its idempotency key
@@ -113,9 +117,11 @@ export function Enquiry({
         if (formsEnabled) {
           if (stage === "sending" || stage === "sent") return;
           const id = same?.id ?? crypto.randomUUID();
-          const campaign = same?.campaign ?? campaignLabel();
+          // A retry repeats the first attempt, unless consent was withdrawn in between.
+          const campaign = measuring() ? same?.campaign ?? campaignLabel() : "";
           const setStage = (stage: Stage) => update({ key, stage, id, campaign });
-          if (!same) record("enquiry_submit");
+          const lead_type = leadType(topic);
+          if (!same) record("enquiry_submit", "body", { lead_type });
           setStage("sending");
           try {
             const result = await fetch("/api/contact", {
@@ -133,7 +139,12 @@ export function Enquiry({
               signal: AbortSignal.timeout(28000),
             });
             if (result.status === 204 && draft) delete draft.data.current.notes[topic];
-            record(result.status === 204 ? "generate_lead" : "enquiry_error");
+            if (result.status !== 204)
+              record("enquiry_error", "body", { lead_type, error_reason: statusReason(result.status) });
+            else if (!confirmed.has(id)) {
+              confirmed.add(id);
+              record("generate_lead", "body", { lead_type });
+            }
             setStage(
               result.status === 204
                 ? "sent"
@@ -145,8 +156,8 @@ export function Enquiry({
                       ? "limited"
                       : "error",
             );
-          } catch {
-            record("enquiry_error");
+          } catch (error) {
+            record("enquiry_error", "body", { lead_type, error_reason: failureReason(error) });
             setStage("error");
           }
           requestAnimationFrame(() => feedback.current?.focus());

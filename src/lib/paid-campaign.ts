@@ -19,20 +19,33 @@ export function parsePilot(search: string): Pilot | null {
   const content = one("utm_content");
   return { name: name as PilotName, source, content: contents.includes(content) ? content : "" };
 }
-export function restorePilot(value: string | null): Pilot | null {
+// A campaign explains an enquiry for 24 hours after the visitor arrived, never longer.
+const lifetime = 24 * 3600000;
+export type DatedPilot = Pilot & { at: number };
+export const current = (at: unknown, now: number) =>
+  typeof at === "number" && at <= now && now - at < lifetime;
+export const samePilot = (a: Pilot, b: Pilot | null) =>
+  a.name === b?.name && a.source === b.source && a.content === b.content;
+export function restorePilot(value: string | null, now: number): DatedPilot | null {
   if (!value) return null;
   try {
     const data = JSON.parse(value);
+    if (!current(data.at, now)) return null;
     const params = new URLSearchParams({
       utm_campaign: data.name,
       utm_source: data.source,
       utm_medium: "cpc",
       utm_content: data.content,
     });
-    return parsePilot(params.toString());
+    const pilot = parsePilot(params.toString());
+    return pilot && { ...pilot, at: data.at };
   } catch {
     return null;
   }
+}
+// Every part comes from the closed lists above. Reception reads this in Odoo.
+export function pilotLabel({ name, source, content }: Pilot) {
+  return "Origine déclarée par le lien publicitaire : " + [name, source, content].filter(Boolean).join(" / ");
 }
 export function labelledSummary(summary: string, label: string) {
   const value = [summary, label].filter(Boolean).join("\n\n");

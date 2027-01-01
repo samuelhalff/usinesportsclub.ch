@@ -4,12 +4,15 @@ import {
   action,
   allowed,
   choose,
-  choice,
-  forgetAttribution,
+  choices,
   enable,
+  forgetMeasurement,
+  globalPrivacyControl,
+  measuring,
   preference,
   record,
   posthog,
+  syncChoice,
 } from "@/lib/measurement";
 import { t } from "@/lib/locale";
 import { path } from "@/lib/club";
@@ -18,8 +21,8 @@ export function Measurement() {
   const [ready, setReady] = useState(false);
   useEffect(() => {
     if (!allowed()) return;
-    if (Reflect.get(navigator, "globalPrivacyControl")) {
-      forgetAttribution();
+    if (globalPrivacyControl()) {
+      forgetMeasurement();
       return;
     }
     setReady(true);
@@ -27,7 +30,7 @@ export function Measurement() {
       const p = preference();
       setOpen(p === null);
       if (p) enable();
-      else forgetAttribution();
+      else forgetMeasurement();
     };
     if (document.readyState === "complete") start();
     else window.addEventListener("load", start);
@@ -45,15 +48,26 @@ export function Measurement() {
               : "body",
         );
     }
+    const sync = () => {
+      syncChoice();
+      setOpen(preference() === null);
+    };
     const onStorage = (e: StorageEvent) => {
-      if (e.key === choice || e.key === "usine-measure-v1") location.reload();
+      // A null key means the whole storage was cleared.
+      if (e.key === null || choices.includes(e.key)) sync();
+    };
+    // A page restored by the Back button missed the storage events.
+    const onShow = (e: PageTransitionEvent) => {
+      if (e.persisted && measuring() && preference() !== true) sync();
     };
     window.addEventListener("storage", onStorage);
+    window.addEventListener("pageshow", onShow);
     document.addEventListener("click", click);
     return () => {
       window.removeEventListener("load", start);
       document.removeEventListener("click", click);
       window.removeEventListener("storage", onStorage);
+      window.removeEventListener("pageshow", onShow);
     };
   }, []);
   if (!ready) return null;

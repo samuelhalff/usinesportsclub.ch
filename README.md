@@ -56,6 +56,14 @@ Comme dans Gistéo sur Image, le layout Next.js `[locale]` fixe la langue à la 
 - Lancer `node scripts/live-proof.mjs` pour comparer l’app et la préversion. Une différence pendant la mise à jour demande un second relevé après expiration du cache. Les tests de CI restent indépendants du service réel.
 - Construire hors du VPS. Conserver l’image précédente, le routage et les anciennes valeurs DNS A et AAAA pour revenir en arrière. Garder l’app et les services mail inchangés. Surveiller la fraîcheur du planning, les erreurs de contact, la mémoire disponible, le swap et les redémarrages. Le serveur de préversion reste bloqué aux moteurs.
 
+### Clé PostHog du build officiel
+
+- La variable de dépôt GitHub `NEXT_PUBLIC_USINE_POSTHOG_KEY` (publique, pas un secret) est intégrée à la compilation et ouvre la CSP au conditionnement. Utiliser ce nom exact et la même valeur aux deux étapes.
+- Hors PR, la CI refuse le build officiel si la clé est absente ou invalide. Les opérations check_access et rollback ne compilent rien et ne sont pas concernées.
+- Une PR utilise une clé fictive `phc_testonly…`. Les tests interceptent les requêtes et l’archive n’est pas conservée.
+- En local, le build officiel sans clé reste possible : PostHog est alors éteint. `scripts/seo-rehearsal.mjs` est dans ce cas en CI. Pour un dossier destiné à la publication (RELEASE_DIR), définir la variable. Ne jamais publier un build fait avec la clé fictive.
+- Contrôles et limites de la mesure : [pilote d’acquisition](docs/PILOTE-ACQUISITION.md).
+
 ### Hébergement retenu pour la préparation
 
 VPS Infomaniak dédié à la vitrine, indépendant de l’application. Aucun achat ni changement DNS automatique. Les essais Docker hors réseau et le contexte du VPS existant figurent dans [le dossier hébergement](docs/revue/T68/HEBERGEMENT.md).

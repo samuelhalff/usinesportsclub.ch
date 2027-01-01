@@ -1,5 +1,7 @@
 import routes from "@/i18n/routes.json";
-import { parsePilot, restorePilot, type Pilot } from "@/lib/paid-campaign";
+import { continueSession } from "@/lib/anonymous-session";
+import type { ErrorReason, LeadType } from "@/lib/enquiry-event";
+import { current, parsePilot, pilotLabel, restorePilot, samePilot, type DatedPilot } from "@/lib/paid-campaign";
 export const production = process.env.NEXT_PUBLIC_SITE_MODE === "official";
 export const ga = "G-GNP2DRDTMS";
 export const posthog = process.env.NEXT_PUBLIC_USINE_POSTHOG_KEY || "";
@@ -15,53 +17,108 @@ const paths = new Map(
 );
 export const allowed = () =>
   production && location.origin === origin && paths.has(location.pathname);
-export const choice = "usine-measure-v2";
-const pilotKey = "usine-paid-campaign-v1";
-let pilot: Pilot | null = null;
-export function forgetAttribution() {
-  pilot = null;
+export const globalPrivacyControl = () =>
+  Boolean(Reflect.get(navigator, "globalPrivacyControl"));
+// v1: Google Analytics. v2: PostHog added. v3: campaign code added to the CRM enquiry.
+// Accepting an earlier purpose must never silently enable a new one.
+const choice = "usine-measure-v3";
+const earlierChoices = ["usine-measure-v2", "usine-measure-v1"];
+export const choices = [choice, ...earlierChoices];
+function savedPreference(key: string) {
   try {
-    sessionStorage.removeItem(pilotKey);
-    sessionStorage.removeItem("usine-session");
+    const saved = JSON.parse(localStorage.getItem(key) || "null");
+    if (saved && Date.now() < saved.until && typeof saved.yes === "boolean")
+      return { yes: saved.yes as boolean, until: Number(saved.until) };
   } catch {}
+  return null;
+}
+export function preference() {
+  const saved = savedPreference(choice);
+  // Respect an earlier refusal, including one made in an older version restored
+  // by a rollback after v3 was accepted. An earlier acceptance requires a new choice.
+  for (const key of earlierChoices) {
+    const earlier = savedPreference(key);
+    if (earlier?.yes === false && (!saved || earlier.until > saved.until)) return false;
+  }
+  return saved ? saved.yes : null;
+}
+const pilotKey = "usine-paid-campaign-v1";
+const sessionKey = "usine-session";
+let pilot: DatedPilot | null = null;
+// The page may stay open longer than the campaign may be used.
+function currentPilot() {
+  if (pilot && !current(pilot.at, Date.now())) {
+    pilot = null;
+    try {
+      sessionStorage.removeItem(pilotKey);
+    } catch {}
+  }
+  return pilot;
+}
+let session = "";
+// Remove everything measurement may have left on this device, except the choice itself.
+export function forgetMeasurement() {
+  pilot = null;
+  session = "";
+  originalCampaign = {};
+  for (const key of [pilotKey, sessionKey])
+    try {
+      sessionStorage.removeItem(key);
+    } catch {}
+  for (const key of ["_ga", "_ga_" + ga.slice(2)])
+    for (const domain of ["", "; Domain=www.usinesportsclub.ch"])
+      document.cookie =
+        key + "=; Path=/; Max-Age=0; Secure; SameSite=Lax" + domain;
+}
+function sessionId() {
+  let saved = session;
+  try {
+    saved = sessionStorage.getItem(sessionKey) || session;
+  } catch {}
+  const current = continueSession(saved, Date.now());
+  session = JSON.stringify(current);
+  try {
+    sessionStorage.setItem(sessionKey, session);
+  } catch {}
+  return current.id;
+}
+// A reload keeps the original external referrer although the visit continues.
+function continuing() {
+  const [entry] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
+  if (entry?.type === "reload" || entry?.type === "back_forward") return true;
+  if (!document.referrer) return true;
+  try {
+    return [origin, "https://app.usinesportsclub.ch"].includes(new URL(document.referrer).origin);
+  } catch {
+    return false;
+  }
 }
 function attribute() {
   const url = new URL(location.href);
   const landed = parsePilot(url.search);
   const tagged = [...url.searchParams.keys()].some((key) => key.toLowerCase().startsWith("utm_"));
-  const internal = !document.referrer || (() => {
-    try { return new URL(document.referrer).origin === origin; } catch { return false; }
-  })();
-  let saved: Pilot | null = null;
-  try { saved = restorePilot(sessionStorage.getItem(pilotKey)); } catch {}
-  pilot = landed ?? (!tagged && internal ? saved : null);
+  const now = Date.now();
+  let saved: DatedPilot | null = null;
+  try { saved = restorePilot(sessionStorage.getItem(pilotKey), now); } catch {}
+  pilot = landed ? { ...landed, at: now } : !tagged && continuing() ? saved : null;
   try {
     if (pilot) sessionStorage.setItem(pilotKey, JSON.stringify(pilot));
     else sessionStorage.removeItem(pilotKey);
   } catch {}
   // Remove advertising identifiers and raw campaign/search parameters before Analytics boots.
-  const adIds = /^(gclid|gbraid|wbraid|gad_source|gad_campaignid|dclid|msclkid|fbclid|ttclid)$/i;
+  const adIds = /^(gclid|gclsrc|gbraid|wbraid|gad_source|gad_campaignid|_gl|srsltid|dclid|msclkid|fbclid|igshid|ttclid|li_fat_id)$/i;
   const remove = [...url.searchParams.keys()].filter((key) => adIds.test(key) || key.toLowerCase().startsWith("utm_"));
   for (const key of remove) url.searchParams.delete(key);
   if (remove.length) {
     try { history.replaceState(history.state, "", url); } catch {}
   }
-  return Boolean(landed && (!saved || saved.name !== landed.name || saved.source !== landed.source));
+  return Boolean(landed && !samePilot(landed, saved));
 }
+const active = () =>
+  enabled && allowed() && preference() === true && !globalPrivacyControl();
 export function campaignLabel() {
-  if (!enabled || !allowed() || preference() !== true || Reflect.get(navigator, "globalPrivacyControl") || !pilot) return "";
-  return `Origine déclarée par le lien publicitaire : ${pilot.name} / ${pilot.source}`;
-}
-export function preference() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(choice) || "null");
-    if (saved && Date.now() < saved.until && typeof saved.yes === "boolean")
-      return saved.yes as boolean;
-    // Respect an existing refusal; an old acceptance does not cover the new purpose.
-    const previous = JSON.parse(localStorage.getItem("usine-measure-v1") || "null");
-    if (previous && Date.now() < previous.until && previous.yes === false) return false;
-  } catch {}
-  return null;
+  const pilot = active() && currentPilot();
+  return pilot ? pilotLabel(pilot) : "";
 }
 type EventName =
   | "page_view"
@@ -82,12 +139,20 @@ type EventName =
   | "app_open"
   | "contact_open";
 let enabled = false;
-let anonymous = "";
+export const measuring = () => enabled;
 function tag(..._args: unknown[]) {
   const w = window as Window & { dataLayer?: unknown[] };
   (w.dataLayer ??= []).push(arguments);
 }
-function campaign() {
+type Campaign = {
+  campaign_source?: string;
+  campaign_medium?: string;
+  campaign_name?: string;
+  campaign_content?: string;
+};
+let originalCampaign: Campaign = {};
+function campaign(): Campaign {
+  const pilot = currentPilot();
   if (pilot) return {
     campaign_source: pilot.source,
     campaign_medium: "cpc",
@@ -96,8 +161,7 @@ function campaign() {
   };
   return originalCampaign;
 }
-let originalCampaign: { campaign_source?: string; campaign_medium?: string } = {};
-function readCampaign() {
+function readCampaign(): Campaign {
   const query = new URLSearchParams(location.search);
   const source = query.get("utm_source")?.toLowerCase() || "";
   const medium = query.get("utm_medium")?.toLowerCase() || "";
@@ -116,7 +180,8 @@ function readCampaign() {
       : "referral",
   };
 }
-function referrer() {
+// Only well-known public sites. Any other host could identify a person or an employer.
+function referringDomain() {
   try {
     const url = new URL(document.referrer);
     if (
@@ -125,19 +190,26 @@ function referrer() {
         url.hostname,
       )
     )
-      return url.origin + "/";
+      return url.hostname;
   } catch {}
   return "";
+}
+function referrer() {
+  const domain = referringDomain();
+  return domain && "https://" + domain + "/";
 }
 export function record(
   name: EventName,
   area: "footer" | "menu" | "body" = "body",
+  detail: { lead_type?: LeadType; error_reason?: ErrorReason } = {},
 ) {
-  if (!enabled || !allowed() || preference() !== true || Reflect.get(navigator, "globalPrivacyControl")) return;
+  if (!active()) return;
   const page = location.pathname;
+  const source = campaign();
   const meta = {
-    ...campaign(),
-    measurement_origin: "usine_web_v2",
+    ...source,
+    ...detail,
+    measurement_origin: "usine_web_v3",
     page_location: origin + page,
     page_referrer: referrer(),
     page_title: paths.get(page) || "home",
@@ -146,24 +218,27 @@ export function record(
   };
   tag("event", name, { ...meta, send_to: ga });
   if (/^phc_[a-zA-Z0-9]{20,}$/.test(posthog)) {
+    const id = sessionId();
+    const domain = referringDomain();
     void fetch("https://eu.i.posthog.com/capture/", {
       method: "POST",
       keepalive: true,
       credentials: "omit",
       referrerPolicy: "no-referrer",
       headers: { "Content-Type": "text/plain" },
+      // JSON.stringify leaves out the undefined campaign properties.
       body: JSON.stringify({
         api_key: posthog,
         event: name === "page_view" ? "$pageview" : name,
-        distinct_id: anonymous,
+        distinct_id: id,
         properties: {
           ...meta,
-          ...(pilot ? {
-            $utm_source: pilot.source,
-            $utm_medium: "cpc",
-            $utm_campaign: pilot.name,
-            ...(pilot.content ? { $utm_content: pilot.content } : {}),
-          } : {}),
+          utm_source: source.campaign_source,
+          utm_medium: source.campaign_medium,
+          utm_campaign: source.campaign_name,
+          utm_content: source.campaign_content,
+          ...(domain ? { $referring_domain: domain } : {}),
+          $session_id: id,
           $current_url: origin + page,
           $pathname: page,
           $process_person_profile: false,
@@ -174,20 +249,16 @@ export function record(
   }
 }
 export function enable() {
-  if (enabled || !allowed() || Reflect.get(navigator, "globalPrivacyControl"))
+  if (enabled || stopped || !allowed() || globalPrivacyControl() || preference() !== true)
     return;
-  if (preference() !== true) return;
   enabled = true;
-  originalCampaign = readCampaign();
+  const arrival = readCampaign();
   const landed = attribute();
-  if (posthog) {
-    anonymous = crypto.randomUUID();
-    try {
-      anonymous = sessionStorage.getItem("usine-session") || anonymous;
-      sessionStorage.setItem("usine-session", anonymous);
-    } catch {}
-  }
+  // A dated pilot must not fall back to its own undated source once it expires.
+  originalCampaign = pilot ? {} : arrival;
   const config = {
+    // page_location carries no utm_ parameter: name the campaign for the tag's own events too.
+    ...campaign(),
     send_page_view: false,
     allow_google_signals: false,
     allow_ad_personalization_signals: false,
@@ -197,6 +268,14 @@ export function enable() {
     page_referrer: referrer(),
     page_title: paths.get(location.pathname) || "home",
   };
+  // This code only runs after acceptance, which covers audience measurement and never ads.
+  tag("consent", "default", {
+    ad_storage: "denied",
+    ad_user_data: "denied",
+    ad_personalization: "denied",
+    analytics_storage: "denied",
+  });
+  tag("consent", "update", { analytics_storage: "granted" });
   // Set defaults before js: some Google tag builds start collecting at bootstrap.
   tag("set", config);
   tag("js", new Date());
@@ -209,28 +288,40 @@ export function enable() {
   script.src = "https://www.googletagmanager.com/gtag/js?id=" + ga;
   document.head.append(script);
 }
-export function choose(yes: boolean) {
-  try {
-    localStorage.setItem(
-      choice,
-      JSON.stringify({ yes, until: Date.now() + 15552000000 }),
-    );
-  } catch {}
-  if (yes) {
-    enable();
-    return;
-  }
-  const active = enabled;
+// Stop before cleaning: a running Google tag could write its cookies again.
+// Once stopped, this page stays silent: the Google tag is already loaded and cannot be
+// restarted cleanly. Measurement resumes on the next page if the visitor accepts again.
+let stopped = false;
+function stop() {
+  const running = enabled;
   enabled = false;
-  forgetAttribution();
-  for (const key of ["_ga", "_ga_" + ga.slice(2)])
-    for (const domain of ["", "; Domain=www.usinesportsclub.ch"])
-      document.cookie =
-        key + "=; Path=/; Max-Age=0; Secure; SameSite=Lax" + domain;
-  if (active) {
+  if (running) {
+    stopped = true;
     Reflect.set(window, "ga-disable-" + ga, true);
-    location.reload();
   }
+  forgetMeasurement();
+  return running;
+}
+// The choice changed in another tab, or while this page was in the back/forward cache.
+// Never reload here: the visitor may be writing an enquiry in this tab.
+export function syncChoice() {
+  if (preference() === true) enable();
+  else stop();
+}
+export function choose(yes: boolean) {
+  const saved = JSON.stringify({ yes, until: Date.now() + 15552000000 });
+  // A rollback must also respect a refusal made in the newer version.
+  for (const key of yes ? [choice] : choices)
+    try {
+      localStorage.setItem(key, saved);
+    } catch {
+      // Without room for a refusal, at least drop the acceptance it replaces.
+      try {
+        if (!yes) localStorage.removeItem(key);
+      } catch {}
+    }
+  if (yes) enable();
+  else if (stop()) location.reload();
 }
 export function action(url: URL): EventName | undefined {
   if (url.protocol === "tel:") return "contact_phone";
