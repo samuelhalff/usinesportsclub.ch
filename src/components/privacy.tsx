@@ -7,8 +7,8 @@ export function PrivacyNotice() {
     <div className="reading privacyNotice">
       <p className="storyCredit">
         {t(
-          "Site de L’Usine · 24 décembre 2026",
-          "L’Usine website · 24 December 2026",
+          "Site de L’Usine · 1er janvier 2027",
+          "L’Usine website · 1 January 2027",
         )}
       </p>
       <p>
@@ -106,6 +106,12 @@ export function PrivacyNotice() {
             <a href="https://policies.google.com/privacy">
               {t("Confidentialité chez Google", "Google privacy policy")}
             </a>
+          </p>
+          <p>
+            {t(
+              "Avec votre accord, le code d’une campagne publicitaire reconnue est conservé dans cet onglet pour mesurer son efficacité. Si vous envoyez une demande, ce code et sa provenance sont joints à cette demande dans Odoo. Nous n’enregistrons pas les identifiants publicitaires individuels ni les termes de recherche dans cette mesure. Aucun nom, e-mail, téléphone ou contenu de demande n’est transmis à PostHog.",
+              "With your permission, a recognised advertising campaign code is retained in this tab to measure its effectiveness. If you send an enquiry, this code and its source are added to the enquiry in Odoo. We do not retain individual ad click IDs or search terms in this measurement. No name, email, phone number or enquiry contents are sent to PostHog.",
+            )}
           </p>
           {posthog && (
             <p>

@@ -1,0 +1,14 @@
+import assert from "node:assert/strict";
+import { parsePilot, restorePilot, labelledSummary } from "../src/lib/paid-campaign.ts";
+const google = "utm_source=google&utm_medium=cpc&utm_campaign=usine_search_jan2027";
+const meta = "utm_source=instagram&utm_medium=cpc&utm_campaign=usine_meta_jan2027";
+assert.deepEqual(parsePilot(google + "&utm_content=club"), { name: "usine_search_jan2027", source: "google", content: "club" });
+assert.deepEqual(parsePilot(meta + "&utm_content=architecture"), { name: "usine_meta_jan2027", source: "instagram", content: "architecture" });
+assert.equal(parsePilot(google + "&utm_content=foo@example.org&gclid=individual").content, "");
+for (const bad of ["", "utm_campaign=usine_search_jan2027", google.replace("google","instagram"), google + "&utm_source=google", google.replace("cpc","organic"), google.replace("2027","2026"), "utm_campaign=constructor&utm_source=google&utm_medium=cpc"]) assert.equal(parsePilot(bad), null, bad);
+assert.deepEqual(restorePilot(JSON.stringify(parsePilot(google))), parsePilot(google));
+assert.equal(restorePilot('{"name":"usine_search_jan2027","source":"bad"}'), null);
+assert.equal(restorePilot("not json"), null);
+assert.equal(labelledSummary("Visite", "Origine"), "Visite\n\nOrigine");
+assert.equal(labelledSummary("x".repeat(1500), "Origine").length, 1500);
+console.log("Paid campaign parsing and CRM summary contract OK");

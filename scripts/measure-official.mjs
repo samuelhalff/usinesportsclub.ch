@@ -235,7 +235,7 @@ for (const engine of [chromium, webkit]) {
       await page.locator(".measureSettings").waitFor();
       assert.equal(
         await page.evaluate(() =>
-          localStorage.getItem("usine-measure-v1")?.includes('"yes":false'),
+          localStorage.getItem("usine-measure-v2")?.includes('"yes":false'),
         ),
         true,
       );

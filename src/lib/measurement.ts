@@ -1,4 +1,5 @@
 import routes from "@/i18n/routes.json";
+import { parsePilot, restorePilot, type Pilot } from "@/lib/paid-campaign";
 export const production = process.env.NEXT_PUBLIC_SITE_MODE === "official";
 export const ga = "G-GNP2DRDTMS";
 export const posthog = process.env.NEXT_PUBLIC_USINE_POSTHOG_KEY || "";
@@ -14,17 +15,58 @@ const paths = new Map(
 );
 export const allowed = () =>
   production && location.origin === origin && paths.has(location.pathname);
-const choice = "usine-measure-v1";
+export const choice = "usine-measure-v2";
+const pilotKey = "usine-paid-campaign-v1";
+let pilot: Pilot | null = null;
+export function forgetAttribution() {
+  pilot = null;
+  try {
+    sessionStorage.removeItem(pilotKey);
+    sessionStorage.removeItem("usine-session");
+  } catch {}
+}
+function attribute() {
+  const url = new URL(location.href);
+  const landed = parsePilot(url.search);
+  const tagged = [...url.searchParams.keys()].some((key) => key.toLowerCase().startsWith("utm_"));
+  const internal = !document.referrer || (() => {
+    try { return new URL(document.referrer).origin === origin; } catch { return false; }
+  })();
+  let saved: Pilot | null = null;
+  try { saved = restorePilot(sessionStorage.getItem(pilotKey)); } catch {}
+  pilot = landed ?? (!tagged && internal ? saved : null);
+  try {
+    if (pilot) sessionStorage.setItem(pilotKey, JSON.stringify(pilot));
+    else sessionStorage.removeItem(pilotKey);
+  } catch {}
+  // Remove advertising identifiers and raw campaign/search parameters before Analytics boots.
+  const adIds = /^(gclid|gbraid|wbraid|gad_source|gad_campaignid|dclid|msclkid|fbclid|ttclid)$/i;
+  const remove = [...url.searchParams.keys()].filter((key) => adIds.test(key) || key.toLowerCase().startsWith("utm_"));
+  for (const key of remove) url.searchParams.delete(key);
+  if (remove.length) {
+    try { history.replaceState(history.state, "", url); } catch {}
+  }
+  return Boolean(landed && (!saved || saved.name !== landed.name || saved.source !== landed.source));
+}
+export function campaignLabel() {
+  if (!enabled || !allowed() || preference() !== true || Reflect.get(navigator, "globalPrivacyControl") || !pilot) return "";
+  return `Origine déclarée par le lien publicitaire : ${pilot.name} / ${pilot.source}`;
+}
 export function preference() {
   try {
     const saved = JSON.parse(localStorage.getItem(choice) || "null");
     if (saved && Date.now() < saved.until && typeof saved.yes === "boolean")
       return saved.yes as boolean;
+    // Respect an existing refusal; an old acceptance does not cover the new purpose.
+    const previous = JSON.parse(localStorage.getItem("usine-measure-v1") || "null");
+    if (previous && Date.now() < previous.until && previous.yes === false) return false;
   } catch {}
   return null;
 }
 type EventName =
   | "page_view"
+  | "campaign_landing"
+  | "enquiry_submit"
   | "enquiry_start"
   | "enquiry_error"
   | "generate_lead"
@@ -46,6 +88,16 @@ function tag(..._args: unknown[]) {
   (w.dataLayer ??= []).push(arguments);
 }
 function campaign() {
+  if (pilot) return {
+    campaign_source: pilot.source,
+    campaign_medium: "cpc",
+    campaign_name: pilot.name,
+    ...(pilot.content ? { campaign_content: pilot.content } : {}),
+  };
+  return originalCampaign;
+}
+let originalCampaign: { campaign_source?: string; campaign_medium?: string } = {};
+function readCampaign() {
   const query = new URLSearchParams(location.search);
   const source = query.get("utm_source")?.toLowerCase() || "";
   const medium = query.get("utm_medium")?.toLowerCase() || "";
@@ -81,10 +133,11 @@ export function record(
   name: EventName,
   area: "footer" | "menu" | "body" = "body",
 ) {
-  if (!enabled || !allowed() || preference() === false) return;
+  if (!enabled || !allowed() || preference() !== true || Reflect.get(navigator, "globalPrivacyControl")) return;
   const page = location.pathname;
   const meta = {
     ...campaign(),
+    measurement_origin: "usine_web_v2",
     page_location: origin + page,
     page_referrer: referrer(),
     page_title: paths.get(page) || "home",
@@ -105,6 +158,12 @@ export function record(
         distinct_id: anonymous,
         properties: {
           ...meta,
+          ...(pilot ? {
+            $utm_source: pilot.source,
+            $utm_medium: "cpc",
+            $utm_campaign: pilot.name,
+            ...(pilot.content ? { $utm_content: pilot.content } : {}),
+          } : {}),
           $current_url: origin + page,
           $pathname: page,
           $process_person_profile: false,
@@ -117,7 +176,10 @@ export function record(
 export function enable() {
   if (enabled || !allowed() || Reflect.get(navigator, "globalPrivacyControl"))
     return;
+  if (preference() !== true) return;
   enabled = true;
+  originalCampaign = readCampaign();
+  const landed = attribute();
   if (posthog) {
     anonymous = crypto.randomUUID();
     try {
@@ -140,6 +202,7 @@ export function enable() {
   tag("js", new Date());
   tag("config", ga, config);
   record("page_view");
+  if (landed) record("campaign_landing");
   const script = document.createElement("script");
   script.async = true;
   script.referrerPolicy = "no-referrer";
@@ -159,9 +222,7 @@ export function choose(yes: boolean) {
   }
   const active = enabled;
   enabled = false;
-  try {
-    sessionStorage.removeItem("usine-session");
-  } catch {}
+  forgetAttribution();
   for (const key of ["_ga", "_ga_" + ga.slice(2)])
     for (const domain of ["", "; Domain=www.usinesportsclub.ch"])
       document.cookie =

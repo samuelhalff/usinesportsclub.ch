@@ -4,6 +4,8 @@ import {
   action,
   allowed,
   choose,
+  choice,
+  forgetAttribution,
   enable,
   preference,
   record,
@@ -15,12 +17,17 @@ export function Measurement() {
   const [open, setOpen] = useState(false);
   const [ready, setReady] = useState(false);
   useEffect(() => {
-    if (!allowed() || Reflect.get(navigator, "globalPrivacyControl")) return;
+    if (!allowed()) return;
+    if (Reflect.get(navigator, "globalPrivacyControl")) {
+      forgetAttribution();
+      return;
+    }
     setReady(true);
     const start = () => {
       const p = preference();
       setOpen(p === null);
       if (p) enable();
+      else forgetAttribution();
     };
     if (document.readyState === "complete") start();
     else window.addEventListener("load", start);
@@ -39,7 +46,7 @@ export function Measurement() {
         );
     }
     const onStorage = (e: StorageEvent) => {
-      if (e.key === "usine-measure-v1") location.reload();
+      if (e.key === choice || e.key === "usine-measure-v1") location.reload();
     };
     window.addEventListener("storage", onStorage);
     document.addEventListener("click", click);
@@ -75,6 +82,10 @@ export function Measurement() {
                 "PostHog reçoit aussi ces événements.",
                 "PostHog also receives these events.",
               )}{" "}
+            {t(
+              "Si vous venez d’une annonce et nous écrivez, son code de campagne sera joint à votre demande afin d’en mesurer les résultats.",
+              "If you arrive from an ad and contact us, its campaign code will be added to your enquiry to measure its results.",
+            )}{" "}
             <a href={path("mentions-legales") + "#analytics"}>
               {t("En savoir plus", "Learn more")}
             </a>

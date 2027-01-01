@@ -1,5 +1,6 @@
 "use client";
-import { production, record } from "@/lib/measurement";
+import { campaignLabel, production, record } from "@/lib/measurement";
+import { labelledSummary } from "@/lib/paid-campaign";
 import { Arrow } from "@/components/ui/arrow";
 import { useEffect, useRef, useState } from "react";
 import { locale, t } from "@/lib/locale";
@@ -10,7 +11,7 @@ import { Button } from "@/components/ui/button";
 // message with its own topic. No persistence across page navigations.
 type Stage = "idle" | "sending" | "sent" | "conflict" | "invalid" | "error" | "limited";
 function useSubmission() {
-  return useState<{key: string; stage: Stage; id: string}>();
+  return useState<{key: string; stage: Stage; id: string; campaign: string}>();
 }
 export function useEnquiryDraft() {
   const data = useRef<{ fields: Record<string, string>; notes: Record<string, string> }>({
@@ -112,7 +113,9 @@ export function Enquiry({
         if (formsEnabled) {
           if (stage === "sending" || stage === "sent") return;
           const id = same?.id ?? crypto.randomUUID();
-          const setStage = (stage: Stage) => update({ key, stage, id });
+          const campaign = same?.campaign ?? campaignLabel();
+          const setStage = (stage: Stage) => update({ key, stage, id, campaign });
+          if (!same) record("enquiry_submit");
           setStage("sending");
           try {
             const result = await fetch("/api/contact", {
@@ -122,7 +125,7 @@ export function Enquiry({
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
                 ...values,
-                summary,
+                summary: labelledSummary(summary, campaign),
                 topic,
                 locale,
                 id,
