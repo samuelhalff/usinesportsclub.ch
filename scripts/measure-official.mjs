@@ -250,7 +250,7 @@ for (const engine of [chromium, webkit]) {
       if (tagFile) {
         // A refusal made in another tab must silence the real tag without a reload.
         const choose = (yes) => page.evaluate(([key, yes]) => {
-          localStorage.setItem(key, JSON.stringify({ yes, until: Date.now() + 86400000 }));
+          localStorage.setItem(key, JSON.stringify({ yes, until: Date.now() + 15552000000 }));
           if (!yes) window.dispatchEvent(new StorageEvent("storage", { key }));
         }, [choiceKey, yes]);
         await choose(false);

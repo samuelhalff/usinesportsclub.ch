@@ -7,7 +7,7 @@
 1. Google Search : CHF 250 au total sur 7 jours.
 2. Meta ensuite, seulement si les résultats Google et la qualité des demandes le justifient. Décision et budget séparés.
 
-Compte Google Ads : `543-145-6245`, en CHF, sur le profil personnel de Sam, à sa demande. Le brouillon `322-555-4023` n’est pas utilisé. Ne pas lier l’ancien compte en EUR, ni à ce site ni à GA4. Le lancement demande la facturation active, le contrôle de la mesure décrit plus bas et un accord explicite.
+Compte Google Ads : `543-145-6245`, en CHF, profil de facturation organisation EXIAL SA. Liaison GA4 confirmée le 1er janvier 2027, sans personnalisation, accès d’édition ni import automatique des conversions. Le brouillon `322-555-4023` n’est pas utilisé. Ne pas lier l’ancien compte en EUR, ni à ce site ni à GA4. Le lancement demande la facturation active, le contrôle de la mesure décrit plus bas et un accord explicite.
 
 ## Réglages Google Search
 

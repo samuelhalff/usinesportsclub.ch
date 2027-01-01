@@ -45,20 +45,39 @@ export function preference() {
 const pilotKey = "usine-paid-campaign-v1";
 const sessionKey = "usine-session";
 let pilot: DatedPilot | null = null;
-// The page may stay open longer than the campaign may be used.
+let pilotTimer: ReturnType<typeof setTimeout> | undefined;
+const campaignLifetime = 24 * 3600000;
+const emptyCampaign = { campaign_source: "", campaign_medium: "", campaign_name: "", campaign_content: "" };
+// The page may stay open longer than the campaign may be used. Clear explicit
+// tag defaults too, without claiming to override Google's native session attribution.
 function currentPilot() {
   if (pilot && !current(pilot.at, Date.now())) {
     pilot = null;
+    clearTimeout(pilotTimer);
+    pilotTimer = undefined;
     try {
       sessionStorage.removeItem(pilotKey);
     } catch {}
+    if (enabled) {
+      tag("set", emptyCampaign);
+      tag("config", ga, { ...emptyCampaign, send_page_view: false });
+    }
   }
   return pilot;
+}
+function watchPilotExpiry() {
+  clearTimeout(pilotTimer);
+  if (!pilot) return;
+  pilotTimer = setTimeout(() => {
+    if (currentPilot()) watchPilotExpiry();
+  }, Math.max(1, pilot.at + campaignLifetime - Date.now()));
 }
 let session = "";
 // Remove everything measurement may have left on this device, except the choice itself.
 export function forgetMeasurement() {
   pilot = null;
+  clearTimeout(pilotTimer);
+  pilotTimer = undefined;
   session = "";
   originalCampaign = {};
   for (const key of [pilotKey, sessionKey])
@@ -98,21 +117,28 @@ function attribute() {
   const landed = parsePilot(url.search);
   const tagged = [...url.searchParams.keys()].some((key) => key.toLowerCase().startsWith("utm_"));
   const now = Date.now();
+  const arrived = Math.floor(performance.timeOrigin);
   let saved: DatedPilot | null = null;
   try { saved = restorePilot(sessionStorage.getItem(pilotKey), now); } catch {}
-  pilot = landed ? { ...landed, at: now } : !tagged && continuing() ? saved : null;
+  pilot = landed
+    ? current(arrived, now) ? { ...landed, at: arrived } : null
+    : !tagged && continuing() ? saved : null;
+  // Remove advertising identifiers and raw campaign parameters before Analytics boots.
+  // If the history operation fails, neither analytics provider may start on this page.
+  const adIds = /^(gclid|gclsrc|gbraid|wbraid|gad_source|gad_campaignid|_gl|srsltid|dclid|msclkid|fbclid|igshid|ttclid|li_fat_id)$/i;
+  const sensitive = (key: string) => adIds.test(key) || key.toLowerCase().startsWith("utm_");
+  const remove = [...url.searchParams.keys()].filter(sensitive);
+  for (const key of remove) url.searchParams.delete(key);
+  if (remove.length) {
+    try { history.replaceState(history.state, "", url); }
+    catch { return null; }
+    if ([...new URL(location.href).searchParams.keys()].some(sensitive)) return null;
+  }
   try {
     if (pilot) sessionStorage.setItem(pilotKey, JSON.stringify(pilot));
     else sessionStorage.removeItem(pilotKey);
   } catch {}
-  // Remove advertising identifiers and raw campaign/search parameters before Analytics boots.
-  const adIds = /^(gclid|gclsrc|gbraid|wbraid|gad_source|gad_campaignid|_gl|srsltid|dclid|msclkid|fbclid|igshid|ttclid|li_fat_id)$/i;
-  const remove = [...url.searchParams.keys()].filter((key) => adIds.test(key) || key.toLowerCase().startsWith("utm_"));
-  for (const key of remove) url.searchParams.delete(key);
-  if (remove.length) {
-    try { history.replaceState(history.state, "", url); } catch {}
-  }
-  return Boolean(landed && !samePilot(landed, saved));
+  return { recognised: Boolean(landed), landed: Boolean(pilot && landed && !samePilot(landed, saved)) };
 }
 const active = () =>
   enabled && allowed() && preference() === true && !globalPrivacyControl();
@@ -251,11 +277,17 @@ export function record(
 export function enable() {
   if (enabled || stopped || !allowed() || globalPrivacyControl() || preference() !== true)
     return;
-  enabled = true;
   const arrival = readCampaign();
-  const landed = attribute();
-  // A dated pilot must not fall back to its own undated source once it expires.
-  originalCampaign = pilot ? {} : arrival;
+  const attribution = attribute();
+  if (!attribution) {
+    stopped = true;
+    forgetMeasurement();
+    return;
+  }
+  enabled = true;
+  // A recognised pilot must not fall back to its own undated source once it expires.
+  originalCampaign = pilot || attribution.recognised ? {} : arrival;
+  watchPilotExpiry();
   const config = {
     // page_location carries no utm_ parameter: name the campaign for the tag's own events too.
     ...campaign(),
@@ -281,7 +313,7 @@ export function enable() {
   tag("js", new Date());
   tag("config", ga, config);
   record("page_view");
-  if (landed) record("campaign_landing");
+  if (attribution.landed) record("campaign_landing");
   const script = document.createElement("script");
   script.async = true;
   script.referrerPolicy = "no-referrer";

@@ -366,6 +366,91 @@ for (const engine of [chromium, webkit]) {
         await done(visit);
       }
 
+      // Acceptance delayed beyond 24 hours must not revive the original ad URL.
+      {
+        const visit = await visitor(browser), { context, seen } = visit;
+        const page = await context.newPage();
+        await context.addInitScript(() => {
+          Object.defineProperty(performance, "timeOrigin", { value: Date.now() - 86400001 });
+        });
+        await page.goto(contact + paid);
+        await banner(page).first().waitFor();
+        await answer(page, true);
+        await measured(page);
+        assert.equal((await named(page, "campaign_landing")).length, 0);
+        const [[, view]] = await named(page, "page_view");
+        assert.equal(view.campaign_name, undefined);
+        assert.doesNotMatch(page.url(), /utm_|gclid|gbraid|fbclid/);
+        const form = await fill(page);
+        await form.locator("button[type=submit]").click();
+        await sent(form);
+        assert.doesNotMatch(seen.contact[0].summary, /Origine déclarée/);
+        await done(visit);
+      }
+
+      // Expiry in an OPEN page: a retry keeps its request ID but drops the
+      // expired attribution, and the explicit GA defaults are cleared.
+      {
+        const visit = await visitor(browser), { context, seen } = visit;
+        const page = await context.newPage();
+        await page.goto(contact + paid);
+        await banner(page).first().waitFor();
+        await answer(page, true);
+        await measured(page);
+        seen.replies.push(503, 204);
+        const form = await fill(page), submit = form.locator("button[type=submit]");
+        await submit.click();
+        await form.getByText(/Envoi non confirmé|Delivery unconfirmed/).waitFor();
+        assert(seen.contact[0].summary.endsWith(label));
+        await page.evaluate(() => {
+          const realNow = Date.now.bind(Date);
+          Date.now = () => realNow() + 86400001;
+        });
+        await submit.click();
+        await sent(form);
+        assert.equal(seen.contact[0].id, seen.contact[1].id);
+        assert.doesNotMatch(seen.contact[1].summary, /Origine déclarée/);
+        const [[, lead]] = await named(page, "generate_lead");
+        assert.equal(lead.campaign_name, undefined);
+        const reset = await page.evaluate(() =>
+          window.dataLayer.map((x) => Array.from(x)).some(
+            (x) => x[0] === "set" && x[1]?.campaign_name === "" && x[1]?.campaign_source === ""
+          )
+        );
+        assert(reset, "Explicit GA campaign defaults stayed set after expiry");
+        if (key) {
+          await until(() => seen.posthog.some((p) => p.event === "generate_lead"), "No PostHog lead");
+          assert.equal(seen.posthog.find((p) => p.event === "generate_lead").properties.utm_campaign, undefined);
+        }
+        await done(visit);
+      }
+
+      // If the URL cannot be scrubbed, fail closed. The form remains available.
+      {
+        const visit = await visitor(browser), { context, seen } = visit;
+        await context.addInitScript(() => {
+          const replace = history.replaceState.bind(history);
+          history.replaceState = function (state, title, next) {
+            if (next && /gclid=/.test(location.search) &&
+                !/gclid=/.test(new URL(next, location.href).search))
+              throw new Error("Simulated URL cleanup failure");
+            return replace(state, title, next);
+          };
+        });
+        const page = await context.newPage();
+        await page.goto(contact + paid);
+        await banner(page).first().waitFor();
+        await answer(page, true);
+        await page.locator(".measureSettings").waitFor();
+        const form = await fill(page);
+        await form.locator("button[type=submit]").click();
+        await sent(form);
+        assert.doesNotMatch(seen.contact[0].summary, /Origine déclarée/);
+        silent(seen);
+        await cleaned(page, context);
+        await done(visit);
+      }
+
       // Refusal on arrival: the enquiry still works, without attribution.
       {
         const visit = await visitor(browser), { context, seen } = visit;

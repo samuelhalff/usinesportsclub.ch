@@ -1,5 +1,5 @@
 "use client";
-import { campaignLabel, measuring, production, record } from "@/lib/measurement";
+import { campaignLabel, production, record } from "@/lib/measurement";
 import { failureReason, leadType, statusReason } from "@/lib/enquiry-event";
 import { labelledSummary } from "@/lib/paid-campaign";
 import { Arrow } from "@/components/ui/arrow";
@@ -117,8 +117,12 @@ export function Enquiry({
         if (formsEnabled) {
           if (stage === "sending" || stage === "sent") return;
           const id = same?.id ?? crypto.randomUUID();
-          // A retry repeats the first attempt, unless consent was withdrawn in between.
-          const campaign = measuring() ? same?.campaign ?? campaignLabel() : "";
+          // Keep the idempotency key and the original attribution only while it is
+          // still valid and consented. Never attribute an old retry to a new campaign.
+          const validCampaign = campaignLabel();
+          const campaign = same
+            ? same.campaign === validCampaign ? validCampaign : ""
+            : validCampaign;
           const setStage = (stage: Stage) => update({ key, stage, id, campaign });
           const lead_type = leadType(topic);
           if (!same) record("enquiry_submit", "body", { lead_type });
