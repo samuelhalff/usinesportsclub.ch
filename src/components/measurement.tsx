@@ -4,11 +4,13 @@ import {
   action,
   allowed,
   choose,
-  choice,
-  enable,
+  forgetMeasurement,
+  globalPrivacyControl,
   preference,
   record,
   posthog,
+  syncChoice,
+  watchConsent,
 } from "@/lib/measurement";
 import { t } from "@/lib/locale";
 import { path } from "@/lib/club";
@@ -16,15 +18,15 @@ export function Measurement() {
   const [open, setOpen] = useState(false);
   const [ready, setReady] = useState(false);
   useEffect(() => {
-    if (!allowed() || Reflect.get(navigator, "globalPrivacyControl")) return;
+    if (!allowed()) return;
+    if (globalPrivacyControl()) {
+      forgetMeasurement();
+      return;
+    }
     setReady(true);
-    const start = () => {
-      const p = preference();
-      setOpen(p === null);
-      if (p) enable();
-    };
-    if (document.readyState === "complete") start();
-    else window.addEventListener("load", start);
+    const unwatch = watchConsent(() => setOpen(preference() === null));
+    if (document.readyState === "complete") syncChoice();
+    else window.addEventListener("load", syncChoice);
     function click(e: MouseEvent) {
       const a = e.target instanceof Element ? e.target.closest("a") : null;
       if (!a || !a.href || e.defaultPrevented) return;
@@ -39,15 +41,11 @@ export function Measurement() {
               : "body",
         );
     }
-    const onStorage = (e: StorageEvent) => {
-      if (e.key === choice || e.key === "usine-measure-v1") location.reload();
-    };
-    window.addEventListener("storage", onStorage);
     document.addEventListener("click", click);
     return () => {
-      window.removeEventListener("load", start);
+      unwatch();
+      window.removeEventListener("load", syncChoice);
       document.removeEventListener("click", click);
-      window.removeEventListener("storage", onStorage);
     };
   }, []);
   if (!ready) return null;
@@ -76,6 +74,10 @@ export function Measurement() {
                 "PostHog reçoit aussi ces événements.",
                 "PostHog also receives these events.",
               )}{" "}
+            {t(
+              "Si vous venez d’une annonce et nous écrivez, son code de campagne sera joint à votre demande afin d’en mesurer les résultats.",
+              "If you arrive from an ad and contact us, its campaign code will be added to your enquiry to measure its results.",
+            )}{" "}
             <a href={path("mentions-legales") + "#analytics"}>
               {t("En savoir plus", "Learn more")}
             </a>

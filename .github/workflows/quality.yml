@@ -38,10 +38,12 @@ jobs:
       - run: TEST_CONTACT=1 TEST_NGINX=1 node scripts/seo-rehearsal.mjs
       - name: Version officielle, formulaires et édition sans réseau externe
         env:
-          NEXT_PUBLIC_USINE_POSTHOG_KEY: ${{ vars.NEXT_PUBLIC_USINE_POSTHOG_KEY }}
+          # Une PR n’est jamais publiée : clé fictive, requêtes interceptées par les tests.
+          NEXT_PUBLIC_USINE_POSTHOG_KEY: ${{ github.event_name == 'pull_request' && 'phc_testonlytestonlytestonly' || vars.NEXT_PUBLIC_USINE_POSTHOG_KEY }}
         run: |
-          if [[ "$GITHUB_REF" == refs/heads/master && "$GITHUB_EVENT_NAME" != pull_request ]]; then
-            [[ "$NEXT_PUBLIC_USINE_POSTHOG_KEY" =~ ^phc_[a-zA-Z0-9]{20,}$ ]] || { echo 'Missing dedicated PostHog project key'; exit 1; }
+          if [[ "$GITHUB_EVENT_NAME" != pull_request ]]; then
+            [[ "$NEXT_PUBLIC_USINE_POSTHOG_KEY" =~ ^phc_[a-zA-Z0-9]{20,}$ && "$NEXT_PUBLIC_USINE_POSTHOG_KEY" != phc_testonly* ]] ||
+              { echo '::error::Variable NEXT_PUBLIC_USINE_POSTHOG_KEY absente ou invalide'; exit 1; }
           fi
           NEXT_PUBLIC_SITE_MODE=official NEXT_PUBLIC_SITE_LEADS=1 npm run build
           pkg="$RUNNER_TEMP/usine-official"
@@ -49,6 +51,7 @@ jobs:
           tar -czf "$RUNNER_TEMP/site.tgz" -C "$pkg" .
           npm ci --prefix "$pkg" --omit=dev --ignore-scripts
           node scripts/prospects-browser.mjs "$pkg/site"
+          node scripts/paid-campaign-browser.mjs "$pkg/site"
           node scripts/editor-live-test.mjs "$pkg"
           WEBKIT=1 node scripts/editor-live-test.mjs "$pkg"
           node scripts/release-test.mjs "$pkg"

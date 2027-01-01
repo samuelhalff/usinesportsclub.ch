@@ -7,7 +7,7 @@ import { link } from "./paths.mjs";
 import { readFileSync } from "node:fs";
 const tagFile = process.env.OFFLINE_GOOGLE_TAG;
 const posthogKey = process.env.NEXT_PUBLIC_USINE_POSTHOG_KEY || "";
-const choiceKey = posthogKey ? "usine-measure-v2" : "usine-measure-v1";
+const choiceKey = "usine-measure-v3", earlierKeys = ["usine-measure-v1", "usine-measure-v2"];
 const host = "www.usinesportsclub.ch",
   origin = "https://" + host;
 const base = "http://127.0.0.1:" + Number(process.env.PORT || 4991);
@@ -105,6 +105,7 @@ for (const engine of [chromium, webkit]) {
             return route.fulfill({ status: 204, headers: { "access-control-allow-origin": origin } });
           }
           if (tagFile && u.hostname !== "www.googletagmanager.com") {
+            assert.match(u.hostname, /(^|\.)(google-analytics\.com|analytics\.google\.com)$/, "Advertising request");
             payloads.push(
               decodeURIComponent(
                 u.search + " " + (route.request().postData() || ""),
@@ -134,19 +135,16 @@ for (const engine of [chromium, webkit]) {
       await buttons.first().waitFor();
       assert.deepEqual(external, []);
       assert.deepEqual(phPayloads, []);
-      if (posthogKey) {
-        // Honor old refusals, and do not silently upgrade an old acceptance.
-        await page.evaluate(() => localStorage.setItem("usine-measure-v1", JSON.stringify({ yes: false, until: Date.now() + 86400000 })));
-        await page.reload();
-        await page.locator(".measureSettings").waitFor();
-        assert.equal(await buttons.count(), 0);
-        assert.deepEqual(external, []);
-        assert.deepEqual(phPayloads, []);
-        await page.evaluate(() => localStorage.setItem("usine-measure-v1", JSON.stringify({ yes: true, until: Date.now() + 86400000 })));
-        await page.reload();
-        await buttons.first().waitFor();
-        assert.deepEqual(external, []);
-        assert.deepEqual(phPayloads, []);
+      // Honor old refusals, and do not silently upgrade an old acceptance.
+      for (const key of earlierKeys) {
+        for (const yes of [false, true]) {
+          await page.evaluate(([key, yes]) => localStorage.setItem(key, JSON.stringify({ yes, until: Date.now() + 86400000 })), [key, yes]);
+          await page.reload();
+          await (yes ? buttons.first() : page.locator(".measureSettings")).waitFor();
+          assert.equal(await buttons.count(), yes ? 2 : 0, key);
+          assert.deepEqual(external, []);
+          assert.deepEqual(phPayloads, []);
+        }
       }
       await buttons.first().click();
       await page.reload();
@@ -196,6 +194,8 @@ for (const engine of [chromium, webkit]) {
         assert.deepEqual(phPayloads.map((p) => p.event).sort(),
           ["$pageview", "contact_email", "contact_phone", "booking_open", "trial_open", "store_open", "directions_open"].sort());
         assert(phPayloads.every((p) => p.api_key === posthogKey && p.distinct_id &&
+          p.properties.$session_id === p.distinct_id &&
+          p.properties.utm_source === "newsletter" && p.properties.utm_medium === "email" &&
           p.properties.$process_person_profile === false && p.properties.$geoip_disable === true &&
           p.properties.site_language === locale && !JSON.stringify(p.properties).includes("PRIVATETEST")));
         assert.equal(new Set(phPayloads.map((p) => p.distinct_id)).size, 1);
@@ -210,6 +210,11 @@ for (const engine of [chromium, webkit]) {
           "Donnée de test dans le transport Google",
         );
         assert.equal((combined.match(/en=page_view\b/g) || []).length, 1);
+        // Google's own fields: campaign source and medium, ads denied, analytics granted.
+        const view = payloads.find((p) => /en=page_view\b/.test(p));
+        for (const field of [/[?&\s]cs=newsletter\b/, /[?&\s]cm=email\b/, /[?&]gcs=G101\b/])
+          assert.match(view, field);
+        assert.doesNotMatch(combined, /gclid|gbraid|wbraid/i);
         for (const k of [
           "booking_open",
           "contact_email",
@@ -242,6 +247,20 @@ for (const engine of [chromium, webkit]) {
       );
       assert.deepEqual(errors, []);
       assert.deepEqual(external, ["www.googletagmanager.com"]);
+      if (tagFile) {
+        // A refusal made in another tab must silence the real tag without a reload.
+        const choose = (yes) => page.evaluate(([key, yes]) => {
+          localStorage.setItem(key, JSON.stringify({ yes, until: Date.now() + 15552000000 }));
+          if (!yes) window.dispatchEvent(new StorageEvent("storage", { key }));
+        }, [choiceKey, yes]);
+        await choose(false);
+        const count = payloads.length;
+        await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+        await page.waitForTimeout(6000);
+        assert.equal(payloads.length, count, "Google request after withdrawal");
+        assert.deepEqual((await page.context().cookies()).filter((c) => c.name.startsWith("_ga")), []);
+        await choose(true);
+      }
       await page.goto(origin + "/" + locale + "/contact/");
       await page.waitForFunction(() => !!window.dataLayer);
       assert.equal(
@@ -276,15 +295,12 @@ for (const engine of [chromium, webkit]) {
       );
       await page.locator(".measureSettings").waitFor();
       assert.equal(
-        await page.evaluate((key) =>
-          localStorage.getItem(key)?.includes('"yes":false'),
-          choiceKey,
+        await page.evaluate((keys) =>
+          keys.every((key) => localStorage.getItem(key)?.includes('"yes":false')),
+          [choiceKey, ...earlierKeys],
         ),
         true,
       );
-      if (posthogKey) {
-        assert.equal(await page.evaluate(() => localStorage.getItem("usine-measure-v1")?.includes('"yes":false')), true);
-      }
       console.log(
         engine.name(),
         locale,

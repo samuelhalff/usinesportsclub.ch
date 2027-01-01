@@ -1,16 +1,21 @@
 "use client";
-import { production, record } from "@/lib/measurement";
+import { campaignLabel, measuring, production, record } from "@/lib/measurement";
+import { failureReason, leadType, nextAttempt, statusReason, type Attempt } from "@/lib/enquiry-event";
+import { labelledSummary } from "@/lib/paid-campaign";
 import { Arrow } from "@/components/ui/arrow";
 import { useEffect, useRef, useState } from "react";
 import { locale, t } from "@/lib/locale";
 import { write, formsEnabled, tel, club, path } from "@/lib/club";
 import { Button } from "@/components/ui/button";
 
+// A confirmed request counts as one lead, however many times it was sent.
+const confirmed = new Set<string>();
+
 // In-memory only. Keep contact details across edits, and keep each
 // message with its own topic. No persistence across page navigations.
 type Stage = "idle" | "sending" | "sent" | "conflict" | "invalid" | "error" | "limited";
 function useSubmission() {
-  return useState<{key: string; stage: Stage; id: string}>();
+  return useState<Attempt & { key: string; stage: Stage }>();
 }
 export function useEnquiryDraft() {
   const data = useRef<{ fields: Record<string, string>; notes: Record<string, string> }>({
@@ -83,7 +88,7 @@ export function Enquiry({
         }
         if (formsEnabled && !started.current) {
           started.current = true;
-          record("enquiry_start");
+          record("enquiry_start", "body", { lead_type: leadType(topic) });
         }
         setChecked(null);
         // A timeout may hide a successful creation. Keep its idempotency key
@@ -111,8 +116,15 @@ export function Enquiry({
         const { name, email, phone, note } = values;
         if (formsEnabled) {
           if (stage === "sending" || stage === "sent") return;
-          const id = same?.id ?? crypto.randomUUID();
-          const setStage = (stage: Stage) => update({ key, stage, id });
+          const attempt = nextAttempt(
+            same,
+            { campaign: campaignLabel(), measured: measuring() },
+            () => crypto.randomUUID(),
+          );
+          const { id, campaign, measured } = attempt;
+          const setStage = (stage: Stage) => update({ key, stage, ...attempt });
+          const lead_type = leadType(topic);
+          if (!same && measured) record("enquiry_submit", "body", { lead_type }, campaign);
           setStage("sending");
           try {
             const result = await fetch("/api/contact", {
@@ -122,7 +134,7 @@ export function Enquiry({
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
                 ...values,
-                summary,
+                summary: labelledSummary(summary, campaign),
                 topic,
                 locale,
                 id,
@@ -130,7 +142,12 @@ export function Enquiry({
               signal: AbortSignal.timeout(28000),
             });
             if (result.status === 204 && draft) delete draft.data.current.notes[topic];
-            record(result.status === 204 ? "generate_lead" : "enquiry_error");
+            if (result.status !== 204) {
+              if (measured) record("enquiry_error", "body", { lead_type, error_reason: statusReason(result.status) }, campaign);
+            } else if (!confirmed.has(id)) {
+              confirmed.add(id);
+              if (measured) record("generate_lead", "body", { lead_type }, campaign);
+            }
             setStage(
               result.status === 204
                 ? "sent"
@@ -142,8 +159,8 @@ export function Enquiry({
                       ? "limited"
                       : "error",
             );
-          } catch {
-            record("enquiry_error");
+          } catch (error) {
+            if (measured) record("enquiry_error", "body", { lead_type, error_reason: failureReason(error) }, campaign);
             setStage("error");
           }
           requestAnimationFrame(() => feedback.current?.focus());
@@ -381,8 +398,8 @@ export function Enquiry({
           {stage === "conflict" && (
             <p>
               {t(
-                "Votre modification n’a pas été envoyée. Pour vérifier votre demande avec la réception, appelez le ",
-                "Your changes were not sent. To check your request with reception, call ",
+                "Une première version de votre demande semble déjà avoir été reçue. Les éventuelles modifications n’ont pas été transmises. Pour vérifier, appelez le ",
+                "An earlier version of your request appears to have been received. Any changes were not sent. To check, call ",
               )}
               <a href={tel}>{club.phone}</a>.
             </p>

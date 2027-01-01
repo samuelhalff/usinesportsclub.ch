@@ -7,8 +7,8 @@ export function PrivacyNotice() {
     <div className="reading privacyNotice">
       <p className="storyCredit">
         {t(
-          "Site de L’Usine · 24 décembre 2026",
-          "L’Usine website · 24 December 2026",
+          "Site de L’Usine · 1er janvier 2027",
+          "L’Usine website · 1 January 2027",
         )}
       </p>
       <p>
@@ -100,18 +100,24 @@ export function PrivacyNotice() {
           <h2 id="analytics">{t("Mesure d’audience", "Analytics")}</h2>
           <p>
             {t(
-              "Avec votre accord, Google Analytics utilise des cookies pour compter les visites, leur provenance et les clics vers la réception ou l’application. Google reçoit des informations techniques, dont votre adresse IP. Nous n’envoyons ni le contenu de vos messages ni les détails de réservation. Vous pouvez retirer votre accord avec « Mesure d’audience » en bas de page. Le navigateur conserve votre choix pendant six mois.",
-              "With your permission, Google Analytics uses cookies to count visits, traffic sources and clicks to reception or the app. Google receives technical information including your IP address. We do not send message contents or booking details. You can withdraw consent under Analytics settings in the footer. Your browser stores your choice for six months.",
+              "Avec votre accord, Google Analytics utilise des cookies pour compter les visites, leur provenance et les clics vers la réception ou l’application. Google reçoit des informations techniques, dont votre adresse IP. Les fonctions publicitaires de Google restent refusées. Si vous utilisez le formulaire, nous mesurons le type de demande (par exemple une visite) et, en cas d’échec, sa cause technique. Nous n’envoyons ni le contenu de vos messages ni les détails de réservation. Vous pouvez retirer votre accord avec « Mesure d’audience » en bas de page. Le navigateur conserve votre choix pendant six mois.",
+              "With your permission, Google Analytics uses cookies to count visits, traffic sources and clicks to reception or the app. Google receives technical information including your IP address. Google advertising features remain denied. If you use the form, we measure the type of enquiry (such as a visit) and, if it fails, the technical cause. We do not send message contents or booking details. You can withdraw consent under Analytics settings in the footer. Your browser stores your choice for six months.",
             )}{" "}
             <a href="https://policies.google.com/privacy">
               {t("Confidentialité chez Google", "Google privacy policy")}
             </a>
           </p>
+          <p>
+            {t(
+              "Avec votre accord, le code d’une campagne publicitaire reconnue est conservé dans cet onglet, 24 heures au plus, pour mesurer son efficacité. Si vous envoyez une demande, ce code et sa provenance sont joints à cette demande dans Odoo. Nous n’enregistrons pas les identifiants publicitaires individuels ni les termes de recherche dans cette mesure. Aucun nom, e-mail, téléphone ou contenu de demande n’est transmis à PostHog.",
+              "With your permission, a recognised advertising campaign code is retained in this tab for up to 24 hours to measure its effectiveness. If you send an enquiry, this code and its source are added to the enquiry in Odoo. We do not retain individual ad click IDs or search terms in this measurement. No name, email, phone number or enquiry contents are sent to PostHog.",
+            )}
+          </p>
           {posthog && (
             <p>
               {t(
-                "PostHog reçoit les mêmes événements avec un identifiant de session, sans enregistrement vidéo de la navigation.",
-                "PostHog receives the same events with a session identifier and no session recording.",
+                "PostHog reçoit les mêmes événements avec un identifiant aléatoire propre à l’onglet, sans enregistrement vidéo de la navigation. Cet identifiant est remplacé après 30 minutes d’inactivité ou 24 heures.",
+                "PostHog receives the same events with a random identifier for the tab and no session recording. This identifier is replaced after 30 minutes of inactivity or 24 hours.",
               )}
             </p>
           )}
