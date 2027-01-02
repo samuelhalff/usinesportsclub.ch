@@ -211,6 +211,10 @@ const drafts: Record<string, string> = {
     "Je voudrais découvrir le spa. Quels sont les créneaux et le tarif pour une entrée ponctuelle ?",
     "I’d like to visit the spa. When could I come in and how much is a single visit?",
   ),
+  "bien-etre/spa": t(
+    "Je voudrais venir au sauna et au hammam. Quel est le tarif d’une entrée ponctuelle et quand puis-je passer ?",
+    "I’d like to use the sauna and steam room. How much is a single visit and when could I come in?",
+  ),
   "bien-etre/kobido": t(
     "Je souhaite découvrir le massage Kobido. Quels sont les tarifs pour 60 et 90 minutes et les prochaines disponibilités ?",
     "I’m interested in a Kobido massage. What are the prices for 60 and 90 minutes, and when is your next opening?",

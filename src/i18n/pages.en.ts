@@ -110,6 +110,11 @@ const copy: Record<string, Copy> = {
     "Gaël and Adrien offer cupping massage at L’Usine. Each session starts with a discussion about the areas you’d like to focus on.",
     "The cups create suction against the skin. Let reception know whether you’d like to see Gaël or Adrien. Before you begin, ask your practitioner to talk you through the massage and any precautions to take.",
   ],
+  "bien-etre/spa": [
+    "Sauna and steam room in Geneva",
+    "The spa at L’Usine sits under the vaulted ceilings of a former bank on Rue Bovy-Lysberg, a short walk from the Grand Théâtre. It has a sauna and a steam room, open to members and to visitors without a membership.",
+    "On weekdays the sauna and steam room open at 07:30 and close at 22:00. On Saturday they are open from 09:00 to 20:00, and on Sunday from 09:00 to 18:00. Check public holiday hours with reception before you come.",
+  ],
   visite: [
     "Visit the club",
     "Choose the part of the day when you’d like to train. Reception will get in touch to arrange a time for your visit.",

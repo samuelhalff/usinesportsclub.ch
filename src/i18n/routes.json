@@ -6,6 +6,7 @@
   "bien-etre": "wellness",
   "bien-etre/cupping": "wellness/cupping",
   "bien-etre/kobido": "wellness/kobido",
+  "bien-etre/spa": "wellness/spa",
   "coaching": "personal-training",
   "coaching/bilan": "personal-training/assessment",
   "coaching/individuel": "personal-training/one-to-one",

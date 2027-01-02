@@ -27,6 +27,7 @@ const names: Record<string, string> = {
   coaching: "Coaching sportif à Genève | L’Usine",
   planning: "Planning des cours collectifs | L’Usine Genève",
   "bien-etre": "Sauna, hammam et soins à Genève | L’Usine",
+  "bien-etre/spa": "Sauna et hammam à Genève | Le spa de L’Usine",
   cours: "Cours collectifs à Genève | L’Usine",
   location: "Location de salle à Genève | L’Usine",
   entreprises: "Team building sportif à Genève | L’Usine",
@@ -70,6 +71,8 @@ const descriptions: Record<string, string> = {
     "Vous cherchez un coach sportif à Genève pour préparer un trail ou reprendre la musculation ? Retrouvez les spécialités et les langues de chaque coach.",
   "bien-etre":
     "Le sauna et le hammam de L’Usine Genève restent ouverts jusqu’à 22 h en semaine. Pour une entrée ponctuelle au spa, passez à la réception.",
+  "bien-etre/spa":
+    "À Genève, le spa de L’Usine réunit un sauna et un hammam sous les voûtes d’une ancienne banque. Ouvert dès 07:30 en semaine, avec ou sans abonnement.",
   "bien-etre/kobido":
     "Pour un massage japonais du visage Kobido à L’Usine à Genève, comparez les soins de 60 et 90 minutes et les cures de quatre ou huit séances.",
   "bien-etre/cupping":
