@@ -27,10 +27,16 @@ export default function Shell({
     <html lang={locale + "-CH"} suppressHydrationWarning>
       <head>
         {process.env.NEXT_PUBLIC_SITE_MODE === "official" && (
-          <meta
-            name="google-site-verification"
-            content="BDr5dUtV4lQnITRvoK3kdM5EqqKYe0zdF7hB1lai6eI"
-          />
+          <>
+            <meta
+              name="google-site-verification"
+              content="BDr5dUtV4lQnITRvoK3kdM5EqqKYe0zdF7hB1lai6eI"
+            />
+            <meta
+              name="google-site-verification"
+              content="_AyEm4PLTihxEIBMl9kVwCsnDcNuwTDR-_WixqsjvG4"
+            />
+          </>
         )}
         <link
           rel="preload"
