@@ -88,6 +88,10 @@ for (const id of ["", "planning", "cours", "cours/reformer", "abonnements", "con
 for (const id of ["planning", "abonnements", "coaching", "essai", "contact", "visite", "cours/reformer"]) {
   for (const lang of ["fr", "en"]) dates.set(link(lang, id), "2026-12-25");
 }
+// Spa page and its hub link, Jan 2 release.
+for (const id of ["bien-etre", "bien-etre/spa"]) {
+  for (const lang of ["fr", "en"]) dates.set(link(lang, id), "2027-01-02");
+}
 for (const { slug, published, revised } of articles) {
   const modified = revised || published;
   if (!modified) continue;
@@ -149,7 +153,7 @@ if (canonicals.size) {
   const address = gym.address;
   const days = { Monday:"lundi", Tuesday:"mardi", Wednesday:"mercredi", Thursday:"jeudi", Friday:"vendredi", Saturday:"samedi", Sunday:"dimanche" };
   const pages = ["le-club", "contact", "abonnements", "conditions-generales",
-    "planning", "cours", ...Object.keys(routes).filter(id => id.startsWith("cours/")), "coaching", "bien-etre", "agenda",
+    "planning", "cours", ...Object.keys(routes).filter(id => id.startsWith("cours/")), "coaching", "bien-etre", "bien-etre/spa", "agenda",
     "application", "essai", "visite", "faq", "journal"];
   const lines = [
     "# " + gym.alternateName,

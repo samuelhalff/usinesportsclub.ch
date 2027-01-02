@@ -223,6 +223,14 @@ export const pages: Page[] = [
     ["bien-etre", "contact"],
   ),
   page(
+    "bien-etre/spa",
+    "Sauna et hammam à Genève",
+    "hammam",
+    "Le spa de L’Usine se trouve sous les voûtes d’une ancienne banque, rue Bovy-Lysberg, à deux pas du Grand Théâtre. Il réunit un sauna et un hammam, ouverts aux membres comme aux visiteurs sans abonnement.",
+    "En semaine, le sauna et le hammam ouvrent à 07:30 et ferment à 22:00. Le samedi, ils sont ouverts de 09:00 à 20:00 et le dimanche de 09:00 à 18:00. Pour un jour férié, vérifiez les horaires auprès de la réception.",
+    ["bien-etre/kobido", "bien-etre/cupping", "abonnements"],
+  ),
+  page(
     "visite",
     "Visiter le club",
     "comptoir",

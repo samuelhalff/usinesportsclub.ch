@@ -30,6 +30,7 @@ const actionLabels: Record<string, string> = {
   "coaching/running": t("Parler de ma course", "Discuss my race"),
   "coaching/petit-groupe": t("Demander les créneaux", "Ask about times"),
   "bien-etre": t("Demander une entrée spa", "Request a spa pass"),
+  "bien-etre/spa": t("Demander une entrée spa", "Request a spa pass"),
   "bien-etre/kobido": t("Demander un soin", "Request a treatment"),
   "bien-etre/cupping": t("Demander un soin", "Request a treatment"),
   entreprises: t("Demander un devis", "Request a quote"),
@@ -82,6 +83,15 @@ function Extra({ slug }: { slug: string }) {
         },
       ] : [
         {
+          title: t("Le sauna et le hammam", "The sauna and steam room"),
+          body: t(
+            "En semaine, le sauna et le hammam n’ont pas les mêmes horaires que la salle. Vérifiez-les avant de venir, ainsi que les conditions d’une entrée sans abonnement.",
+            "On weekdays the sauna and steam room keep different hours from the gym. Check them before you come, along with how to visit without a membership.",
+          ),
+          href: path("bien-etre/spa"),
+          link: t("Sauna et hammam en détail", "Sauna and steam room details"),
+        },
+        {
           title: t("Spa inclus pour les membres", "Spa access for members"),
           body: t(
             "Full Peak et Off Peak comprennent le sauna, le hammam et les linges, dans les plages d’accès de votre formule. Les soins se règlent séparément.",
@@ -112,6 +122,66 @@ function Extra({ slug }: { slug: string }) {
         </section>
       );
     }
+    case "bien-etre/spa":
+      return (
+        <section className="tips" aria-label={t("Préparer votre venue au sauna et au hammam", "Plan your sauna and steam room visit")}>
+          {[
+            {
+              title: t("Chaleur sèche ou vapeur", "Dry heat or steam"),
+              body: t(
+                "Dans le sauna, on s’installe sur un banc en bois et la chaleur est plus intense sur le banc du haut. Au hammam, la vapeur se dépose sur la peau.",
+                "In the sauna you sit on a wooden bench, and the heat is stronger on the upper one. In the steam room, also called a hammam, moisture settles on your skin.",
+              ),
+              href: path("journal/sauna-hammam"),
+              link: get("journal/sauna-hammam").name,
+            },
+            {
+              title: t("Venir sans abonnement", "Visiting without a membership"),
+              body: t(
+                "Pour une entrée ponctuelle, contactez la réception avant de venir et demandez-lui le tarif.",
+                "For a single visit, contact reception before you come and ask about the price.",
+              ),
+              href: path("contact") + "?sujet=" + encodeURIComponent(slug) + "#message",
+              link: t("Demander le tarif d’une entrée", "Ask about the price of a visit"),
+            },
+            {
+              title: t("Avec un abonnement", "With a membership"),
+              body: t(
+                "Les formules Full Peak et Off Peak comprennent le sauna, le hammam et les linges, pendant les heures d’accès de votre abonnement. Les soins se règlent séparément.",
+                "Full Peak and Off Peak memberships include the sauna, the steam room and towels during your access hours. Treatments are charged separately.",
+              ),
+              href: path("abonnements"),
+              link: t("Comparer les formules", "Compare memberships"),
+            },
+            {
+              title: t("Douche et serviette", "Shower and towel"),
+              body: t(
+                "La douche est obligatoire avant d’entrer dans le sauna ou le hammam, de même que le port d’une serviette. Les gommages, l’application d’huiles, le rasage et l’épilation y sont interdits. Vous trouverez des draps de bain à l’entrée du club.",
+                "You must shower before using the sauna or the steam room, and wearing a towel is required. Scrubs, applying oils, shaving and hair removal are not allowed. Bath towels are available at the club entrance.",
+              ),
+              href: path("conditions-generales"),
+              link: get("conditions-generales").name,
+            },
+            {
+              title: t("Adresse et accès", "Address and directions"),
+              body:
+                club.street.replace("3–5", "3\u2060–\u20605") + ", " + club.city + ". " +
+                t(
+                  "Prenez le tram 15 jusqu’à Cirque ou le bus 3 jusqu’à Bovy-Lysberg. L’arrêt Théâtre est aussi tout proche.",
+                  "Take tram 15 to Cirque or bus 3 to Bovy-Lysberg. The Théâtre stop is also nearby.",
+                ),
+              href: path("contact"),
+              link: t("Accès et horaires", "Directions and opening hours"),
+            },
+          ].map(({ title, body, href, link }) => (
+            <div key={title}>
+              <h2>{title}</h2>
+              <p>{body}</p>
+              <a href={href} className="line">{link}</a>
+            </div>
+          ))}
+        </section>
+      );
     case "entreprises":
     case "location":
       return (

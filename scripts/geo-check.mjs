@@ -8,6 +8,7 @@ const checks = [
   ["journal/preparation", [/InBody/, /Swiss Olympic/i]],
   ["journal/trail", [/trail/i]],
   ["journal/sauna-hammam", [/sauna/i, /spa/i]],
+  ["bien-etre/spa", [/sauna/i, /hammam|steam room/i, /07:30/, /Bovy-Lysberg/]],
   ["journal/reformer", [/Ruth/, /duo|pairs/]],
   ["journal/premier-coaching", [/Sébastien/, /Gaël/]],
   ["cours/pilates", [/Pilates Dynamique/, /Pilates Burn/]],

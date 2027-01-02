@@ -84,6 +84,10 @@ export const english: Record<string, [title: string, description: string]> = {
     "Sauna, hammam and spa treatments in Geneva | L’Usine",
     "At L’Usine in Geneva, the sauna and steam room stay open until 10 pm on weekdays. Ask at reception if you’d like to come in just for the spa.",
   ],
+  "bien-etre/spa": [
+    "Sauna and steam room in Geneva | L’Usine spa",
+    "The spa at L’Usine in Geneva has a sauna and a steam room under the vaults of a former bank. Open from 07:30 on weekdays, with or without a membership.",
+  ],
   "bien-etre/kobido": [
     "Kobido Japanese facial massage in Geneva | L’Usine",
     "Compare 60- and 90-minute Kobido Japanese facial massages at L’Usine in Geneva, or ask reception about a series of four or eight treatments.",

@@ -36,7 +36,7 @@ export const navigation = [
   ]),
   section("bien-etre", "sauna", [
     entry("bien-etre", t("Le spa", "The spa")),
-    entry("bien-etre", t("Sauna et hammam", "Sauna and steam room"), "spa"),
+    entry("bien-etre/spa", t("Sauna et hammam", "Sauna and steam room")),
     entry("bien-etre", t("Tous les soins", "All treatments"), "soins"),
     entry("bien-etre/kobido"),
     entry("bien-etre/cupping"),
